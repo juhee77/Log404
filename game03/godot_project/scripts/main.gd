@@ -2,6 +2,7 @@ extends Control
 
 @onready var room5: Node2D = $RoomLayer/Car5Room
 @onready var room4: Node2D = $RoomLayer/Car4Room
+@onready var room3: Node2D = $RoomLayer/Car3Room
 @onready var modal: Control = $UILayer/PuzzleModal
 
 var title_lbl: Label
@@ -21,6 +22,8 @@ func _ready() -> void:
 	room5.hotspot_hovered.connect(_on_hotspot_hovered)
 	room4.hotspot_clicked.connect(_on_hotspot_clicked)
 	room4.hotspot_hovered.connect(_on_hotspot_hovered)
+	room3.hotspot_clicked.connect(_on_hotspot_clicked)
+	room3.hotspot_hovered.connect(_on_hotspot_hovered)
 
 	GameState.inventory_changed.connect(_refresh_inventory)
 	GameState.selection_changed.connect(_on_selection_changed)
@@ -28,12 +31,16 @@ func _ready() -> void:
 	GameState.dialogue_requested.connect(_show_dialogue)
 	GameState.chapter_changed.connect(_on_chapter_changed)
 
-	# 에피소드 2 테스트 편의를 위해 Ch.2로 바로 시작 (상단 버튼으로 Ch.1/Ch.2 자유 전환)
-	GameState.start_chapter(2)
+	# 에피소드 3 바로 확인 가능 (상단 버튼으로 Ch.1 / Ch.2 / Ch.3 자유 전환)
+	GameState.start_chapter(3)
 
 
 func _get_active_room() -> Node2D:
-	return room5 if GameState.current_chapter == 1 else room4
+	if GameState.current_chapter == 1:
+		return room5
+	if GameState.current_chapter == 2:
+		return room4
+	return room3
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -84,12 +91,21 @@ func _build_hud() -> void:
 
 	var ch2_btn := Button.new()
 	ch2_btn.text = "Ch.2 4호차"
-	ch2_btn.custom_minimum_size = Vector2(96, 40)
+	ch2_btn.custom_minimum_size = Vector2(92, 40)
 	ch2_btn.pressed.connect(func():
 		modal.close_modal()
 		GameState.start_chapter(2)
 	)
 	top_bar.add_child(ch2_btn)
+
+	var ch3_btn := Button.new()
+	ch3_btn.text = "Ch.3 3호차"
+	ch3_btn.custom_minimum_size = Vector2(92, 40)
+	ch3_btn.pressed.connect(func():
+		modal.close_modal()
+		GameState.start_chapter(3)
+	)
+	top_bar.add_child(ch3_btn)
 
 	hover_label = Label.new()
 	hover_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -189,18 +205,21 @@ func _build_hud() -> void:
 
 func _on_chapter_changed(chapter_num: int) -> void:
 	hover_label.text = ""
+	room5.visible = (chapter_num == 1)
+	room4.visible = (chapter_num == 2)
+	room3.visible = (chapter_num == 3)
 	if chapter_num == 1:
-		room5.visible = true
-		room4.visible = false
 		title_lbl.text = "✦ Ch.1  5호차 — 잠든 침대칸 (04:04)"
 		tick_hint_btn.visible = GameState.has_flag("tick_joined")
 		_show_dialogue("나레이션", "눈을 뜨자 별빛이 흐르는 야간열차의 침대칸이다. 내가 누구인지 기억나지 않는다... 왼쪽에 걸린 코트가 반짝이고 있다.")
-	else:
-		room5.visible = false
-		room4.visible = true
+	elif chapter_num == 2:
 		title_lbl.text = "✦ Ch.2  4호차 — 끝없는 티타임의 식당칸 (04:04)"
 		tick_hint_btn.visible = true
-		_show_dialogue("티크", "와, 향긋한 홍차 냄새! 여긴 4호차 식당칸이야. 저기 도자기 인형 요리사님한테 말을 걸어보거나 왼쪽 주문서 게시판을 확인해 보자!")
+		_show_dialogue("티크", "와, 향긋한 홍차 냄새! 여긴 4호차 식당칸이야. 왼쪽 [황동 티 바]에서 홍차를 계량하거나 요리사 마들렌에게 말을 걸어보자!")
+	else:
+		title_lbl.text = "✦ Ch.3  3호차 — 별이 자라는 온실·화실칸 (04:04)"
+		tick_hint_btn.visible = true
+		_show_dialogue("티크", "우와, 유리 천장 너머로 은하수가 쏟아져! 저기 종이 가면을 쓴 화가 소녀 루나가 그림을 그리고 있어. 왼쪽 [물감 팔레트]부터 살펴볼까?")
 
 
 func _on_hotspot_hovered(label_text: String) -> void:
@@ -303,6 +322,22 @@ func _on_hotspot_clicked(hotspot_id: String) -> void:
 			else:
 				_show_dialogue("마들렌", "\"잠시만요 손님! 생일 케이크에 촛불이 켜지기 전까지는 다음 칸으로 보내드릴 수 없어요.\"")
 
+		# ---------------- Chapter 3 (3호차) ----------------
+		"paint_table":
+			modal.open_color_mix_view()
+		"gramophone":
+			modal.open_melody_view()
+		"star_mirror":
+			_handle_star_mirror_click()
+		"easel_luna":
+			_handle_luna_click()
+		"car3_door":
+			if GameState.has_flag("ch3_door_unlocked"):
+				GameState.set_flag("ch3_cleared", true)
+				modal.open_ch3_clear_view()
+			else:
+				_show_dialogue("루나", "\"초상화의 얼굴이 아직 비어 있어요... 그림이 완성되면 3호차 문이 열릴 거예요.\"")
+
 
 func _handle_validator_click() -> void:
 	if GameState.has_flag("door_unlocked"):
@@ -352,3 +387,26 @@ func _handle_dumbwaiter_click() -> void:
 		modal.open_pipe_puzzle_view()
 	else:
 		_show_dialogue("나레이션", "주방으로 연결된 음식 승강기(덤웨이터)다. 오른쪽 소켓에 손잡이가 빠져 있고 내부 파이프도 꼬여 있는 것 같다.")
+
+
+func _handle_star_mirror_click() -> void:
+	if GameState.has_flag("ch3_mirror_solved"):
+		_show_dialogue("나레이션", "별빛 반사 거울이 푸르게 빛나고 있다. 뒤쪽 밀실의 [기억의 붓]은 이미 꺼냈다.")
+		return
+
+	if GameState.selected_item_id == "prism_lens":
+		modal.open_mirror_diff_view()
+	else:
+		_show_dialogue("나레이션", "거울 상단에 수정 렌즈를 끼우는 홈이 비어 있다. 먼저 축음기 쪽을 살펴봐야 할 것 같다.")
+
+
+func _handle_luna_click() -> void:
+	if GameState.has_flag("ch3_portrait_done"):
+		_show_dialogue("루나", "\"따뜻한 미소가 돌아왔어요. 2호차 편지 보관칸에서 부엉이 차장님이 기다리고 있을 거예요.\"")
+		return
+
+	if GameState.selected_item_id == "star_art_kit":
+		modal.open_portrait_swap_view()
+		return
+
+	_show_dialogue("루나", "\"이 초상화의 얼굴이 도무지 떠오르지 않아요... [별빛 물감 세트]와 거울 너머에 숨겨진 [기억의 붓]이 있다면 완성할 수 있을 텐데.\"")

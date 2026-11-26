@@ -53,6 +53,27 @@ const ITEM_CATALOG: Dictionary = {
 		"name": "촛불 켜진 케이크",
 		"symbol": "🕯️🎂",
 		"desc": "따뜻한 별빛 촛불이 흔들리는 완성된 생일 케이크."
+	},
+	# Chapter 3 (3호차)
+	"star_paint": {
+		"name": "별빛 물감 세트",
+		"symbol": "🎨",
+		"desc": "노을빛·밤하늘 보라·별꽃 청록이 담긴 영롱한 동화 물감."
+	},
+	"prism_lens": {
+		"name": "별자리 프리즘 렌즈",
+		"symbol": "🔮",
+		"desc": "거울 속 숨겨진 진실을 비춰주는 투명한 수정 렌즈."
+	},
+	"memory_brush": {
+		"name": "기억의 붓",
+		"symbol": "🖌️",
+		"desc": "거울 뒤 밀실에서 찾은 부드러운 별빛 털 붓."
+	},
+	"star_art_kit": {
+		"name": "별빛이 깃든 화구",
+		"symbol": "✨🖌️",
+		"desc": "물감과 기억의 붓이 하나가 되어 얼굴을 그릴 준비가 되었다."
 	}
 }
 
@@ -82,7 +103,14 @@ func _init_flags() -> void:
 		"ch2_dumbwaiter_used": false,
 		"ch2_cake_served": false,
 		"ch2_door_unlocked": false,
-		"ch2_cleared": false
+		"ch2_cleared": false,
+		# Chapter 3
+		"ch3_paint_mixed": false,
+		"ch3_melody_solved": false,
+		"ch3_mirror_solved": false,
+		"ch3_portrait_done": false,
+		"ch3_door_unlocked": false,
+		"ch3_cleared": false
 	}
 
 
@@ -171,6 +199,14 @@ func try_combine(item_a: String, item_b: String) -> bool:
 		selection_changed.emit(selected_item_id)
 		say("티크", "와아—! 케이크 초에 따뜻한 별빛 불꽃이 피어올랐어! 이제 요리사 마들렌에게 전해줄까?")
 		return true
+	if pair == ["memory_brush", "star_paint"]:
+		remove_item("memory_brush")
+		remove_item("star_paint")
+		add_item("star_art_kit")
+		selected_item_id = "star_art_kit"
+		selection_changed.emit(selected_item_id)
+		say("티크", "붓끝에 영롱한 별빛 물감이 스며들었어! 이제 [별빛이 깃든 화구]를 들고 루나의 이젤로 가보자!")
+		return true
 	return false
 
 
@@ -185,7 +221,9 @@ func say(speaker: String, text: String) -> void:
 func get_tick_hint() -> String:
 	if current_chapter == 1:
 		return _get_ch1_hint()
-	return _get_ch2_hint()
+	if current_chapter == 2:
+		return _get_ch2_hint()
+	return _get_ch3_hint()
 
 
 func _get_ch1_hint() -> String:
@@ -216,3 +254,17 @@ func _get_ch2_hint() -> String:
 	if not has_flag("ch2_cake_served"):
 		return "[촛불 켜진 케이크]를 선택해서 가운데 요리사 [마들렌]에게 건네주고, 5개 촛불을 모두 켜주자!"
 	return "4호차 문이 열렸어! 오른쪽 출구 문을 눌러 3호차로 향해 보자!"
+
+
+func _get_ch3_hint() -> String:
+	if not has_flag("ch3_paint_mixed"):
+		return "먼저 왼쪽 [물감 팔레트 테이블]에서 원색 물감들을 섞어 3가지 별빛 물감을 만들어보자!"
+	if not has_flag("ch3_melody_solved"):
+		return "가운데 [황동 축음기]가 멈춰 있어! 빛나는 음표 순서를 기억해 멜로디를 연주해 보자!"
+	if not has_flag("ch3_mirror_solved"):
+		return "축음기에서 얻은 [별자리 프리즘 렌즈]를 선택해 오른쪽 [별빛 반사 거울]에 비춰보고, 다른 그림 3곳을 찾아보자!"
+	if has_item("star_paint") and has_item("memory_brush"):
+		return "물감이랑 [기억의 붓]이 다 모였어! 아래 소지품에서 두 개를 차례로 눌러 [별빛이 깃든 화구]로 합쳐보자!"
+	if not has_flag("ch3_portrait_done"):
+		return "[별빛이 깃든 화구]를 선택해서 루나의 [이젤과 초상화]를 눌러 그림을 완성해 주자!"
+	return "3호차 문이 열렸어! 오른쪽 출구 문을 눌러 2호차(편지 보관칸)로 향해 보자!"

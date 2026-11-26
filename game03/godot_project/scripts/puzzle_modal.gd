@@ -521,17 +521,117 @@ func open_ch2_clear_view() -> void:
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	story.add_theme_font_size_override("font_size", 18)
-	story.text = "생일 케이크의 따뜻한 촛불 너머로,\n오래전 누군가와 함께 웃으며 박수 치던 기억이 스쳐 지나갔다.\n\n4호차의 문이 열리고, 푸른 별빛과 꽃향기가 감도는\n'3호차 — 별이 자라는 온실·화실칸'이 모습을 드러낸다.\n\n[ Chapter 2 완료 · 다음 에피소드: 3호차 온실칸 예정 ]"
+	story.text = "생일 케이크의 따뜻한 촛불 너머로,\n오래전 누군가와 함께 웃으며 박수 치던 기억이 스쳐 지나갔다.\n\n4호차의 문이 열리고, 푸른 별빛과 꽃향기가 감도는\n'3호차 — 별이 자라는 온실·화실칸'이 모습을 드러낸다."
+	content_box.add_child(story)
+
+	var next_btn := Button.new()
+	next_btn.text = "3호차 (에피소드 3)로 이동하기 ▶"
+	next_btn.custom_minimum_size = Vector2(280, 48)
+	next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	next_btn.pressed.connect(func():
+		close_modal()
+		GameState.start_chapter(3)
+	)
+	content_box.add_child(next_btn)
+
+	var ch2_btn := Button.new()
+	ch2_btn.text = "4호차(Ch.2) 다시 플레이"
+	ch2_btn.custom_minimum_size = Vector2(220, 40)
+	ch2_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ch2_btn.pressed.connect(func():
+		close_modal()
+		GameState.start_chapter(2)
+	)
+	content_box.add_child(ch2_btn)
+
+	visible = true
+
+
+# ==============================================================================
+# Chapter 3 (3호차 — 별이 자라는 온실·화실칸) 모달 & 4종 미니게임
+# ==============================================================================
+func open_color_mix_view() -> void:
+	current_mode = "color_mix"
+	_clear_content()
+	title_label.text = "물감 팔레트 — 별빛 조색 퍼즐"
+
+	if GameState.has_flag("ch3_paint_mixed"):
+		var done := Label.new()
+		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		done.add_theme_font_size_override("font_size", 18)
+		done.text = "세 가지 별빛 물감(주황·보라·청록)은 이미 모두 완성했다!"
+		content_box.add_child(done)
+		visible = true
+		return
+
+	var game := Ch3Puzzles.ColorMixPuzzle.new()
+	game.on_done = close_modal
+	content_box.add_child(game)
+	visible = true
+
+
+func open_melody_view() -> void:
+	current_mode = "melody"
+	_clear_content()
+	title_label.text = "황동 축음기 — 왈츠 멜로디 기억 퍼즐"
+
+	if GameState.has_flag("ch3_melody_solved"):
+		var done := Label.new()
+		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		done.add_theme_font_size_override("font_size", 18)
+		done.text = "축음기에서 부드러운 별빛 왈츠가 흘러나오고 있다."
+		content_box.add_child(done)
+		visible = true
+		return
+
+	var game := Ch3Puzzles.MelodyMemoryPuzzle.new()
+	game.on_done = close_modal
+	content_box.add_child(game)
+	visible = true
+
+
+func open_mirror_diff_view() -> void:
+	current_mode = "mirror_diff"
+	_clear_content()
+	title_label.text = "별빛 반사 거울 — 거울 속 다른 그림 찾기"
+
+	var game := Ch3Puzzles.MirrorDiffPuzzle.new()
+	game.on_done = close_modal
+	content_box.add_child(game)
+	visible = true
+
+
+func open_portrait_swap_view() -> void:
+	current_mode = "portrait_swap"
+	_clear_content()
+	title_label.text = "루나의 이젤 — 3×3 초상화 조각 맞추기"
+
+	var game := Ch3Puzzles.PortraitSwapPuzzle.new()
+	game.on_done = close_modal
+	content_box.add_child(game)
+	visible = true
+
+
+func open_ch3_clear_view() -> void:
+	current_mode = "ch3_clear"
+	_clear_content()
+	title_label.text = "Chapter 3 Clear — 3호차 통과!"
+
+	var story := Label.new()
+	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	story.add_theme_font_size_override("font_size", 18)
+	story.text = "초상화 속 환하게 웃는 아이는 바로 어린 시절의 나 자신이었다.\n\n루나가 손을 흔들며 배웅하는 뒤로 3호차 문이 열리고,\n수천 통의 편지와 기억의 유리병이 쌓인\n'2호차 — 부치지 못한 편지의 보관칸'이 모습을 드러낸다.\n\n[ Chapter 3 완료 · 다음 에피소드: 2호차 편지 보관칸 예정 ]"
 	content_box.add_child(story)
 
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 16)
+	btn_row.add_theme_constant_override("separation", 14)
 	content_box.add_child(btn_row)
 
 	var ch1_btn := Button.new()
-	ch1_btn.text = "5호차(Ch.1)부터 다시"
-	ch1_btn.custom_minimum_size = Vector2(200, 44)
+	ch1_btn.text = "5호차(Ch.1)"
+	ch1_btn.custom_minimum_size = Vector2(130, 44)
 	ch1_btn.pressed.connect(func():
 		dial_values = [0, 0, 0]
 		close_modal()
@@ -540,12 +640,21 @@ func open_ch2_clear_view() -> void:
 	btn_row.add_child(ch1_btn)
 
 	var ch2_btn := Button.new()
-	ch2_btn.text = "4호차(Ch.2) 다시 플레이"
-	ch2_btn.custom_minimum_size = Vector2(200, 44)
+	ch2_btn.text = "4호차(Ch.2)"
+	ch2_btn.custom_minimum_size = Vector2(130, 44)
 	ch2_btn.pressed.connect(func():
 		close_modal()
 		GameState.start_chapter(2)
 	)
 	btn_row.add_child(ch2_btn)
+
+	var ch3_btn := Button.new()
+	ch3_btn.text = "3호차(Ch.3) 다시"
+	ch3_btn.custom_minimum_size = Vector2(160, 44)
+	ch3_btn.pressed.connect(func():
+		close_modal()
+		GameState.start_chapter(3)
+	)
+	btn_row.add_child(ch3_btn)
 
 	visible = true
