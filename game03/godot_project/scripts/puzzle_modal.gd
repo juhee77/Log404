@@ -175,6 +175,27 @@ func close_modal() -> void:
 	modal_closed.emit()
 
 
+func debug_solve_current() -> bool:
+	if not visible:
+		return false
+	for child in content_box.get_children():
+		if child.has_method("debug_solve"):
+			child.call("debug_solve")
+			return true
+	match current_mode:
+		"mirror":
+			GameState.set_flag("mirror_wiped", true)
+			GameState.say("DEBUG (정답)", "거울 김 서림 닦기 완료 → 보름달 숫자 '0' 확인!")
+			open_mirror_view()
+			return true
+		"suitcase":
+			dial_values = [4, 0, 4]
+			GameState.say("DEBUG (정답)", "여행가방 자물쇠 정답: [ 4 - 0 - 4 ] → 즉시 해제!")
+			_try_unlock_suitcase()
+			return true
+	return false
+
+
 func open_window_view() -> void:
 	current_mode = "window"
 	_clear_content()

@@ -20,19 +20,19 @@ var petals: Array[Dictionary] = []
 
 const HOTSPOTS: Dictionary = {
 	"paint_table": {
-		"rect": Rect2(170, 360, 270, 235),
+		"rect": Rect2(160, 350, 290, 250),
 		"label": "물감 팔레트 테이블"
 	},
 	"gramophone": {
-		"rect": Rect2(640, 320, 195, 275),
+		"rect": Rect2(630, 310, 210, 290),
 		"label": "빈티지 황동 축음기"
 	},
 	"easel_luna": {
-		"rect": Rect2(1015, 240, 360, 360),
+		"rect": Rect2(1005, 230, 380, 375),
 		"label": "화가 소녀 '루나' & 초상화 이젤"
 	},
 	"star_mirror": {
-		"rect": Rect2(1525, 165, 215, 325),
+		"rect": Rect2(1515, 155, 235, 345),
 		"label": "별빛 반사 거울 장치"
 	},
 	"car3_door": {
@@ -51,23 +51,24 @@ func _init_particles() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 406
 	stars.clear()
-	for i in range(110):
+	for i in range(135):
 		stars.append({
 			"x": rng.randf_range(0.0, ROOM_WIDTH),
-			"y": rng.randf_range(6.0, 265.0),
-			"r": rng.randf_range(1.0, 2.8),
-			"speed": rng.randf_range(6.0, 20.0),
-			"phase": rng.randf_range(0.0, TAU)
+			"y": rng.randf_range(6.0, 285.0),
+			"r": rng.randf_range(1.0, 2.9),
+			"speed": rng.randf_range(5.0, 18.0),
+			"phase": rng.randf_range(0.0, TAU),
+			"sparkle": rng.randf() > 0.78
 		})
 
 	petals.clear()
-	for i in range(42):
+	for i in range(52):
 		petals.append({
 			"x": rng.randf_range(40.0, ROOM_WIDTH - 40.0),
-			"y": rng.randf_range(100.0, 620.0),
-			"r": rng.randf_range(2.2, 4.4),
+			"y": rng.randf_range(80.0, 630.0),
+			"r": rng.randf_range(2.2, 4.5),
 			"phase": rng.randf_range(0.0, TAU),
-			"col": Color("#93C5FD") if i % 2 == 0 else Color("#FDE68A")
+			"col": Color("#A5F3FC") if i % 3 == 0 else (Color("#FDE68A") if i % 3 == 1 else Color("#DDD6FE"))
 		})
 
 
@@ -148,6 +149,8 @@ func _draw() -> void:
 	draw_set_transform(Vector2(0, sway_y), 0.0, Vector2.ONE)
 
 	_draw_glass_greenhouse_shell()
+	_draw_moonlight_shafts()
+	_draw_hanging_baskets()
 	_draw_star_vines_and_planters()
 	_draw_paint_table()
 	_draw_gramophone()
@@ -162,229 +165,323 @@ func _draw() -> void:
 
 
 # ==============================================================================
-# 1. 유리 천장 빅토리아 온실 건축 (은하수 천장 + 철제/황동 아치 + 대리석 타일)
+# 1. 아르누보 빅토리아 유리 온실 (은하수 · 오로라 · 유성 · 로즈 아치 · 대리석 바닥)
 # ==============================================================================
 func _draw_glass_greenhouse_shell() -> void:
-	# 상단 유리 천장 & 대형 유리벽 너머 밤하늘
-	_draw_v_gradient_rect(Rect2(0, 0, ROOM_WIDTH, 390), Color("#050A1E"), Color("#16234E"))
+	_draw_v_gradient_rect(Rect2(0, 0, ROOM_WIDTH, 392), Color("#05091B"), Color("#182756"))
 
-	# 은하수 대각선 성운
-	for i in range(6):
+	# 부드러운 오로라/은하수 성운 커튼
+	for i in range(7):
+		var wave := sin(anim_time * 0.5 + float(i) * 0.8) * 14.0
+		var col := Color(0.45, 0.72, 0.98, 0.045) if i % 2 == 0 else Color(0.66, 0.52, 0.98, 0.04)
 		draw_line(
-			Vector2(0, 260 - i * 24), Vector2(ROOM_WIDTH, 60 + i * 18),
-			Color(0.48, 0.64, 0.98, 0.05), 34.0
+			Vector2(0, 235 - float(i) * 24.0 + wave),
+			Vector2(ROOM_WIDTH, 55 + float(i) * 20.0 - wave),
+			col, 38.0
 		)
 
-	# 흐르는 별빛
+	# 큰 달 & 후광 (중앙 유리돔 너머)
+	var moon := Vector2(1135, 92)
+	draw_circle(moon, 95.0, Color(0.99, 0.95, 0.75, 0.06))
+	draw_circle(moon, 56.0, Color(0.99, 0.95, 0.75, 0.12))
+	draw_circle(moon, 34.0, Color("#FEF9C3"))
+	draw_circle(moon + Vector2(12, -8), 29.0, Color("#0A1332"))
+
+	# 흐르는 별빛 & 십자 스파클
 	for s in stars:
 		var sx := fmod(float(s["x"]) - anim_time * float(s["speed"]) + ROOM_WIDTH * 4.0, ROOM_WIDTH)
+		var sy := float(s["y"])
 		var tw := 0.4 + 0.6 * sin(anim_time * 2.5 + float(s["phase"]))
-		draw_circle(Vector2(sx, float(s["y"])), float(s["r"]), Color(0.95, 0.97, 1.0, tw))
+		var pos := Vector2(sx, sy)
+		var r := float(s["r"])
+		draw_circle(pos, r, Color(0.96, 0.98, 1.0, tw))
+		if bool(s["sparkle"]):
+			draw_line(pos - Vector2(r * 3.0, 0), pos + Vector2(r * 3.0, 0), Color(0.8, 0.94, 1.0, tw * 0.75), 1.0)
+			draw_line(pos - Vector2(0, r * 3.0), pos + Vector2(0, r * 3.0), Color(0.8, 0.94, 1.0, tw * 0.75), 1.0)
 
-	# 빅토리아 온실 청록/황동 격자 프레임
+	# 간헐적 유성
+	var mt := fmod(anim_time, 5.8)
+	if mt < 0.7:
+		var p := mt / 0.7
+		var head := Vector2(lerpf(1720.0, 1240.0, p), lerpf(28.0, 150.0, p))
+		draw_line(head, head + Vector2(68, -18), Color(0.9, 0.97, 1.0, (1.0 - p) * 0.85), 2.4)
+		draw_circle(head, 3.0, Color.WHITE)
+
+	# 빅토리아 유리 온실 아치 & 장미창(로즈) 원형 장식
 	for x in range(0, int(ROOM_WIDTH), 220):
-		draw_rect(Rect2(x, 0, 14, 440), Color("#1E3A4C"))
-		draw_rect(Rect2(x + 4, 0, 4, 440), Color("#D4AF37", 0.65))
-		draw_arc(Vector2(x + 110, 128), 104.0, PI, TAU, 24, Color("#264B61"), 8.0)
-		draw_arc(Vector2(x + 110, 128), 104.0, PI, TAU, 24, Color("#D4AF37", 0.6), 2.0)
+		draw_rect(Rect2(x, 0, 16, 405), Color("#183244"))
+		draw_rect(Rect2(x + 5, 0, 4, 405), Color("#D4AF37", 0.75))
+		# 2중 아치 리브
+		draw_arc(Vector2(x + 110, 134), 104.0, PI, TAU, 28, Color("#1F4157"), 10.0)
+		draw_arc(Vector2(x + 110, 134), 104.0, PI, TAU, 28, Color("#E5C068", 0.75), 2.2)
+		# 상단 작은 로즈 원형 장식
+		draw_arc(Vector2(x + 110, 56), 22.0, 0.0, TAU, 20, Color("#D4AF37", 0.5), 2.0)
 
-	# 가로 유리 프레임
-	draw_rect(Rect2(0, 120, ROOM_WIDTH, 10), Color("#1E3A4C"))
-	draw_rect(Rect2(0, 388, ROOM_WIDTH, 16), Color("#193242"))
-	draw_rect(Rect2(0, 392, ROOM_WIDTH, 4), Color("#D4AF37"))
+	# 가로 유리 프레임 & 황동 장식 레일
+	draw_rect(Rect2(0, 128, ROOM_WIDTH, 10), Color("#183244"))
+	draw_rect(Rect2(0, 131, ROOM_WIDTH, 3), Color("#D4AF37", 0.6))
+	draw_rect(Rect2(0, 388, ROOM_WIDTH, 18), Color("#162D3D"))
+	draw_rect(Rect2(0, 393, ROOM_WIDTH, 5), Color("#E5C068"))
 
-	# 하단 인디고 석재/목재 벽면
-	_draw_v_gradient_rect(Rect2(0, 404, ROOM_WIDTH, 190), Color("#1B2845"), Color("#121B30"))
+	# 하단 인디고 & 황동 몰딩 웨인스코팅
+	_draw_v_gradient_rect(Rect2(0, 406, ROOM_WIDTH, 188), Color("#1C2C4B"), Color("#111B30"))
 	for x in range(16, int(ROOM_WIDTH) - 16, 180):
-		var p := Rect2(x + 8, 420, 152, 150)
-		draw_rect(p, Color("#223254"))
-		draw_rect(p, Color("#3B5282"), false, 2.0)
+		var panel := Rect2(x + 10, 422, 150, 150)
+		draw_rect(panel, Color("#24375C"))
+		draw_rect(panel, Color("#476496"), false, 2.0)
+		draw_rect(panel.grow(-10), Color("#192744"))
+		draw_rect(panel.grow(-10), Color("#D4AF37", 0.25), false, 1.5)
 
-	# 바닥 (대리석 + 인디고 체크 원근 타일)
-	_draw_v_gradient_rect(Rect2(0, 594, ROOM_WIDTH, 126), Color("#1D2D44"), Color("#0F172A"))
+	# 원근 대리석 체크무늬 바닥
+	_draw_v_gradient_rect(Rect2(0, 594, ROOM_WIDTH, 126), Color("#243652"), Color("#111B2E"))
 	var cx := ROOM_WIDTH * 0.5
 	for i in range(-18, 19):
-		draw_line(Vector2(cx + i * 74.0, 594), Vector2(cx + i * 114.0, 720), Color("#38BDF8", 0.14), 2.0)
-	draw_line(Vector2(0, 646), Vector2(ROOM_WIDTH, 646), Color("#38BDF8", 0.14), 1.5)
+		var tx := cx + float(i) * 74.0
+		var bx := cx + float(i) * 116.0
+		if i % 2 == 0:
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(tx, 594), Vector2(tx + 74.0, 594),
+				Vector2(bx + 116.0, 720), Vector2(bx, 720)
+			]), Color("#38BDF8", 0.06))
+		draw_line(Vector2(tx, 594), Vector2(bx, 720), Color("#7DD3FC", 0.16), 1.8)
+	draw_line(Vector2(0, 646), Vector2(ROOM_WIDTH, 646), Color("#7DD3FC", 0.16), 1.5)
 
 
-# ==============================================================================
-# 2. 별빛 덩굴과 발광 꽃 화분 (동화풍 온실 포인트)
-# ==============================================================================
-func _draw_star_vines_and_planters() -> void:
-	for vx in [95.0, 520.0, 910.0, 1440.0]:
-		# 바닥 테라코타 화분
-		draw_ellipse_shadow(Vector2(vx, 602), 36.0, 10.0)
+func _draw_moonlight_shafts() -> void:
+	# 유리 천장에서 대각선으로 내려오는 신비로운 달빛 빛줄기
+	for sx in [360.0, 1080.0, 1660.0]:
 		draw_colored_polygon(PackedVector2Array([
-			Vector2(vx - 28, 540), Vector2(vx + 28, 540),
-			Vector2(vx + 20, 598), Vector2(vx - 20, 598)
-		]), Color("#7C4A33"))
-		draw_rect(Rect2(vx - 32, 532, 64, 10), Color("#9A5B3E"))
+			Vector2(sx, 0), Vector2(sx + 130, 0),
+			Vector2(sx - 60, 620), Vector2(sx - 190, 620)
+		]), Color(0.75, 0.88, 1.0, 0.045))
 
-		# 구불구불 올라가는 별빛 덩굴
-		var prev := Vector2(float(vx), 532.0)
+
+# ==============================================================================
+# 2. 천장 행잉 플랜트(꽃바구니) + 잎사귀·5잎 별꽃 덩굴 화분
+# ==============================================================================
+func _draw_hanging_baskets() -> void:
+	for bx in [440.0, 960.0, 1490.0]:
+		var sway := sin(anim_time * 1.4 + bx * 0.01) * 4.0
+		var bp := Vector2(bx + sway, 186.0)
+		draw_line(Vector2(bx, 130), bp + Vector2(-18, -8), Color("#D4AF37", 0.7), 2.0)
+		draw_line(Vector2(bx, 130), bp + Vector2(18, -8), Color("#D4AF37", 0.7), 2.0)
+		# 황동 바구니
+		draw_colored_polygon(PackedVector2Array([
+			bp + Vector2(-26, -8), bp + Vector2(26, -8),
+			bp + Vector2(16, 16), bp + Vector2(-16, 16)
+		]), Color("#8C6226"))
+		# 넘쳐흐르는 잎과 발광 꽃
+		for ox in [-20.0, -6.0, 10.0, 22.0]:
+			_draw_ellipse(bp + Vector2(ox, -10), 12.0, 7.0, Color("#15803D"))
+		_draw_star_flower(bp + Vector2(-14, -16), 8.0, Color("#38BDF8"))
+		_draw_star_flower(bp + Vector2(12, -14), 7.0, Color("#FDE68A"))
+		_draw_star_flower(bp + Vector2(0, -22), 9.0, Color("#C4B5FD"))
+
+
+func _draw_star_vines_and_planters() -> void:
+	for vx in [90.0, 525.0, 915.0, 1445.0]:
+		var fvx: float = float(vx)
+		draw_ellipse_shadow(Vector2(fvx, 602), 38.0, 10.0)
+		# 장식 테라코타 화분
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(fvx - 30, 536), Vector2(fvx + 30, 536),
+			Vector2(fvx + 22, 598), Vector2(fvx - 22, 598)
+		]), Color("#7C4A33"))
+		draw_rect(Rect2(fvx - 34, 526, 68, 12), Color("#9A5B3E"))
+		draw_rect(Rect2(fvx - 34, 530, 68, 3), Color("#D4AF37", 0.65))
+
+		var prev := Vector2(fvx, 526.0)
 		for step in range(1, 10):
-			var ny: float = 532.0 - float(step) * 44.0
-			var nx: float = float(vx) + sin(float(step) * 1.1 + float(vx)) * 24.0
+			var ny: float = 526.0 - float(step) * 44.0
+			var nx: float = fvx + sin(float(step) * 1.1 + fvx) * 24.0
 			var cur := Vector2(nx, ny)
-			draw_line(prev, cur, Color("#15803D"), 4.0)
-			# 빛나는 별꽃 송이
+			draw_line(prev, cur, Color("#15803D"), 4.2)
+			# 나뭇잎 페어
+			_draw_ellipse(cur + Vector2(-10, 4), 10.0, 4.5, Color("#22C55E", 0.85))
+			_draw_ellipse(cur + Vector2(10, -4), 10.0, 4.5, Color("#16A34A", 0.85))
 			if step % 2 == 0:
-				var glow := 0.25 + 0.15 * sin(anim_time * 2.4 + step)
-				var fcol := Color("#38BDF8") if int(vx) % 2 == 0 else Color("#FDE68A")
-				draw_circle(cur, 18.0, Color(fcol.r, fcol.g, fcol.b, glow))
-				draw_circle(cur, 6.0, fcol)
-				draw_circle(cur, 2.5, Color.WHITE)
+				var fcol := Color("#38BDF8") if int(fvx) % 2 == 0 else (Color("#FDE68A") if step % 4 == 0 else Color("#C4B5FD"))
+				_draw_star_flower(cur, 9.5, fcol)
 			prev = cur
 
 
+func _draw_star_flower(center: Vector2, radius: float, col: Color) -> void:
+	var glow := 0.22 + 0.14 * sin(anim_time * 2.5 + center.x * 0.02)
+	draw_circle(center, radius * 2.2, Color(col.r, col.g, col.b, glow))
+	for i in range(5):
+		var a := float(i) / 5.0 * TAU + anim_time * 0.2
+		var p := center + Vector2(cos(a), sin(a)) * (radius * 0.72)
+		draw_circle(p, radius * 0.45, col)
+	draw_circle(center, radius * 0.35, Color("#FFFBEB"))
+
+
 # ==============================================================================
-# 3. 좌측 물감 팔레트 테이블 (미니게임 1)
+# 3. 물감 팔레트 테이블 (5색 원색·명암 튜브 + 붓통 + 발광 물감병)
 # ==============================================================================
 func _draw_paint_table() -> void:
-	draw_ellipse_shadow(Vector2(305, 604), 132.0, 14.0)
-	draw_rect(Rect2(195, 488, 16, 114), Color("#4A2C22"))
-	draw_rect(Rect2(400, 488, 16, 114), Color("#4A2C22"))
-	draw_rect(Rect2(178, 468, 254, 24), Color("#6D4130"))
-	draw_rect(Rect2(178, 468, 254, 5), Color("#8E5742"))
+	draw_ellipse_shadow(Vector2(305, 604), 136.0, 14.0)
+	draw_rect(Rect2(190, 488, 16, 114), Color("#4A2C22"))
+	draw_rect(Rect2(406, 488, 16, 114), Color("#4A2C22"))
+	draw_rect(Rect2(174, 468, 264, 24), Color("#6D4130"))
+	draw_rect(Rect2(174, 468, 264, 5), Color("#945A44"))
+	draw_rect(Rect2(174, 488, 264, 4), Color("#D4AF37", 0.55))
 
-	# 나무 팔레트 & 원색 물감 3색 (빨강, 파랑, 노랑)
-	_draw_ellipse(Vector2(265, 456), 54.0, 18.0, Color("#D6B588"))
-	draw_circle(Vector2(236, 454), 8.0, Color("#EF4444"))
-	draw_circle(Vector2(264, 449), 8.0, Color("#3B82F6"))
-	draw_circle(Vector2(292, 455), 8.0, Color("#FACC15"))
+	# 나무 팔레트 + 5색 물감 (빨·파·노·흰·검)
+	_draw_ellipse(Vector2(256, 456), 58.0, 18.0, Color("#DFC092"))
+	draw_circle(Vector2(222, 456), 7.5, Color("#EF4444"))
+	draw_circle(Vector2(240, 448), 7.5, Color("#3B82F6"))
+	draw_circle(Vector2(260, 447), 7.5, Color("#FACC15"))
+	draw_circle(Vector2(280, 450), 7.0, Color("#F8FAFC"))
+	draw_circle(Vector2(294, 458), 7.0, Color("#1E293B"))
 
-	# 유리 물감 병 3개
-	var cols: Array[Color] = [Color("#F97316"), Color("#A855F7"), Color("#14B8A6")]
+	# 도자기 붓통 + 붓 3자루
+	draw_rect(Rect2(326, 434, 24, 34), Color("#E2E8F0"))
+	draw_line(Vector2(332, 434), Vector2(324, 404), Color("#78350F"), 3.0)
+	draw_line(Vector2(338, 434), Vector2(338, 398), Color("#92400E"), 3.0)
+	draw_line(Vector2(344, 434), Vector2(352, 406), Color("#78350F"), 3.0)
+
+	# 발광 별빛 물감 유리병 3개
+	var cols: Array[Color] = [Color("#C084FC"), Color("#0F766E"), Color("#FB7185")]
 	for i in range(3):
-		var bx := 342.0 + i * 26.0
-		draw_rect(Rect2(bx, 434, 18, 34), Color("#E2E8F0", 0.35))
-		draw_rect(Rect2(bx + 2, 446, 14, 20), cols[i])
-		draw_rect(Rect2(bx + 4, 428, 10, 6), Color("#92400E"))
+		var bx := 362.0 + float(i) * 24.0
+		draw_rect(Rect2(bx, 432, 18, 36), Color("#E2E8F0", 0.35))
+		draw_rect(Rect2(bx + 2, 444, 14, 22), cols[i])
+		draw_rect(Rect2(bx + 4, 426, 10, 6), Color("#92400E"))
 
 	if not GameState.has_flag("ch3_paint_mixed"):
 		var p := 0.4 + 0.5 * absf(sin(anim_time * 3.0))
-		draw_circle(Vector2(265, 442), 18.0 + p * 6.0, Color(0.99, 0.9, 0.54, p * 0.3))
+		draw_circle(Vector2(256, 442), 20.0 + p * 6.0, Color(0.99, 0.9, 0.54, p * 0.32))
 
 
 # ==============================================================================
-# 4. 중앙 좌측 빈티지 황동 축음기 (미니게임 2)
+# 4. 빈티지 황동 축음기
 # ==============================================================================
 func _draw_gramophone() -> void:
 	var cx := 736.0
-	draw_ellipse_shadow(Vector2(cx, 604), 76.0, 14.0)
-	# 스탠드 캐비닛
-	draw_rect(Rect2(cx - 58, 456, 116, 146), Color("#4A2B20"))
+	draw_ellipse_shadow(Vector2(cx, 604), 78.0, 14.0)
+	_draw_v_gradient_rect(Rect2(cx - 58, 456, 116, 146), Color("#5B3427"), Color("#381F17"))
 	draw_rect(Rect2(cx - 58, 456, 116, 146), Color("#D4AF37"), false, 2.5)
-	# LP 턴테이블
-	_draw_ellipse(Vector2(cx, 452), 46.0, 10.0, Color("#111827"))
-	_draw_ellipse(Vector2(cx, 452), 14.0, 4.0, Color("#DC2626"))
-	# 황동 나팔(혼)
-	draw_line(Vector2(cx + 26, 448), Vector2(cx + 26, 396), Color("#B8893A"), 7.0)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(cx + 26, 404), Vector2(cx - 46, 336),
-		Vector2(cx - 32, 426), Vector2(cx + 26, 412)
-	]), Color("#D4AF37"))
-	_draw_ellipse(Vector2(cx - 39, 381), 16.0, 46.0, Color("#8B6528"))
-	_draw_ellipse(Vector2(cx - 37, 381), 11.0, 38.0, Color("#FDE68A", 0.45))
+	draw_rect(Rect2(cx - 44, 474, 88, 110), Color("#46271D"))
+	draw_rect(Rect2(cx - 44, 474, 88, 110), Color("#D4AF37", 0.45), false, 1.5)
 
-	# 멜로디 클리어 후 황금 음표 떠다님
+	_draw_ellipse(Vector2(cx, 452), 48.0, 11.0, Color("#0F172A"))
+	_draw_ellipse(Vector2(cx, 452), 16.0, 4.5, Color("#DC2626"))
+	draw_line(Vector2(cx + 28, 448), Vector2(cx + 28, 392), Color("#B8893A"), 7.5)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(cx + 28, 404), Vector2(cx - 48, 330),
+		Vector2(cx - 32, 428), Vector2(cx + 28, 412)
+	]), Color("#D4AF37"))
+	_draw_ellipse(Vector2(cx - 40, 379), 17.0, 49.0, Color("#8B6528"))
+	_draw_ellipse(Vector2(cx - 38, 379), 12.0, 40.0, Color("#FDE68A", 0.48))
+
 	if GameState.has_flag("ch3_melody_solved"):
-		for i in range(3):
-			var t := anim_time * 1.6 + i * 2.0
-			var np := Vector2(cx - 55 + sin(t) * 18.0, 355 - fmod(t * 22.0, 65.0))
-			draw_circle(np, 5.0, Color("#FDE68A", 0.8))
-			draw_line(np + Vector2(4, 0), np + Vector2(4, -14), Color("#FDE68A", 0.8), 2.0)
+		for i in range(4):
+			var t := anim_time * 1.7 + float(i) * 1.6
+			var np := Vector2(cx - 58 + sin(t) * 20.0, 355 - fmod(t * 24.0, 72.0))
+			draw_circle(np, 5.0, Color("#FDE68A", 0.85))
+			draw_line(np + Vector2(4, 0), np + Vector2(4, -14), Color("#FDE68A", 0.85), 2.0)
 
 
 # ==============================================================================
-# 5. 이젤 & 초상화 + 종이 가면 화가 소녀 '루나' (미니게임 4)
+# 5. 이젤 & 초상화 + 종이 가면 화가 소녀 '루나'
 # ==============================================================================
 func _draw_easel_and_luna() -> void:
 	var done := GameState.has_flag("ch3_portrait_done")
 
-	# --- 목재 이젤 ---
 	var ex := 1125.0
-	draw_ellipse_shadow(Vector2(ex, 604), 68.0, 12.0)
-	draw_line(Vector2(ex, 260), Vector2(ex - 52, 600), Color("#5E3626"), 10.0)
-	draw_line(Vector2(ex, 260), Vector2(ex + 52, 600), Color("#5E3626"), 10.0)
-	draw_rect(Rect2(ex - 76, 462, 152, 14), Color("#6E402D"))
+	draw_ellipse_shadow(Vector2(ex, 604), 72.0, 12.0)
+	draw_line(Vector2(ex, 256), Vector2(ex - 54, 600), Color("#5E3626"), 10.0)
+	draw_line(Vector2(ex, 256), Vector2(ex + 54, 600), Color("#5E3626"), 10.0)
+	draw_rect(Rect2(ex - 78, 464, 156, 14), Color("#6E402D"))
 
-	# 캔버스
-	var cv := Rect2(ex - 64, 294, 128, 168)
-	draw_rect(cv.grow(6), Color("#D4AF37"))
-	draw_rect(cv, Color("#FDF6E3"))
+	var cv := Rect2(ex - 66, 290, 132, 174)
+	draw_rect(cv.grow(8), Color("#B8893A"))
+	draw_rect(cv.grow(4), Color("#FDE68A"))
 	if done:
-		# 완성된 주인공 어린 시절 웃는 초상화 + 빛나는 오라
 		_draw_v_gradient_rect(cv, Color("#1E3A8A"), Color("#4C1D95"))
-		draw_circle(cv.get_center() + Vector2(0, -14), 28.0, Color("#FDE68A", 0.25))
-		draw_circle(cv.get_center() + Vector2(0, -14), 22.0, Color("#FEF3E2"))
-		draw_circle(cv.get_center() + Vector2(-8, -16), 3.0, Color("#1E293B"))
-		draw_circle(cv.get_center() + Vector2(8, -16), 3.0, Color("#1E293B"))
-		draw_arc(cv.get_center() + Vector2(0, -8), 8.0, 0.1, PI - 0.1, 12, Color("#B91C1C"), 2.2)
+		draw_circle(cv.get_center() + Vector2(0, -14), 34.0, Color("#FDE68A", 0.28))
+		draw_circle(cv.get_center() + Vector2(0, -14), 24.0, Color("#FEF3E2"))
+		draw_circle(cv.get_center() + Vector2(-8, -16), 3.2, Color("#1E293B"))
+		draw_circle(cv.get_center() + Vector2(8, -16), 3.2, Color("#1E293B"))
+		draw_arc(cv.get_center() + Vector2(0, -8), 8.0, 0.1, PI - 0.1, 12, Color("#B91C1C"), 2.4)
 		draw_colored_polygon(PackedVector2Array([
-			cv.get_center() + Vector2(-24, 10), cv.get_center() + Vector2(24, 10),
-			cv.get_center() + Vector2(36, 78), cv.get_center() + Vector2(-36, 78)
+			cv.get_center() + Vector2(-26, 12), cv.get_center() + Vector2(26, 12),
+			cv.get_center() + Vector2(38, 82), cv.get_center() + Vector2(-38, 82)
 		]), Color("#2563EB"))
 	else:
-		# 얼굴이 비어 있는 미완성 스케치
 		_draw_v_gradient_rect(cv, Color("#CBD5E1"), Color("#94A3B8"))
-		draw_arc(cv.get_center() + Vector2(0, -14), 22.0, 0.0, TAU, 24, Color("#475569"), 2.0)
+		draw_arc(cv.get_center() + Vector2(0, -14), 24.0, 0.0, TAU, 24, Color("#475569"), 2.0)
 
-	# --- 종이 가면을 쓴 화가 소녀 '루나' ---
-	var lx := 1290.0
+	# --- 화가 소녀 '루나' ---
+	var lx := 1295.0
 	var bob := sin(anim_time * 2.4) * 2.0
-	draw_ellipse_shadow(Vector2(lx, 600), 46.0, 12.0)
+	draw_ellipse_shadow(Vector2(lx, 600), 48.0, 12.0)
 
-	# 화가 드레스 & 물감 묻은 앞치마
+	# 풍성한 남보라 드레스 + 레이스 밑단
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(lx - 24, 434 + bob), Vector2(lx + 24, 434 + bob),
-		Vector2(lx + 48, 596), Vector2(lx - 48, 596)
+		Vector2(lx + 54, 596), Vector2(lx - 54, 596)
 	]), Color("#312E81"))
+	draw_line(Vector2(lx - 52, 592), Vector2(lx + 52, 592), Color("#E0E7FF"), 4.0)
+	# 화가 앞치마 + 물감 얼룩
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(lx - 18, 456 + bob), Vector2(lx + 18, 456 + bob),
-		Vector2(lx + 30, 588), Vector2(lx - 30, 588)
-	]), Color("#E2E8F0"))
+		Vector2(lx + 32, 586), Vector2(lx - 32, 586)
+	]), Color("#F1F5F9"))
+	draw_circle(Vector2(lx - 10, 540), 4.0, Color("#38BDF8", 0.7))
+	draw_circle(Vector2(lx + 12, 554), 4.5, Color("#C084FC", 0.7))
+	draw_circle(Vector2(lx + 4, 526), 3.5, Color("#FACC15", 0.7))
 
-	# 긴 은빛 머리카락 & 베레모
-	var head := Vector2(lx, 398 + bob)
-	draw_circle(head + Vector2(0, 6), 30.0, Color("#94A3B8"))
+	# 은빛 긴 머리카락
+	var head := Vector2(lx, 396 + bob)
+	_draw_ellipse(head + Vector2(0, 18), 32.0, 36.0, Color("#CBD5E1"))
 	draw_circle(head, 25.0, Color("#FEF3E2"))
-	# 종이 가면 (초상화 완성 전엔 얼굴을 가리고, 완성 후엔 살짝 벗어 미소)
 	if not done:
 		_draw_ellipse(head, 22.0, 26.0, Color("#FDF6E3"))
 		draw_circle(head + Vector2(-8, -2), 3.0, Color("#334155"))
 		draw_circle(head + Vector2(8, -2), 3.0, Color("#334155"))
-		draw_circle(head + Vector2(0, -14), 4.0, Color("#60A5FA"))
+		draw_circle(head + Vector2(0, -14), 4.5, Color("#60A5FA"))
 	else:
 		draw_circle(head + Vector2(-8, -2), 3.2, Color("#1E293B"))
 		draw_circle(head + Vector2(8, -2), 3.2, Color("#1E293B"))
+		draw_circle(head + Vector2(-13, 5), 4.0, Color("#FDA4AF", 0.55))
+		draw_circle(head + Vector2(13, 5), 4.0, Color("#FDA4AF", 0.55))
 		draw_arc(head + Vector2(0, 6), 7.0, 0.1, PI - 0.1, 10, Color("#BE123C"), 2.2)
 
-	# 화가 베레모
-	_draw_ellipse(head + Vector2(4, -24), 28.0, 12.0, Color("#6366F1"))
+	# 베레모 & 손에 든 붓
+	_draw_ellipse(head + Vector2(4, -24), 30.0, 13.0, Color("#6366F1"))
+	draw_line(Vector2(lx - 26, 488 + bob), Vector2(lx - 66, 456 + bob), Color("#92400E"), 3.5)
 
 
 # ==============================================================================
-# 6. 우측 별빛 반사 거울 장치 (미니게임 3)
+# 6. 아르누보 별빛 반사 거울 장치
 # ==============================================================================
 func _draw_star_mirror() -> void:
-	var m := Rect2(1542, 184, 182, 286)
+	var m := Rect2(1538, 180, 188, 294)
 	var solved := GameState.has_flag("ch3_mirror_solved")
-	draw_rect(m.grow(10), Color("#1E293B"))
-	draw_rect(m.grow(6), Color("#D4AF37"))
-	_draw_v_gradient_rect(m, Color("#0F172A"), Color("#1E3A8A") if solved else Color("#334155"))
+	draw_rect(m.grow(12), Color("#0F172A", 0.65))
+	draw_rect(m.grow(8), Color("#B8893A"))
+	draw_rect(m.grow(4), Color("#FDE68A"))
+	_draw_v_gradient_rect(m, Color("#0C1938"), Color("#1E3A8A") if solved else Color("#334155"))
 
-	# 상단 프리즘 렌즈 소켓
-	var sock := Vector2(m.get_center().x, m.position.y - 16)
-	draw_circle(sock, 16.0, Color("#D4AF37"))
-	draw_circle(sock, 9.0, Color("#38BDF8") if solved else Color("#1E293B"))
+	# 거울 유리 반사광
+	draw_colored_polygon(PackedVector2Array([
+		m.position + Vector2(24, 0), m.position + Vector2(72, 0),
+		m.position + Vector2(0, 118), m.position + Vector2(0, 62)
+	]), Color(1, 1, 1, 0.08))
+
+	# 상단 아르누보 프리즘 소켓 & 꽃 장식
+	var sock := Vector2(m.get_center().x, m.position.y - 18)
+	draw_circle(sock, 18.0, Color("#D4AF37"))
+	draw_circle(sock, 10.0, Color("#38BDF8") if solved else Color("#1E293B"))
+	_draw_star_flower(sock + Vector2(-34, 8), 7.5, Color("#38BDF8"))
+	_draw_star_flower(sock + Vector2(34, 8), 7.5, Color("#38BDF8"))
 	if solved:
-		draw_circle(m.get_center(), 60.0, Color(0.38, 0.78, 1.0, 0.16))
+		draw_circle(m.get_center(), 66.0, Color(0.38, 0.78, 1.0, 0.18))
 
 
 # ==============================================================================
-# 7. 3호차 출구 문 (열리면 2호차 편지 보관칸의 따뜻한 호박빛이 쏟아짐)
+# 7. 3호차 출구 문 & 티크 & 별빛 꽃잎
 # ==============================================================================
 func _draw_exit_door() -> void:
 	var d := Rect2(1918, 152, 196, 444)
@@ -409,9 +506,6 @@ func _draw_exit_door() -> void:
 		draw_circle(Vector2(1938, 424), 9.0, Color("#FDE68A"))
 
 
-# ==============================================================================
-# 8. 티크 동행 (축음기 옆) & 흩날리는 별빛 꽃잎
-# ==============================================================================
 func _draw_tick_companion() -> void:
 	var bob := sin(anim_time * 4.2) * 2.4
 	var pos := Vector2(822, 440 + bob)
@@ -427,10 +521,10 @@ func _draw_tick_companion() -> void:
 
 func _draw_floating_petals() -> void:
 	for p in petals:
-		var px := float(p["x"]) + sin(anim_time * 0.9 + float(p["phase"])) * 22.0
+		var px := float(p["x"]) + sin(anim_time * 0.9 + float(p["phase"])) * 24.0
 		var py := fmod(float(p["y"]) + anim_time * 14.0, 560.0) + 60.0
 		var col: Color = p["col"]
-		var a := 0.25 + 0.25 * absf(sin(anim_time * 1.6 + float(p["phase"])))
+		var a := 0.28 + 0.28 * absf(sin(anim_time * 1.6 + float(p["phase"])))
 		draw_circle(Vector2(px, py), float(p["r"]), Color(col.r, col.g, col.b, a))
 
 

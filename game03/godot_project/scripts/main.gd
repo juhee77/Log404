@@ -43,6 +43,92 @@ func _get_active_room() -> Node2D:
 	return room3
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var k := event as InputEventKey
+		if k.pressed and not k.echo and k.keycode == KEY_D and k.shift_pressed and (k.ctrl_pressed or k.meta_pressed):
+			get_viewport().set_input_as_handled()
+			_trigger_debug_solve()
+
+
+func _trigger_debug_solve() -> void:
+	if modal.visible:
+		if modal.debug_solve_current():
+			return
+		modal.close_modal()
+	_debug_advance_chapter()
+
+
+func _debug_advance_chapter() -> void:
+	var ch := GameState.current_chapter
+	if ch == 1:
+		if not GameState.has_flag("coat_searched"):
+			GameState.set_flag("coat_searched", true)
+			GameState.set_flag("tick_joined", true)
+			GameState.add_item("ticket_left")
+			_show_dialogue("DEBUG (Ch.1)", "1단계 완료: 코트 조사 → 티크 합류 + 승차권(좌) 지급")
+		elif not GameState.has_flag("suitcase_opened"):
+			GameState.set_flag("mirror_wiped", true)
+			GameState.set_flag("suitcase_opened", true)
+			GameState.add_item("ticket_right")
+			GameState.add_item("brass_key")
+			_show_dialogue("DEBUG (Ch.1)", "2단계 완료: 거울('0') & 가방 암호 [4-0-4] 해제 → 승차권(우) + 황동 열쇠 지급")
+		elif not GameState.has_flag("door_unlocked"):
+			GameState.remove_item("ticket_left")
+			GameState.remove_item("ticket_right")
+			GameState.remove_item("ticket_full")
+			GameState.remove_item("brass_key")
+			GameState.set_flag("validator_wound", true)
+			GameState.set_flag("door_unlocked", true)
+			_show_dialogue("DEBUG (Ch.1)", "3단계 완료: 승차권 복원 & 검표기 작동 → 5호차 출구 문 개방!")
+		else:
+			modal.open_chapter_clear_view()
+	elif ch == 2:
+		if not GameState.has_flag("ch2_tea_brewed"):
+			GameState.set_flag("ch2_tea_brewed", true)
+			GameState.add_item("golden_tea_pot")
+			_show_dialogue("DEBUG (Ch.2)", "1단계 완료: 4oz 계량(8→5,5→3,3→8,5→3,8→5,5→3) → 황금 홍차 포트 지급")
+		elif not GameState.has_flag("ch2_tea_solved"):
+			GameState.remove_item("golden_tea_pot")
+			GameState.set_flag("ch2_tea_solved", true)
+			GameState.add_item("dumbwaiter_handle")
+			_show_dialogue("DEBUG (Ch.2)", "2단계 완료: A(로즈+마카롱), B(얼그레이+스콘), C(카모마일+타르트) → 덤웨이터 핸들 지급")
+		elif not GameState.has_flag("ch2_dumbwaiter_used"):
+			GameState.remove_item("dumbwaiter_handle")
+			GameState.set_flag("ch2_dumbwaiter_used", true)
+			GameState.add_item("lit_cake")
+			_show_dialogue("DEBUG (Ch.2)", "3단계 완료: 3×3 파이프 연결 & 케이크+성냥 조합 → 촛불 켜진 케이크 지급")
+		elif not GameState.has_flag("ch2_door_unlocked"):
+			GameState.remove_item("lit_cake")
+			GameState.set_flag("ch2_cake_served", true)
+			GameState.set_flag("ch2_door_unlocked", true)
+			_show_dialogue("DEBUG (Ch.2)", "4단계 완료: 5-촛불 라이트온(3→2→5) 클리어 → 4호차 출구 문 개방!")
+		else:
+			modal.open_ch2_clear_view()
+	else:
+		if not GameState.has_flag("ch3_paint_mixed"):
+			GameState.set_flag("ch3_paint_mixed", true)
+			GameState.add_item("star_paint")
+			_show_dialogue("DEBUG (Ch.3)", "1단계 완료: 조색(라벤더=빨+파+흰, 딥틸=파+노+검, 살구=빨+노+흰) → 별빛 물감 세트 지급")
+		elif not GameState.has_flag("ch3_melody_solved"):
+			GameState.set_flag("ch3_melody_solved", true)
+			GameState.add_item("prism_lens")
+			_show_dialogue("DEBUG (Ch.3)", "2단계 완료: 3라운드 왈츠 멜로디 클리어 → 별자리 프리즘 렌즈 지급")
+		elif not GameState.has_flag("ch3_mirror_solved"):
+			GameState.remove_item("prism_lens")
+			GameState.set_flag("ch3_mirror_solved", true)
+			GameState.remove_item("star_paint")
+			GameState.add_item("star_art_kit")
+			_show_dialogue("DEBUG (Ch.3)", "3단계 완료: 거울 다른 그림 5곳 발견 & 화구 조합 → 별빛이 깃든 화구 지급")
+		elif not GameState.has_flag("ch3_door_unlocked"):
+			GameState.remove_item("star_art_kit")
+			GameState.set_flag("ch3_portrait_done", true)
+			GameState.set_flag("ch3_door_unlocked", true)
+			_show_dialogue("DEBUG (Ch.3)", "4단계 완료: 3×3 초상화 완성 → 3호차 출구 문 개방!")
+		else:
+			modal.open_ch3_clear_view()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if modal.visible:
 		return

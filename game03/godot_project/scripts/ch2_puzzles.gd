@@ -84,6 +84,15 @@ class WaterJugPuzzle extends VBoxContainer:
 			if on_done.is_valid():
 				on_done.call()
 
+	func debug_solve() -> void:
+		amounts = [1, 4, 3]
+		_refresh()
+		GameState.set_flag("ch2_tea_brewed", true)
+		GameState.add_item("golden_tea_pot")
+		GameState.say("DEBUG (정답)", "물 옮기기 최단 해법: 8→5, 5→3, 3→8, 5→3, 8→5, 5→3 → [1, 4, 3] 4oz 달성! 즉시 클리어!")
+		if on_done.is_valid():
+			on_done.call()
+
 	func _refresh() -> void:
 		var names: Array[String] = ["큰 주전자", "중간 컵", "작은 컵"]
 		for i in range(3):
@@ -189,6 +198,14 @@ class TeaLogicPuzzle extends VBoxContainer:
 				on_done.call()
 		else:
 			GameState.say("티크", "어딘가 주문서랑 맞지 않아! 왼쪽 [주문서 게시판]의 5가지 단서를 다시 찬찬히 읽어보자.")
+
+	func debug_solve() -> void:
+		GameState.remove_item("golden_tea_pot")
+		GameState.set_flag("ch2_tea_solved", true)
+		GameState.add_item("dumbwaiter_handle")
+		GameState.say("DEBUG (정답)", "티테이블 정답: A(로즈+마카롱), B(얼그레이+스콘), C(카모마일+타르트) → 즉시 클리어!")
+		if on_done.is_valid():
+			on_done.call()
 
 
 # ==============================================================================
@@ -347,6 +364,15 @@ class PipePuzzle extends VBoxContainer:
 			if on_done.is_valid():
 				on_done.call()
 
+	func debug_solve() -> void:
+		GameState.remove_item("dumbwaiter_handle")
+		GameState.set_flag("ch2_dumbwaiter_used", true)
+		GameState.add_item("birthday_cake")
+		GameState.add_item("star_match")
+		GameState.say("DEBUG (정답)", "3×3 파이프 정답 경로: (0,0)가로 → (1,0)좌하 → (1,1)세로 → (1,2)상우 → (2,2)가로 → 즉시 클리어!")
+		if on_done.is_valid():
+			on_done.call()
+
 
 # ==============================================================================
 # 미니게임 4: 생일 케이크 5-촛불 라이트온 (Lights On) 퍼즐
@@ -405,6 +431,16 @@ class CandleLightsPuzzle extends VBoxContainer:
 			GameState.say("나레이션", "다섯 개의 촛불이 모두 켜진 순간, 누군가와 나란히 앉아 생일 노래를 부르던 따뜻한 기억이 되살아났다! 딸깍— 4호차 출구 문이 열렸다!")
 			if on_done.is_valid():
 				on_done.call()
+
+	func debug_solve() -> void:
+		lit = [true, true, true, true, true]
+		_refresh()
+		GameState.remove_item("lit_cake")
+		GameState.set_flag("ch2_cake_served", true)
+		GameState.set_flag("ch2_door_unlocked", true)
+		GameState.say("DEBUG (정답)", "5-촛불 라이트온 최단 해법: 3번(가운데) → 2번 → 5번 클릭! 즉시 클리어!")
+		if on_done.is_valid():
+			on_done.call()
 
 	func _refresh() -> void:
 		for i in range(5):
