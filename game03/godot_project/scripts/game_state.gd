@@ -74,6 +74,32 @@ const ITEM_CATALOG: Dictionary = {
 		"name": "별빛이 깃든 화구",
 		"symbol": "✨🖌️",
 		"desc": "물감과 기억의 붓이 하나가 되어 얼굴을 그릴 준비가 되었다."
+	},
+	# Chapter 4 (2호차)
+	"morse_chart": {
+		"name": "모스 암호 해독표",
+		"symbol": "📜",
+		"desc": "점(·)과 선(—)으로 이루어진 전신기 알파벳 해독표."
+	},
+	"noah_seal": {
+		"name": "노아의 황동 인장",
+		"symbol": "🔖",
+		"desc": "'NOAH'라고 새겨진 나의 황동 인장. 유리병 진열장을 열 수 있다."
+	},
+	"unsent_letter": {
+		"name": "부치지 못한 편지",
+		"symbol": "✉️",
+		"desc": "오래전 소중한 사람에게 쓰고 끝내 보내지 못했던 마지막 편지."
+	},
+	"musicbox_blueprint": {
+		"name": "부서진 오르골 설계도",
+		"symbol": "🎼",
+		"desc": "황동 태엽 새가 들어있던 작은 오르골의 낡은 설계도."
+	},
+	"true_ticket": {
+		"name": "진짜 승차권 (노아)",
+		"symbol": "🌟🎫",
+		"desc": "[승객: NOAH / 목적지: 새벽 04:05] 진실이 새겨진 완전한 승차권."
 	}
 }
 
@@ -110,7 +136,14 @@ func _init_flags() -> void:
 		"ch3_mirror_solved": false,
 		"ch3_portrait_done": false,
 		"ch3_door_unlocked": false,
-		"ch3_cleared": false
+		"ch3_cleared": false,
+		# Chapter 4
+		"ch4_mail_sorted": false,
+		"ch4_morse_solved": false,
+		"ch4_jars_matched": false,
+		"ch4_truth_seen": false,
+		"ch4_door_unlocked": false,
+		"ch4_cleared": false
 	}
 
 
@@ -207,6 +240,14 @@ func try_combine(item_a: String, item_b: String) -> bool:
 		selection_changed.emit(selected_item_id)
 		say("티크", "붓끝에 영롱한 별빛 물감이 스며들었어! 이제 [별빛이 깃든 화구]를 들고 루나의 이젤로 가보자!")
 		return true
+	if pair == ["musicbox_blueprint", "unsent_letter"]:
+		remove_item("musicbox_blueprint")
+		remove_item("unsent_letter")
+		add_item("true_ticket")
+		selected_item_id = "true_ticket"
+		selection_changed.emit(selected_item_id)
+		say("티크", "편지와 오르골 설계도가 빛을 내며 하나로 합쳐졌어...! [진짜 승차권 (노아)]가 완성됐어! 부엉이 차장님께 보여드리자!")
+		return true
 	return false
 
 
@@ -223,7 +264,9 @@ func get_tick_hint() -> String:
 		return _get_ch1_hint()
 	if current_chapter == 2:
 		return _get_ch2_hint()
-	return _get_ch3_hint()
+	if current_chapter == 3:
+		return _get_ch3_hint()
+	return _get_ch4_hint()
 
 
 func _get_ch1_hint() -> String:
@@ -268,3 +311,17 @@ func _get_ch3_hint() -> String:
 	if not has_flag("ch3_portrait_done"):
 		return "[별빛이 깃든 화구]를 선택해서 루나의 [이젤과 초상화]를 눌러 그림을 완성해 주자!"
 	return "3호차 문이 열렸어! 오른쪽 출구 문을 눌러 2호차(편지 보관칸)로 향해 보자!"
+
+
+func _get_ch4_hint() -> String:
+	if not has_flag("ch4_mail_sorted"):
+		return "먼저 왼쪽 [우편 분류 선반]에서 4통의 분실 편지를 각 객차에 맞게 분류해 보자!"
+	if not has_flag("ch4_morse_solved"):
+		return "얻은 [모스 암호 해독표]를 선택해 가운데 [황동 전신기]의 점·선 신호를 해독해 보자! 너의 진짜 이름이 숨어 있을지도 몰라."
+	if not has_flag("ch4_jars_matched"):
+		return "[노아의 황동 인장]을 선택해서 반짝이는 [기억의 유리병 진열장]을 열고 8개 유리병의 짝을 맞춰보자!"
+	if has_item("unsent_letter") and has_item("musicbox_blueprint"):
+		return "편지랑 오르골 설계도를 찾았어! 아래 소지품에서 두 개를 차례로 눌러 합쳐볼까?"
+	if not has_flag("ch4_truth_seen"):
+		return "[진짜 승차권 (노아)]를 선택해서 오른쪽 [안경 쓴 부엉이 차장]님께 보여드리자!"
+	return "2호차 문이 열렸어! 드디어 마지막 1호차(별빛 오르골 기관실)로 향할 시간이야!"

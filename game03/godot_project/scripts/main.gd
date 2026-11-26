@@ -3,6 +3,7 @@ extends Control
 @onready var room5: Node2D = $RoomLayer/Car5Room
 @onready var room4: Node2D = $RoomLayer/Car4Room
 @onready var room3: Node2D = $RoomLayer/Car3Room
+@onready var room2: Node2D = $RoomLayer/Car2Room
 @onready var modal: Control = $UILayer/PuzzleModal
 
 var title_lbl: Label
@@ -24,6 +25,8 @@ func _ready() -> void:
 	room4.hotspot_hovered.connect(_on_hotspot_hovered)
 	room3.hotspot_clicked.connect(_on_hotspot_clicked)
 	room3.hotspot_hovered.connect(_on_hotspot_hovered)
+	room2.hotspot_clicked.connect(_on_hotspot_clicked)
+	room2.hotspot_hovered.connect(_on_hotspot_hovered)
 
 	GameState.inventory_changed.connect(_refresh_inventory)
 	GameState.selection_changed.connect(_on_selection_changed)
@@ -31,8 +34,8 @@ func _ready() -> void:
 	GameState.dialogue_requested.connect(_show_dialogue)
 	GameState.chapter_changed.connect(_on_chapter_changed)
 
-	# 에피소드 3 바로 확인 가능 (상단 버튼으로 Ch.1 / Ch.2 / Ch.3 자유 전환)
-	GameState.start_chapter(3)
+	# 에피소드 4 바로 확인 가능 (상단 버튼으로 Ch.1~4 자유 전환)
+	GameState.start_chapter(4)
 
 
 func _get_active_room() -> Node2D:
@@ -40,7 +43,9 @@ func _get_active_room() -> Node2D:
 		return room5
 	if GameState.current_chapter == 2:
 		return room4
-	return room3
+	if GameState.current_chapter == 3:
+		return room3
+	return room2
 
 
 func _input(event: InputEvent) -> void:
@@ -105,7 +110,7 @@ func _debug_advance_chapter() -> void:
 			_show_dialogue("DEBUG (Ch.2)", "4단계 완료: 5-촛불 라이트온(3→2→5) 클리어 → 4호차 출구 문 개방!")
 		else:
 			modal.open_ch2_clear_view()
-	else:
+	elif ch == 3:
 		if not GameState.has_flag("ch3_paint_mixed"):
 			GameState.set_flag("ch3_paint_mixed", true)
 			GameState.add_item("star_paint")
@@ -127,6 +132,25 @@ func _debug_advance_chapter() -> void:
 			_show_dialogue("DEBUG (Ch.3)", "4단계 완료: 3×3 초상화 완성 → 3호차 출구 문 개방!")
 		else:
 			modal.open_ch3_clear_view()
+	else:
+		if not GameState.has_flag("ch4_mail_sorted"):
+			GameState.set_flag("ch4_mail_sorted", true)
+			GameState.add_item("morse_chart")
+			_show_dialogue("DEBUG (Ch.4)", "1단계 완료: 우편 분류(5=시계,4=촛불,3=물감,1=오르골) → 모스 암호 해독표 지급")
+		elif not GameState.has_flag("ch4_morse_solved"):
+			GameState.remove_item("morse_chart")
+			GameState.set_flag("ch4_morse_solved", true)
+			GameState.add_item("noah_seal")
+			_show_dialogue("DEBUG (Ch.4)", "2단계 완료: 모스 부호 해독 [NOAH] → 노아의 황동 인장 지급")
+		elif not GameState.has_flag("ch4_jars_matched"):
+			GameState.remove_item("noah_seal")
+			GameState.set_flag("ch4_jars_matched", true)
+			GameState.add_item("true_ticket")
+			_show_dialogue("DEBUG (Ch.4)", "3단계 완료: 기억의 유리병 4쌍 매칭 & 편지+설계도 조합 → 진짜 승차권(노아) 지급")
+		elif not GameState.has_flag("ch4_door_unlocked"):
+			modal.open_truth_cutscene_view()
+		else:
+			modal.open_ch4_clear_view()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -185,13 +209,22 @@ func _build_hud() -> void:
 	top_bar.add_child(ch2_btn)
 
 	var ch3_btn := Button.new()
-	ch3_btn.text = "Ch.3 3호차"
-	ch3_btn.custom_minimum_size = Vector2(92, 40)
+	ch3_btn.text = "Ch.3"
+	ch3_btn.custom_minimum_size = Vector2(64, 40)
 	ch3_btn.pressed.connect(func():
 		modal.close_modal()
 		GameState.start_chapter(3)
 	)
 	top_bar.add_child(ch3_btn)
+
+	var ch4_btn := Button.new()
+	ch4_btn.text = "Ch.4"
+	ch4_btn.custom_minimum_size = Vector2(64, 40)
+	ch4_btn.pressed.connect(func():
+		modal.close_modal()
+		GameState.start_chapter(4)
+	)
+	top_bar.add_child(ch4_btn)
 
 	hover_label = Label.new()
 	hover_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -294,6 +327,7 @@ func _on_chapter_changed(chapter_num: int) -> void:
 	room5.visible = (chapter_num == 1)
 	room4.visible = (chapter_num == 2)
 	room3.visible = (chapter_num == 3)
+	room2.visible = (chapter_num == 4)
 	if chapter_num == 1:
 		title_lbl.text = "✦ Ch.1  5호차 — 잠든 침대칸 (04:04)"
 		tick_hint_btn.visible = GameState.has_flag("tick_joined")
@@ -302,10 +336,14 @@ func _on_chapter_changed(chapter_num: int) -> void:
 		title_lbl.text = "✦ Ch.2  4호차 — 끝없는 티타임의 식당칸 (04:04)"
 		tick_hint_btn.visible = true
 		_show_dialogue("티크", "와, 향긋한 홍차 냄새! 여긴 4호차 식당칸이야. 왼쪽 [황동 티 바]에서 홍차를 계량하거나 요리사 마들렌에게 말을 걸어보자!")
-	else:
+	elif chapter_num == 3:
 		title_lbl.text = "✦ Ch.3  3호차 — 별이 자라는 온실·화실칸 (04:04)"
 		tick_hint_btn.visible = true
 		_show_dialogue("티크", "우와, 유리 천장 너머로 은하수가 쏟아져! 저기 종이 가면을 쓴 화가 소녀 루나가 그림을 그리고 있어. 왼쪽 [물감 팔레트]부터 살펴볼까?")
+	else:
+		title_lbl.text = "✦ Ch.4  2호차 — 부치지 못한 편지의 보관칸 (04:04)"
+		tick_hint_btn.visible = true
+		_show_dialogue("부엉이 차장", "\"어서 오십시오, 404번 승객님. 이곳은 주인을 잃은 편지와 기억이 모이는 2호차입니다. 왼쪽 [우편 분류 선반]부터 살펴보시겠습니까?\"")
 
 
 func _on_hotspot_hovered(label_text: String) -> void:
@@ -424,6 +462,22 @@ func _on_hotspot_clicked(hotspot_id: String) -> void:
 			else:
 				_show_dialogue("루나", "\"초상화의 얼굴이 아직 비어 있어요... 그림이 완성되면 3호차 문이 열릴 거예요.\"")
 
+		# ---------------- Chapter 4 (2호차) ----------------
+		"mail_rack":
+			modal.open_mail_sort_view()
+		"telegraph_desk":
+			_handle_telegraph_click()
+		"memory_jars":
+			_handle_memory_jars_click()
+		"owl_conductor":
+			_handle_owl_conductor_click()
+		"car2_door":
+			if GameState.has_flag("ch4_door_unlocked"):
+				GameState.set_flag("ch4_cleared", true)
+				modal.open_ch4_clear_view()
+			else:
+				_show_dialogue("부엉이 차장", "\"진짜 이름과 목적지가 담긴 승차권을 확인받기 전에는 1호차 기관실로 들어가실 수 없습니다.\"")
+
 
 func _handle_validator_click() -> void:
 	if GameState.has_flag("door_unlocked"):
@@ -496,3 +550,33 @@ func _handle_luna_click() -> void:
 		return
 
 	_show_dialogue("루나", "\"이 초상화의 얼굴이 도무지 떠오르지 않아요... [별빛 물감 세트]와 거울 너머에 숨겨진 [기억의 붓]이 있다면 완성할 수 있을 텐데.\"")
+
+
+func _handle_telegraph_click() -> void:
+	if GameState.has_flag("ch4_morse_solved"):
+		modal.open_morse_view()
+		return
+	if GameState.selected_item_id == "morse_chart" or GameState.has_item("morse_chart"):
+		modal.open_morse_view()
+	else:
+		_show_dialogue("나레이션", "황동 전신기가 점(·)과 선(—) 신호를 반복해 깜빡이고 있다. 먼저 왼쪽 [우편 분류 선반]에서 암호 해독표를 찾아야 할 것 같다.")
+
+
+func _handle_memory_jars_click() -> void:
+	if GameState.has_flag("ch4_jars_matched"):
+		_show_dialogue("나레이션", "기억의 유리병 진열장 봉인이 풀려 있다. [부치지 못한 편지]와 [부서진 오르골 설계도]는 이미 챙겼다.")
+		return
+	if GameState.selected_item_id == "noah_seal":
+		modal.open_jar_match_view()
+	else:
+		_show_dialogue("나레이션", "반짝이는 기억의 유리병들이 잠긴 유리 진열장 안에 놓여 있다. 열쇠 구멍에 '이름 인장'을 끼우는 자리가 보인다.")
+
+
+func _handle_owl_conductor_click() -> void:
+	if GameState.has_flag("ch4_truth_seen"):
+		_show_dialogue("부엉이 차장", "\"이제 마지막 1호차 [별빛 오르골 기관실]이 기다리고 있습니다, 노아 님. 오른쪽 문으로 나아가십시오.\"")
+		return
+	if GameState.selected_item_id == "true_ticket":
+		modal.open_truth_cutscene_view()
+		return
+	_show_dialogue("부엉이 차장", "\"모든 분실물에는 주인의 이름이 깃들어 있습니다. 당신의 진짜 이름과 부치지 못한 편지를 되찾아 저에게 보여주시겠습니까?\"")

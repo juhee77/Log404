@@ -642,40 +642,122 @@ func open_ch3_clear_view() -> void:
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	story.add_theme_font_size_override("font_size", 18)
-	story.text = "초상화 속 환하게 웃는 아이는 바로 어린 시절의 나 자신이었다.\n\n루나가 손을 흔들며 배웅하는 뒤로 3호차 문이 열리고,\n수천 통의 편지와 기억의 유리병이 쌓인\n'2호차 — 부치지 못한 편지의 보관칸'이 모습을 드러낸다.\n\n[ Chapter 3 완료 · 다음 에피소드: 2호차 편지 보관칸 예정 ]"
+	story.text = "초상화 속 환하게 웃는 아이는 바로 어린 시절의 나 자신이었다.\n\n루나가 손을 흔들며 배웅하는 뒤로 3호차 문이 열리고,\n수천 통의 편지와 기억의 유리병이 쌓인\n'2호차 — 부치지 못한 편지의 보관칸'이 모습을 드러낸다."
 	content_box.add_child(story)
 
-	var btn_row := HBoxContainer.new()
-	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 14)
-	content_box.add_child(btn_row)
-
-	var ch1_btn := Button.new()
-	ch1_btn.text = "5호차(Ch.1)"
-	ch1_btn.custom_minimum_size = Vector2(130, 44)
-	ch1_btn.pressed.connect(func():
-		dial_values = [0, 0, 0]
+	var next_btn := Button.new()
+	next_btn.text = "2호차 (에피소드 4)로 이동하기 ▶"
+	next_btn.custom_minimum_size = Vector2(280, 48)
+	next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	next_btn.pressed.connect(func():
 		close_modal()
-		GameState.start_chapter(1)
+		GameState.start_chapter(4)
 	)
-	btn_row.add_child(ch1_btn)
-
-	var ch2_btn := Button.new()
-	ch2_btn.text = "4호차(Ch.2)"
-	ch2_btn.custom_minimum_size = Vector2(130, 44)
-	ch2_btn.pressed.connect(func():
-		close_modal()
-		GameState.start_chapter(2)
-	)
-	btn_row.add_child(ch2_btn)
+	content_box.add_child(next_btn)
 
 	var ch3_btn := Button.new()
-	ch3_btn.text = "3호차(Ch.3) 다시"
-	ch3_btn.custom_minimum_size = Vector2(160, 44)
+	ch3_btn.text = "3호차(Ch.3) 다시 플레이"
+	ch3_btn.custom_minimum_size = Vector2(220, 40)
+	ch3_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ch3_btn.pressed.connect(func():
 		close_modal()
 		GameState.start_chapter(3)
 	)
-	btn_row.add_child(ch3_btn)
+	content_box.add_child(ch3_btn)
+
+	visible = true
+
+
+# ==============================================================================
+# Chapter 4 (2호차 — 부치지 못한 편지의 보관칸) 모달 & 진실 스토리 컷신
+# ==============================================================================
+func open_mail_sort_view() -> void:
+	current_mode = "mail_sort"
+	_clear_content()
+	title_label.text = "우편 분류 선반 — 4개 객차 편지 분류"
+
+	if GameState.has_flag("ch4_mail_sorted"):
+		var done := Label.new()
+		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		done.add_theme_font_size_override("font_size", 18)
+		done.text = "4통의 분실 편지가 모두 제자리에 정갈하게 분류되어 있다."
+		content_box.add_child(done)
+		visible = true
+		return
+
+	var game := Ch4Puzzles.MailSortPuzzle.new()
+	game.on_done = close_modal
+	content_box.add_child(game)
+	visible = true
+
+
+func open_morse_view() -> void:
+	current_mode = "morse"
+	_clear_content()
+	title_label.text = "황동 전신기 — 모스 부호 해독"
+
+	if GameState.has_flag("ch4_morse_solved"):
+		var done := Label.new()
+		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		done.add_theme_font_size_override("font_size", 18)
+		done.text = "전신기가 조용히 'NOAH'라는 이름을 되풀이하며 빛나고 있다."
+		content_box.add_child(done)
+		visible = true
+		return
+
+	var game := Ch4Puzzles.MorseDecodePuzzle.new()
+	game.on_done = close_modal
+	content_box.add_child(game)
+	visible = true
+
+
+func open_jar_match_view() -> void:
+	current_mode = "jar_match"
+	_clear_content()
+	title_label.text = "기억의 유리병 진열장 — 8개 유리병 짝 맞추기"
+
+	var game := Ch4Puzzles.MemoryJarMatchPuzzle.new()
+	game.on_done = close_modal
+	content_box.add_child(game)
+	visible = true
+
+
+func open_truth_cutscene_view() -> void:
+	current_mode = "truth_cutscene"
+	_clear_content()
+	title_label.text = "부치지 못한 편지와 야간열차의 진실"
+
+	var cut := Ch4Puzzles.TruthStoryCutscene.new()
+	cut.on_done = close_modal
+	content_box.add_child(cut)
+	visible = true
+
+
+func open_ch4_clear_view() -> void:
+	current_mode = "ch4_clear"
+	_clear_content()
+	title_label.text = "Chapter 4 Clear — 진실의 문 너머로"
+
+	var story := Label.new()
+	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	story.add_theme_font_size_override("font_size", 18)
+	story.text = "내 이름 '노아', 부치지 못한 편지, 그리고 오르골 속 황동 새 티크까지—\n모든 기억의 조각이 하나로 이어졌다.\n\n황동 톱니 문이 열리고, 드디어 마지막 칸\n'1호차 — 별빛 오르골 기관실 (최종장 & 멀티 엔딩)'이 눈앞에 펼쳐진다!\n\n[ Chapter 4 완료 · 최종장 Chapter 5 예정 ]"
+	content_box.add_child(story)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 12)
+	content_box.add_child(btn_row)
+
+	for i in range(1, 5):
+		var b := Button.new()
+		b.text = "Ch.%d" % i
+		b.custom_minimum_size = Vector2(96, 42)
+		b.pressed.connect(func():
+			close_modal()
+			GameState.start_chapter(i)
+		)
+		btn_row.add_child(b)
 
 	visible = true
