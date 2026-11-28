@@ -742,22 +742,71 @@ func open_ch4_clear_view() -> void:
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	story.add_theme_font_size_override("font_size", 18)
-	story.text = "내 이름 '노아', 부치지 못한 편지, 그리고 오르골 속 황동 새 티크까지—\n모든 기억의 조각이 하나로 이어졌다.\n\n황동 톱니 문이 열리고, 드디어 마지막 칸\n'1호차 — 별빛 오르골 기관실 (최종장 & 멀티 엔딩)'이 눈앞에 펼쳐진다!\n\n[ Chapter 4 완료 · 최종장 Chapter 5 예정 ]"
+	story.text = "내 이름 '노아', 부치지 못한 편지, 그리고 오르골 속 황동 새 티크까지—\n모든 기억의 조각이 하나로 이어졌다.\n\n황동 톱니 문이 열리고, 드디어 마지막 칸\n'1호차 — 별빛 오르골 기관실 (최종장)'이 눈앞에 펼쳐진다!"
 	content_box.add_child(story)
 
-	var btn_row := HBoxContainer.new()
-	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 12)
-	content_box.add_child(btn_row)
+	var next_btn := Button.new()
+	next_btn.text = "1호차 (최종장 Ch.5)로 이동하기 ▶"
+	next_btn.custom_minimum_size = Vector2(290, 48)
+	next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	next_btn.pressed.connect(func():
+		close_modal()
+		GameState.start_chapter(5)
+	)
+	content_box.add_child(next_btn)
 
-	for i in range(1, 5):
-		var b := Button.new()
-		b.text = "Ch.%d" % i
-		b.custom_minimum_size = Vector2(96, 42)
-		b.pressed.connect(func():
-			close_modal()
-			GameState.start_chapter(i)
-		)
-		btn_row.add_child(b)
+	visible = true
 
+
+# ==============================================================================
+# Chapter 5 (1호차 — 별빛 오르골 기관실: 최종장 & 멀티 엔딩 2종)
+# ==============================================================================
+func open_chronicle_view() -> void:
+	current_mode = "chronicle"
+	_clear_content()
+	title_label.text = "기억의 제단 — 4개 객차 기억 연대기"
+
+	if GameState.has_flag("ch5_relics_aligned"):
+		var done := Label.new()
+		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		done.add_theme_font_size_override("font_size", 18)
+		done.text = "네 개의 기억 유물이 황금빛으로 조화롭게 빛나고 있다."
+		content_box.add_child(done)
+		visible = true
+		return
+
+	var game := Ch5Puzzles.MemoryChroniclePuzzle.new()
+	game.on_done = close_modal
+	content_box.add_child(game)
+	visible = true
+
+
+func open_gear_sync_view() -> void:
+	current_mode = "gear_sync"
+	_clear_content()
+	title_label.text = "별빛 오르골 제어판 — 4연동 톱니바퀴 동기화"
+
+	if GameState.has_flag("ch5_gears_synced"):
+		var done := Label.new()
+		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		done.add_theme_font_size_override("font_size", 18)
+		done.text = "네 개의 황동 톱니바퀴가 완벽하게 맞물려 오르골 선율을 연주하고 있다."
+		content_box.add_child(done)
+		visible = true
+		return
+
+	var game := Ch5Puzzles.MusicBoxGearPuzzle.new()
+	game.on_done = close_modal
+	content_box.add_child(game)
+	visible = true
+
+
+func open_final_choice_view() -> void:
+	current_mode = "final_choice"
+	_clear_content()
+	title_label.text = "새벽 04:04 — 마지막 선택"
+
+	var view := Ch5Puzzles.FinalChoiceEndingView.new()
+	view.on_done = close_modal
+	content_box.add_child(view)
 	visible = true

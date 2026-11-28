@@ -343,3 +343,4 @@ class TruthStoryCutscene extends VBoxContainer:
 		speaker_lbl.text = str(PAGES[page]["speaker"])
 		body_lbl.text = str(PAGES[page]["body"])
 		next_btn.text = ("다음 이야기 (%d / %d) ▶" % [page + 1, PAGES.size()]) if page < PAGES.size() - 1 else "진실을 받아들이고 2호차 문 열기 ✨"
+

@@ -100,6 +100,12 @@ const ITEM_CATALOG: Dictionary = {
 		"name": "진짜 승차권 (노아)",
 		"symbol": "🌟🎫",
 		"desc": "[승객: NOAH / 목적지: 새벽 04:05] 진실이 새겨진 완전한 승차권."
+	},
+	# Chapter 5 (1호차 — 최종장)
+	"musicbox_winding_key": {
+		"name": "황금 오르골 태엽 키",
+		"symbol": "🗝️✨",
+		"desc": "네 개의 기억이 하나로 모여 탄생한 기관실 오르골용 황금 태엽 열쇠."
 	}
 }
 
@@ -143,7 +149,12 @@ func _init_flags() -> void:
 		"ch4_jars_matched": false,
 		"ch4_truth_seen": false,
 		"ch4_door_unlocked": false,
-		"ch4_cleared": false
+		"ch4_cleared": false,
+		# Chapter 5 (최종장)
+		"ch5_relics_aligned": false,
+		"ch5_gears_synced": false,
+		"ch5_time_advanced": false,
+		"ch5_ending_reached": false
 	}
 
 
@@ -266,7 +277,9 @@ func get_tick_hint() -> String:
 		return _get_ch2_hint()
 	if current_chapter == 3:
 		return _get_ch3_hint()
-	return _get_ch4_hint()
+	if current_chapter == 4:
+		return _get_ch4_hint()
+	return _get_ch5_hint()
 
 
 func _get_ch1_hint() -> String:
@@ -325,3 +338,11 @@ func _get_ch4_hint() -> String:
 	if not has_flag("ch4_truth_seen"):
 		return "[진짜 승차권 (노아)]를 선택해서 오른쪽 [안경 쓴 부엉이 차장]님께 보여드리자!"
 	return "2호차 문이 열렸어! 드디어 마지막 1호차(별빛 오르골 기관실)로 향할 시간이야!"
+
+
+func _get_ch5_hint() -> String:
+	if not has_flag("ch5_relics_aligned"):
+		return "먼저 왼쪽 [기억의 제단]에 5호차→4호차→3호차→2호차 순서대로 우리가 되찾은 기억 유물 4개를 정렬해 보자!"
+	if not has_flag("ch5_gears_synced"):
+		return "[황금 오르골 태엽 키]를 선택해서 가운데 [별빛 오르골 제어판]에 꽂고, 4개의 맞물린 톱니바퀴를 모두 ★ 정위치로 맞춰보자!"
+	return "오르골이 돌아가기 시작했어! 이제 오른쪽 [황금 브레이크 레버]를 눌러 우리의 마지막 선택을 내리자, 노아!"

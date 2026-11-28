@@ -4,6 +4,7 @@ extends Control
 @onready var room4: Node2D = $RoomLayer/Car4Room
 @onready var room3: Node2D = $RoomLayer/Car3Room
 @onready var room2: Node2D = $RoomLayer/Car2Room
+@onready var room1: Node2D = $RoomLayer/Car1Room
 @onready var modal: Control = $UILayer/PuzzleModal
 
 var title_lbl: Label
@@ -27,6 +28,8 @@ func _ready() -> void:
 	room3.hotspot_hovered.connect(_on_hotspot_hovered)
 	room2.hotspot_clicked.connect(_on_hotspot_clicked)
 	room2.hotspot_hovered.connect(_on_hotspot_hovered)
+	room1.hotspot_clicked.connect(_on_hotspot_clicked)
+	room1.hotspot_hovered.connect(_on_hotspot_hovered)
 
 	GameState.inventory_changed.connect(_refresh_inventory)
 	GameState.selection_changed.connect(_on_selection_changed)
@@ -34,8 +37,8 @@ func _ready() -> void:
 	GameState.dialogue_requested.connect(_show_dialogue)
 	GameState.chapter_changed.connect(_on_chapter_changed)
 
-	# 에피소드 4 바로 확인 가능 (상단 버튼으로 Ch.1~4 자유 전환)
-	GameState.start_chapter(4)
+	# 최종장 Ch.5 바로 확인 가능 (상단 Ch.1~5 버튼으로 전 챕터 자유 전환)
+	GameState.start_chapter(5)
 
 
 func _get_active_room() -> Node2D:
@@ -45,7 +48,9 @@ func _get_active_room() -> Node2D:
 		return room4
 	if GameState.current_chapter == 3:
 		return room3
-	return room2
+	if GameState.current_chapter == 4:
+		return room2
+	return room1
 
 
 func _input(event: InputEvent) -> void:
@@ -132,7 +137,7 @@ func _debug_advance_chapter() -> void:
 			_show_dialogue("DEBUG (Ch.3)", "4단계 완료: 3×3 초상화 완성 → 3호차 출구 문 개방!")
 		else:
 			modal.open_ch3_clear_view()
-	else:
+	elif ch == 4:
 		if not GameState.has_flag("ch4_mail_sorted"):
 			GameState.set_flag("ch4_mail_sorted", true)
 			GameState.add_item("morse_chart")
@@ -151,6 +156,17 @@ func _debug_advance_chapter() -> void:
 			modal.open_truth_cutscene_view()
 		else:
 			modal.open_ch4_clear_view()
+	else:
+		if not GameState.has_flag("ch5_relics_aligned"):
+			GameState.set_flag("ch5_relics_aligned", true)
+			GameState.add_item("musicbox_winding_key")
+			_show_dialogue("DEBUG (Ch.5)", "1단계 완료: 기억 연대기(시계→촛불→초상화→편지) → 황금 오르골 태엽 키 지급")
+		elif not GameState.has_flag("ch5_gears_synced"):
+			GameState.remove_item("musicbox_winding_key")
+			GameState.set_flag("ch5_gears_synced", true)
+			_show_dialogue("DEBUG (Ch.5)", "2단계 완료: 4연동 기어(1→2→3→3) 동기화 → 황금 브레이크 레버 잠금 해제!")
+		else:
+			modal.open_final_choice_view()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -189,42 +205,16 @@ func _build_hud() -> void:
 	title_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 	title_badge.add_child(title_lbl)
 
-	# 챕터 전환 버튼 (Ch.1 / Ch.2)
-	var ch1_btn := Button.new()
-	ch1_btn.text = "Ch.1 5호차"
-	ch1_btn.custom_minimum_size = Vector2(96, 40)
-	ch1_btn.pressed.connect(func():
-		modal.close_modal()
-		GameState.start_chapter(1)
-	)
-	top_bar.add_child(ch1_btn)
-
-	var ch2_btn := Button.new()
-	ch2_btn.text = "Ch.2 4호차"
-	ch2_btn.custom_minimum_size = Vector2(92, 40)
-	ch2_btn.pressed.connect(func():
-		modal.close_modal()
-		GameState.start_chapter(2)
-	)
-	top_bar.add_child(ch2_btn)
-
-	var ch3_btn := Button.new()
-	ch3_btn.text = "Ch.3"
-	ch3_btn.custom_minimum_size = Vector2(64, 40)
-	ch3_btn.pressed.connect(func():
-		modal.close_modal()
-		GameState.start_chapter(3)
-	)
-	top_bar.add_child(ch3_btn)
-
-	var ch4_btn := Button.new()
-	ch4_btn.text = "Ch.4"
-	ch4_btn.custom_minimum_size = Vector2(64, 40)
-	ch4_btn.pressed.connect(func():
-		modal.close_modal()
-		GameState.start_chapter(4)
-	)
-	top_bar.add_child(ch4_btn)
+	# 챕터 전환 버튼 (Ch.1 ~ Ch.5)
+	for ch_i in range(1, 6):
+		var cbtn := Button.new()
+		cbtn.text = "Ch.%d" % ch_i
+		cbtn.custom_minimum_size = Vector2(56, 38)
+		cbtn.pressed.connect(func():
+			modal.close_modal()
+			GameState.start_chapter(ch_i)
+		)
+		top_bar.add_child(cbtn)
 
 	hover_label = Label.new()
 	hover_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -328,6 +318,7 @@ func _on_chapter_changed(chapter_num: int) -> void:
 	room4.visible = (chapter_num == 2)
 	room3.visible = (chapter_num == 3)
 	room2.visible = (chapter_num == 4)
+	room1.visible = (chapter_num == 5)
 	if chapter_num == 1:
 		title_lbl.text = "✦ Ch.1  5호차 — 잠든 침대칸 (04:04)"
 		tick_hint_btn.visible = GameState.has_flag("tick_joined")
@@ -340,10 +331,14 @@ func _on_chapter_changed(chapter_num: int) -> void:
 		title_lbl.text = "✦ Ch.3  3호차 — 별이 자라는 온실·화실칸 (04:04)"
 		tick_hint_btn.visible = true
 		_show_dialogue("티크", "우와, 유리 천장 너머로 은하수가 쏟아져! 저기 종이 가면을 쓴 화가 소녀 루나가 그림을 그리고 있어. 왼쪽 [물감 팔레트]부터 살펴볼까?")
-	else:
+	elif chapter_num == 4:
 		title_lbl.text = "✦ Ch.4  2호차 — 부치지 못한 편지의 보관칸 (04:04)"
 		tick_hint_btn.visible = true
 		_show_dialogue("부엉이 차장", "\"어서 오십시오, 404번 승객님. 이곳은 주인을 잃은 편지와 기억이 모이는 2호차입니다. 왼쪽 [우편 분류 선반]부터 살펴보시겠습니까?\"")
+	else:
+		title_lbl.text = "✦ Ch.5 [최종장]  1호차 — 별빛 오르골 기관실 (04:04)"
+		tick_hint_btn.visible = true
+		_show_dialogue("티크", "드디어 마지막 1호차 기관실이야, 노아! 마들렌이랑 루나, 차장님도 모두 와 있어. 왼쪽 [기억의 제단]에 네 개의 기억을 모아보자!")
 
 
 func _on_hotspot_hovered(label_text: String) -> void:
@@ -353,6 +348,8 @@ func _on_hotspot_hovered(label_text: String) -> void:
 func _on_flag_changed(flag_name: String, value: bool) -> void:
 	if flag_name == "tick_joined":
 		tick_hint_btn.visible = value
+	elif flag_name == "ch5_time_advanced" and GameState.current_chapter == 5:
+		title_lbl.text = "✦ Ch.5 [최종장]  1호차 — 별빛 오르골 기관실 (%s)" % ("04:05" if value else "04:04")
 
 
 func _on_tick_hint_pressed() -> void:
@@ -478,6 +475,24 @@ func _on_hotspot_clicked(hotspot_id: String) -> void:
 			else:
 				_show_dialogue("부엉이 차장", "\"진짜 이름과 목적지가 담긴 승차권을 확인받기 전에는 1호차 기관실로 들어가실 수 없습니다.\"")
 
+		# ---------------- Chapter 5 (1호차 — 최종장) ----------------
+		"reunion_guests":
+			_show_dialogue("승객들", "마들렌: \"생일 촛불을 잊지 말아요!\" · 루나: \"당신의 미소는 정말 따뜻했어요.\" · 부엉이 차장: \"어떤 선택을 하시든, 당신의 여행을 축복합니다, 노아 님.\"")
+		"memory_altar":
+			modal.open_chronicle_view()
+		"musicbox_core":
+			_handle_musicbox_core_click()
+		"brake_lever":
+			if GameState.has_flag("ch5_gears_synced"):
+				modal.open_final_choice_view()
+			else:
+				_show_dialogue("티크", "아직 중앙의 거대한 별빛 오르골이 멈춰 있어! 먼저 태엽 키로 톱니바퀴를 맞춰야 브레이크를 움직일 수 있어.")
+		"front_windshield":
+			if GameState.has_flag("ch5_time_advanced"):
+				_show_dialogue("나레이션", "은하수 철로 너머로 찬란한 새벽 4시 05분의 아침 햇살이 쏟아져 들어온다.")
+			else:
+				_show_dialogue("나레이션", "끝없는 은하수 철로가 밤하늘을 향해 뻗어 있다. 지평선 너머로 아주 희미한 여명이 비친다.")
+
 
 func _handle_validator_click() -> void:
 	if GameState.has_flag("door_unlocked"):
@@ -580,3 +595,13 @@ func _handle_owl_conductor_click() -> void:
 		modal.open_truth_cutscene_view()
 		return
 	_show_dialogue("부엉이 차장", "\"모든 분실물에는 주인의 이름이 깃들어 있습니다. 당신의 진짜 이름과 부치지 못한 편지를 되찾아 저에게 보여주시겠습니까?\"")
+
+
+func _handle_musicbox_core_click() -> void:
+	if GameState.has_flag("ch5_gears_synced"):
+		modal.open_gear_sync_view()
+		return
+	if GameState.selected_item_id == "musicbox_winding_key" or GameState.has_item("musicbox_winding_key"):
+		modal.open_gear_sync_view()
+	else:
+		_show_dialogue("나레이션", "거대한 황동 오르골 제어판이 멈춰 있다. 왼쪽 [기억의 제단]에서 네 개의 기억을 모아 [황금 오르골 태엽 키]를 먼저 만들어야 한다.")
