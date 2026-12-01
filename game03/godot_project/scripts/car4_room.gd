@@ -3,11 +3,13 @@ extends Node2D
 signal hotspot_clicked(hotspot_id: String)
 signal hotspot_hovered(label_text: String)
 
-const ROOM_WIDTH: float = 2200.0
+const VECTOR_WIDTH: float = 2200.0
 const ROOM_HEIGHT: float = 720.0
+var ROOM_WIDTH: float = 2200.0
+var bg_texture: Texture2D = null
 
-var scroll_x: float = 420.0
-var target_scroll_x: float = 420.0
+var scroll_x: float = 160.0
+var target_scroll_x: float = 160.0
 var anim_time: float = 0.0
 var hovered_hotspot: String = ""
 var is_dragging: bool = false
@@ -47,6 +49,10 @@ const HOTSPOTS: Dictionary = {
 
 
 func _ready() -> void:
+	if ResourceLoader.exists("res://assets/images/backgrounds/car4_bg.png"):
+		bg_texture = load("res://assets/images/backgrounds/car4_bg.png")
+		if bg_texture != null:
+			ROOM_WIDTH = 1600.0
 	_init_particles()
 	GameState.flag_changed.connect(_on_flag_changed)
 
@@ -139,10 +145,15 @@ func handle_room_input(event: InputEvent) -> void:
 					hotspot_hovered.emit("")
 
 
+func _get_hotspot_rect(id: String) -> Rect2:
+	var r: Rect2 = HOTSPOTS[id]["rect"]
+	var sx := ROOM_WIDTH / VECTOR_WIDTH
+	return Rect2(r.position.x * sx, r.position.y, r.size.x * sx, r.size.y)
+
+
 func _hit_test(local_pos: Vector2) -> String:
 	for id in HOTSPOTS.keys():
-		var rect: Rect2 = HOTSPOTS[id]["rect"]
-		if rect.has_point(local_pos):
+		if _get_hotspot_rect(id).has_point(local_pos):
 			return id
 	return ""
 
@@ -151,19 +162,38 @@ func _draw() -> void:
 	var sway_y := sin(anim_time * 3.2) * 0.85
 	draw_set_transform(Vector2(0, sway_y), 0.0, Vector2.ONE)
 
-	_draw_dining_architecture()
-	_draw_dining_windows()
-	_draw_menu_board()
-	_draw_tea_bar()
-	_draw_tea_tables()
-	_draw_chef_madeleine()
-	_draw_dumbwaiter()
-	_draw_exit_door()
-	_draw_tick_companion()
-	_draw_chandeliers_and_atmosphere()
+	if bg_texture != null:
+		draw_texture_rect(bg_texture, Rect2(0, 0, ROOM_WIDTH, ROOM_HEIGHT), false)
+		_draw_textured_overlays()
+	else:
+		_draw_dining_architecture()
+		_draw_dining_windows()
+		_draw_menu_board()
+		_draw_tea_bar()
+		_draw_tea_tables()
+		_draw_chef_madeleine()
+		_draw_dumbwaiter()
+		_draw_exit_door()
+		_draw_tick_companion()
+		_draw_chandeliers_and_atmosphere()
 	_draw_hover_highlight()
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_textured_overlays() -> void:
+	# 배경 위에 요리사 마들렌의 존재감 & 문 개방 푸른 별빛 & 금빛 먼지
+	var chef_r := _get_hotspot_rect("chef_madeleine")
+	var pulse := 0.3 + 0.3 * sin(anim_time * 2.8)
+	draw_circle(chef_r.get_center(), 38.0, Color(1.0, 0.9, 0.55, pulse * 0.25))
+	if GameState.has_flag("ch2_door_unlocked"):
+		var d := _get_hotspot_rect("car4_door")
+		draw_rect(d.grow(-8), Color(0.58, 0.85, 1.0, 0.42))
+	for d in dust_motes:
+		var dx := fmod(float(d["x"]), ROOM_WIDTH) + sin(anim_time * 0.7 + float(d["phase"])) * float(d["drift"])
+		var dy := float(d["y"]) + cos(anim_time * 0.5 + float(d["phase"])) * 10.0
+		var alpha := 0.14 + 0.18 * absf(sin(anim_time * 1.4 + float(d["phase"])))
+		draw_circle(Vector2(dx, dy), float(d["r"]), Color(1.0, 0.94, 0.7, alpha))
 
 
 # ==============================================================================
@@ -490,7 +520,7 @@ func _draw_chandeliers_and_atmosphere() -> void:
 func _draw_hover_highlight() -> void:
 	if hovered_hotspot == "" or not HOTSPOTS.has(hovered_hotspot):
 		return
-	var rect: Rect2 = HOTSPOTS[hovered_hotspot]["rect"]
+	var rect: Rect2 = _get_hotspot_rect(hovered_hotspot)
 	var alpha := 0.5 + 0.4 * sin(anim_time * 5.0)
 	draw_rect(rect.grow(3), Color(0.99, 0.9, 0.54, alpha * 0.28), false, 7.0)
 	draw_rect(rect, Color(1.0, 0.95, 0.7, alpha), false, 2.5)

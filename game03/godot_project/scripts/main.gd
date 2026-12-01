@@ -10,14 +10,18 @@ extends Control
 var title_lbl: Label
 var hover_label: Label
 var tick_hint_btn: Button
+var portrait_frame: PanelContainer
+var portrait_rect: TextureRect
 var speaker_label: Label
 var dialogue_label: Label
 var inventory_box: HBoxContainer
 var item_desc_label: Label
+var portraits: Dictionary = {}
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_load_portraits()
 	_build_hud()
 
 	room5.hotspot_clicked.connect(_on_hotspot_clicked)
@@ -37,8 +41,20 @@ func _ready() -> void:
 	GameState.dialogue_requested.connect(_show_dialogue)
 	GameState.chapter_changed.connect(_on_chapter_changed)
 
-	# 최종장 Ch.5 바로 확인 가능 (상단 Ch.1~5 버튼으로 전 챕터 자유 전환)
-	GameState.start_chapter(5)
+	# Ch.1부터 스토리 시작 (상단 Ch.1~5 버튼으로 언제든 점프 가능)
+	GameState.start_chapter(1)
+
+
+func _load_portraits() -> void:
+	var paths: Dictionary = {
+		"티크": "res://assets/images/characters/tick.png",
+		"마들렌": "res://assets/images/characters/madeleine.png",
+		"루나": "res://assets/images/characters/luna.png",
+		"부엉이 차장": "res://assets/images/characters/conductor.png"
+	}
+	for k in paths.keys():
+		if ResourceLoader.exists(paths[k]):
+			portraits[k] = load(paths[k])
 
 
 func _get_active_room() -> Node2D:
@@ -275,8 +291,28 @@ func _build_hud() -> void:
 	ui_layer.move_child(bottom_panel, 3)
 
 	var bottom_hbox := HBoxContainer.new()
-	bottom_hbox.add_theme_constant_override("separation", 20)
+	bottom_hbox.add_theme_constant_override("separation", 16)
 	bottom_panel.add_child(bottom_hbox)
+
+	# 캐릭터 포트레이트 황금 액자 (화자에 따라 자동 표시)
+	portrait_frame = PanelContainer.new()
+	portrait_frame.custom_minimum_size = Vector2(96, 96)
+	portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var pstyle := StyleBoxFlat.new()
+	pstyle.bg_color = Color("#1A1424")
+	pstyle.border_color = Color("#D4AF37")
+	pstyle.set_border_width_all(2)
+	pstyle.set_corner_radius_all(8)
+	pstyle.set_content_margin_all(3)
+	portrait_frame.add_theme_stylebox_override("panel", pstyle)
+	portrait_frame.visible = false
+	bottom_hbox.add_child(portrait_frame)
+
+	portrait_rect = TextureRect.new()
+	portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	portrait_rect.custom_minimum_size = Vector2(90, 90)
+	portrait_frame.add_child(portrait_rect)
 
 	var dlg_vbox := VBoxContainer.new()
 	dlg_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -361,6 +397,17 @@ func _on_tick_hint_pressed() -> void:
 func _show_dialogue(speaker: String, text: String) -> void:
 	speaker_label.text = "【 %s 】" % speaker
 	dialogue_label.text = text
+
+	var matched_tex: Texture2D = null
+	for key in portraits.keys():
+		if speaker.contains(str(key)):
+			matched_tex = portraits[key]
+			break
+	if matched_tex != null:
+		portrait_rect.texture = matched_tex
+		portrait_frame.visible = true
+	else:
+		portrait_frame.visible = false
 
 
 func _refresh_inventory(items: Array[String]) -> void:

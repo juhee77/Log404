@@ -3,11 +3,13 @@ extends Node2D
 signal hotspot_clicked(hotspot_id: String)
 signal hotspot_hovered(label_text: String)
 
-const ROOM_WIDTH: float = 2200.0
+const VECTOR_WIDTH: float = 2200.0
 const ROOM_HEIGHT: float = 720.0
+var ROOM_WIDTH: float = 2200.0
+var bg_texture: Texture2D = null
 
-var scroll_x: float = 440.0
-var target_scroll_x: float = 440.0
+var scroll_x: float = 160.0
+var target_scroll_x: float = 160.0
 var anim_time: float = 0.0
 var gear_angle: float = 0.0
 var hovered_hotspot: String = ""
@@ -43,6 +45,10 @@ const HOTSPOTS: Dictionary = {
 
 
 func _ready() -> void:
+	if ResourceLoader.exists("res://assets/images/backgrounds/car1_bg.png"):
+		bg_texture = load("res://assets/images/backgrounds/car1_bg.png")
+		if bg_texture != null:
+			ROOM_WIDTH = 1600.0
 	_init_stars()
 	GameState.flag_changed.connect(_on_flag_changed)
 
@@ -126,10 +132,15 @@ func handle_room_input(event: InputEvent) -> void:
 					hotspot_hovered.emit("")
 
 
+func _get_hotspot_rect(id: String) -> Rect2:
+	var r: Rect2 = HOTSPOTS[id]["rect"]
+	var sx := ROOM_WIDTH / VECTOR_WIDTH
+	return Rect2(r.position.x * sx, r.position.y, r.size.x * sx, r.size.y)
+
+
 func _hit_test(local_pos: Vector2) -> String:
 	for id in HOTSPOTS.keys():
-		var rect: Rect2 = HOTSPOTS[id]["rect"]
-		if rect.has_point(local_pos):
+		if _get_hotspot_rect(id).has_point(local_pos):
 			return id
 	return ""
 
@@ -138,17 +149,31 @@ func _draw() -> void:
 	var sway_y := sin(anim_time * 3.0) * 0.8
 	draw_set_transform(Vector2(0, sway_y), 0.0, Vector2.ONE)
 
-	_draw_engine_room_shell()
-	_draw_background_giant_gears()
-	_draw_front_windshield()
-	_draw_reunion_guests()
-	_draw_memory_altar()
-	_draw_musicbox_core()
-	_draw_brake_lever()
-	_draw_tick_companion()
+	if bg_texture != null:
+		draw_texture_rect(bg_texture, Rect2(0, 0, ROOM_WIDTH, ROOM_HEIGHT), false)
+		_draw_textured_overlays()
+	else:
+		_draw_engine_room_shell()
+		_draw_background_giant_gears()
+		_draw_front_windshield()
+		_draw_reunion_guests()
+		_draw_memory_altar()
+		_draw_musicbox_core()
+		_draw_brake_lever()
+		_draw_tick_companion()
 	_draw_hover_highlight()
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_textured_overlays() -> void:
+	# 트루 엔딩 시 찬란한 아침 햇살 오버레이
+	if GameState.has_flag("ch5_time_advanced"):
+		draw_rect(Rect2(0, 0, ROOM_WIDTH, ROOM_HEIGHT), Color(1.0, 0.94, 0.72, 0.22))
+	elif GameState.has_flag("ch5_gears_synced"):
+		var lever_r := _get_hotspot_rect("brake_lever")
+		var pulse := 0.3 + 0.35 * sin(anim_time * 3.5)
+		draw_circle(lever_r.get_center(), 46.0, Color(1.0, 0.9, 0.48, pulse * 0.4))
 
 
 # ==============================================================================
@@ -355,7 +380,7 @@ func _draw_tick_companion() -> void:
 func _draw_hover_highlight() -> void:
 	if hovered_hotspot == "" or not HOTSPOTS.has(hovered_hotspot):
 		return
-	var rect: Rect2 = HOTSPOTS[hovered_hotspot]["rect"]
+	var rect: Rect2 = _get_hotspot_rect(hovered_hotspot)
 	var alpha := 0.5 + 0.4 * sin(anim_time * 5.0)
 	draw_rect(rect.grow(3), Color(1.0, 0.92, 0.54, alpha * 0.3), false, 7.0)
 	draw_rect(rect, Color(1.0, 0.96, 0.78, alpha), false, 2.5)
@@ -378,3 +403,4 @@ func _draw_ellipse(center: Vector2, rx: float, ry: float, col: Color) -> void:
 
 func draw_ellipse_shadow(center: Vector2, rx: float, ry: float) -> void:
 	_draw_ellipse(center, rx, ry, Color(0.04, 0.02, 0.02, 0.52))
+

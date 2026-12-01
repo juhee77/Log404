@@ -266,3 +266,4 @@ class FinalChoiceEndingView extends VBoxContainer:
 
 	func debug_solve() -> void:
 		_show_ending_b()
+

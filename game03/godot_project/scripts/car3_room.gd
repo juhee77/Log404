@@ -3,11 +3,13 @@ extends Node2D
 signal hotspot_clicked(hotspot_id: String)
 signal hotspot_hovered(label_text: String)
 
-const ROOM_WIDTH: float = 2200.0
+const VECTOR_WIDTH: float = 2200.0
 const ROOM_HEIGHT: float = 720.0
+var ROOM_WIDTH: float = 2200.0
+var bg_texture: Texture2D = null
 
-var scroll_x: float = 420.0
-var target_scroll_x: float = 420.0
+var scroll_x: float = 160.0
+var target_scroll_x: float = 160.0
 var anim_time: float = 0.0
 var hovered_hotspot: String = ""
 var is_dragging: bool = false
@@ -43,6 +45,10 @@ const HOTSPOTS: Dictionary = {
 
 
 func _ready() -> void:
+	if ResourceLoader.exists("res://assets/images/backgrounds/car3_bg.png"):
+		bg_texture = load("res://assets/images/backgrounds/car3_bg.png")
+		if bg_texture != null:
+			ROOM_WIDTH = 1600.0
 	_init_particles()
 	GameState.flag_changed.connect(_on_flag_changed)
 
@@ -136,10 +142,15 @@ func handle_room_input(event: InputEvent) -> void:
 					hotspot_hovered.emit("")
 
 
+func _get_hotspot_rect(id: String) -> Rect2:
+	var r: Rect2 = HOTSPOTS[id]["rect"]
+	var sx := ROOM_WIDTH / VECTOR_WIDTH
+	return Rect2(r.position.x * sx, r.position.y, r.size.x * sx, r.size.y)
+
+
 func _hit_test(local_pos: Vector2) -> String:
 	for id in HOTSPOTS.keys():
-		var rect: Rect2 = HOTSPOTS[id]["rect"]
-		if rect.has_point(local_pos):
+		if _get_hotspot_rect(id).has_point(local_pos):
 			return id
 	return ""
 
@@ -148,20 +159,36 @@ func _draw() -> void:
 	var sway_y := sin(anim_time * 3.0) * 0.8
 	draw_set_transform(Vector2(0, sway_y), 0.0, Vector2.ONE)
 
-	_draw_glass_greenhouse_shell()
-	_draw_moonlight_shafts()
-	_draw_hanging_baskets()
-	_draw_star_vines_and_planters()
-	_draw_paint_table()
-	_draw_gramophone()
-	_draw_easel_and_luna()
-	_draw_star_mirror()
-	_draw_exit_door()
-	_draw_tick_companion()
-	_draw_floating_petals()
+	if bg_texture != null:
+		draw_texture_rect(bg_texture, Rect2(0, 0, ROOM_WIDTH, ROOM_HEIGHT), false)
+		_draw_textured_overlays()
+	else:
+		_draw_glass_greenhouse_shell()
+		_draw_moonlight_shafts()
+		_draw_hanging_baskets()
+		_draw_star_vines_and_planters()
+		_draw_paint_table()
+		_draw_gramophone()
+		_draw_easel_and_luna()
+		_draw_star_mirror()
+		_draw_exit_door()
+		_draw_tick_companion()
+		_draw_floating_petals()
 	_draw_hover_highlight()
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_textured_overlays() -> void:
+	if GameState.has_flag("ch3_door_unlocked"):
+		var d := _get_hotspot_rect("car3_door")
+		draw_rect(d.grow(-8), Color(1.0, 0.9, 0.58, 0.42))
+	for p in petals:
+		var px := fmod(float(p["x"]), ROOM_WIDTH) + sin(anim_time * 0.9 + float(p["phase"])) * 22.0
+		var py := fmod(float(p["y"]) + anim_time * 14.0, 560.0) + 60.0
+		var col: Color = p["col"]
+		var a := 0.28 + 0.28 * absf(sin(anim_time * 1.6 + float(p["phase"])))
+		draw_circle(Vector2(px, py), float(p["r"]), Color(col.r, col.g, col.b, a))
 
 
 # ==============================================================================
@@ -531,7 +558,7 @@ func _draw_floating_petals() -> void:
 func _draw_hover_highlight() -> void:
 	if hovered_hotspot == "" or not HOTSPOTS.has(hovered_hotspot):
 		return
-	var rect: Rect2 = HOTSPOTS[hovered_hotspot]["rect"]
+	var rect: Rect2 = _get_hotspot_rect(hovered_hotspot)
 	var alpha := 0.5 + 0.4 * sin(anim_time * 5.0)
 	draw_rect(rect.grow(3), Color(0.58, 0.82, 1.0, alpha * 0.28), false, 7.0)
 	draw_rect(rect, Color(0.95, 0.96, 1.0, alpha), false, 2.5)
