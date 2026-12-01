@@ -7,6 +7,10 @@ const VECTOR_WIDTH: float = 2200.0
 const ROOM_HEIGHT: float = 720.0
 var ROOM_WIDTH: float = 2200.0
 var bg_texture: Texture2D = null
+var luna_texture: Texture2D = null
+var tick_texture: Texture2D = null
+var click_ripple_pos: Vector2 = Vector2.ZERO
+var click_ripple_age: float = 1.0
 
 var scroll_x: float = 160.0
 var target_scroll_x: float = 160.0
@@ -49,6 +53,10 @@ func _ready() -> void:
 		bg_texture = load("res://assets/images/backgrounds/car3_bg.png")
 		if bg_texture != null:
 			ROOM_WIDTH = 1600.0
+	if ResourceLoader.exists("res://assets/images/characters/luna.png"):
+		luna_texture = load("res://assets/images/characters/luna.png")
+	if ResourceLoader.exists("res://assets/images/characters/tick.png"):
+		tick_texture = load("res://assets/images/characters/tick.png")
 	_init_particles()
 	GameState.flag_changed.connect(_on_flag_changed)
 
@@ -91,6 +99,8 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	anim_time += delta
+	if click_ripple_age < 1.0:
+		click_ripple_age += delta
 
 	var key_dir := Input.get_axis("ui_left", "ui_right")
 	if absf(key_dir) > 0.01:
@@ -118,7 +128,10 @@ func handle_room_input(event: InputEvent) -> void:
 				var was_click := drag_distance < 10.0
 				is_dragging = false
 				if was_click:
-					var hit := _hit_test(get_local_mouse_position())
+					var lp := get_local_mouse_position()
+					click_ripple_pos = lp
+					click_ripple_age = 0.0
+					var hit := _hit_test(lp)
 					if hit != "":
 						hotspot_clicked.emit(hit)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
@@ -180,15 +193,40 @@ func _draw() -> void:
 
 
 func _draw_textured_overlays() -> void:
+	var sx := ROOM_WIDTH / VECTOR_WIDTH
+	# 화가 소녀 루나 & 동행 티크 토큰 배치
+	var luna_r := _get_hotspot_rect("easel_luna")
+	RoomFX.draw_npc_token(self, luna_r.get_center() + Vector2(56, -24), luna_texture, anim_time, 48.0)
+	RoomFX.draw_npc_token(self, Vector2(822.0 * sx, 420.0), tick_texture, anim_time, 30.0)
+
 	if GameState.has_flag("ch3_door_unlocked"):
 		var d := _get_hotspot_rect("car3_door")
 		draw_rect(d.grow(-8), Color(1.0, 0.9, 0.58, 0.42))
+
+	for id in HOTSPOTS.keys():
+		RoomFX.draw_hotspot_pin(self, _get_hotspot_rect(id), _get_hotspot_status(id), hovered_hotspot == id, anim_time)
+	RoomFX.draw_click_ripple(self, click_ripple_pos, click_ripple_age)
+
 	for p in petals:
 		var px := fmod(float(p["x"]), ROOM_WIDTH) + sin(anim_time * 0.9 + float(p["phase"])) * 22.0
 		var py := fmod(float(p["y"]) + anim_time * 14.0, 560.0) + 60.0
 		var col: Color = p["col"]
 		var a := 0.28 + 0.28 * absf(sin(anim_time * 1.6 + float(p["phase"])))
 		draw_circle(Vector2(px, py), float(p["r"]), Color(col.r, col.g, col.b, a))
+
+
+func _get_hotspot_status(id: String) -> String:
+	match id:
+		"paint_table": return "done" if GameState.has_flag("ch3_paint_mixed") else "ready"
+		"gramophone": return "done" if GameState.has_flag("ch3_melody_solved") else "ready"
+		"star_mirror":
+			if GameState.has_flag("ch3_mirror_solved"): return "done"
+			return "ready" if GameState.has_item("prism_lens") else "locked"
+		"easel_luna":
+			if GameState.has_flag("ch3_portrait_done"): return "done"
+			return "ready"
+		"car3_door": return "ready" if GameState.has_flag("ch3_door_unlocked") else "locked"
+	return "ready"
 
 
 # ==============================================================================

@@ -7,6 +7,12 @@ const VECTOR_WIDTH: float = 2200.0
 const ROOM_HEIGHT: float = 720.0
 var ROOM_WIDTH: float = 2200.0
 var bg_texture: Texture2D = null
+var madeleine_tex: Texture2D = null
+var luna_tex: Texture2D = null
+var conductor_tex: Texture2D = null
+var tick_tex: Texture2D = null
+var click_ripple_pos: Vector2 = Vector2.ZERO
+var click_ripple_age: float = 1.0
 
 var scroll_x: float = 160.0
 var target_scroll_x: float = 160.0
@@ -49,6 +55,14 @@ func _ready() -> void:
 		bg_texture = load("res://assets/images/backgrounds/car1_bg.png")
 		if bg_texture != null:
 			ROOM_WIDTH = 1600.0
+	if ResourceLoader.exists("res://assets/images/characters/madeleine.png"):
+		madeleine_tex = load("res://assets/images/characters/madeleine.png")
+	if ResourceLoader.exists("res://assets/images/characters/luna.png"):
+		luna_tex = load("res://assets/images/characters/luna.png")
+	if ResourceLoader.exists("res://assets/images/characters/conductor.png"):
+		conductor_tex = load("res://assets/images/characters/conductor.png")
+	if ResourceLoader.exists("res://assets/images/characters/tick.png"):
+		tick_tex = load("res://assets/images/characters/tick.png")
 	_init_stars()
 	GameState.flag_changed.connect(_on_flag_changed)
 
@@ -79,6 +93,8 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	anim_time += delta
+	if click_ripple_age < 1.0:
+		click_ripple_age += delta
 	if GameState.has_flag("ch5_gears_synced"):
 		gear_angle += delta * 0.9
 
@@ -108,7 +124,10 @@ func handle_room_input(event: InputEvent) -> void:
 				var was_click := drag_distance < 10.0
 				is_dragging = false
 				if was_click:
-					var hit := _hit_test(get_local_mouse_position())
+					var lp := get_local_mouse_position()
+					click_ripple_pos = lp
+					click_ripple_age = 0.0
+					var hit := _hit_test(lp)
 					if hit != "":
 						hotspot_clicked.emit(hit)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
@@ -167,6 +186,13 @@ func _draw() -> void:
 
 
 func _draw_textured_overlays() -> void:
+	var sx := ROOM_WIDTH / VECTOR_WIDTH
+	# 재회한 승객 3명 + 티크 토큰 배치
+	RoomFX.draw_npc_token(self, Vector2(180.0 * sx, 430.0), madeleine_tex, anim_time, 34.0)
+	RoomFX.draw_npc_token(self, Vector2(290.0 * sx, 420.0), luna_tex, anim_time, 34.0)
+	RoomFX.draw_npc_token(self, Vector2(405.0 * sx, 415.0), conductor_tex, anim_time, 38.0)
+	RoomFX.draw_npc_token(self, Vector2(1385.0 * sx, 345.0), tick_tex, anim_time, 32.0)
+
 	# 트루 엔딩 시 찬란한 아침 햇살 오버레이
 	if GameState.has_flag("ch5_time_advanced"):
 		draw_rect(Rect2(0, 0, ROOM_WIDTH, ROOM_HEIGHT), Color(1.0, 0.94, 0.72, 0.22))
@@ -174,6 +200,20 @@ func _draw_textured_overlays() -> void:
 		var lever_r := _get_hotspot_rect("brake_lever")
 		var pulse := 0.3 + 0.35 * sin(anim_time * 3.5)
 		draw_circle(lever_r.get_center(), 46.0, Color(1.0, 0.9, 0.48, pulse * 0.4))
+
+	for id in HOTSPOTS.keys():
+		RoomFX.draw_hotspot_pin(self, _get_hotspot_rect(id), _get_hotspot_status(id), hovered_hotspot == id, anim_time)
+	RoomFX.draw_click_ripple(self, click_ripple_pos, click_ripple_age)
+
+
+func _get_hotspot_status(id: String) -> String:
+	match id:
+		"memory_altar": return "done" if GameState.has_flag("ch5_relics_aligned") else "ready"
+		"musicbox_core":
+			if GameState.has_flag("ch5_gears_synced"): return "done"
+			return "ready" if GameState.has_item("musicbox_winding_key") else "locked"
+		"brake_lever": return "ready" if GameState.has_flag("ch5_gears_synced") else "locked"
+	return "ready"
 
 
 # ==============================================================================

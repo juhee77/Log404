@@ -547,20 +547,20 @@ func _handle_validator_click() -> void:
 		return
 
 	if not GameState.has_flag("validator_wound"):
-		if GameState.selected_item_id == "brass_key":
+		if GameState.selected_item_id == "brass_key" or GameState.has_item("brass_key"):
 			GameState.remove_item("brass_key")
 			GameState.set_flag("validator_wound", true)
-			_show_dialogue("티크", "끼릭끼릭—! 태엽이 감기면서 부엉이 검표기 눈에 노란 불이 들어왔어! 이제 복원된 승차권을 넣어보자!")
+			_show_dialogue("티크", "끼릭끼릭—! [황동 태엽 열쇠]로 태엽을 감았더니 부엉이 검표기 눈에 노란 불이 들어왔어! 이제 복원된 승차권을 넣어보자!")
 		else:
 			_show_dialogue("나레이션", "황동 부엉이 모양의 검표기다. 태엽이 풀려 있어 움직이지 않는다. 아래에 작은 열쇠 구멍이 보인다.")
 		return
 
-	if GameState.selected_item_id == "ticket_full":
+	if GameState.selected_item_id == "ticket_full" or GameState.has_item("ticket_full"):
 		GameState.remove_item("ticket_full")
 		GameState.set_flag("door_unlocked", true)
 		_show_dialogue("티크", "찰칵—! 승차권에 별 모양 구멍이 뚫리면서 5호차 문이 열렸어! 해냈어!")
 	else:
-		_show_dialogue("티크", "검표기가 승차권을 기다리고 있어! 인벤토리에서 [복원된 승차권]을 선택해 넣어보자.")
+		_show_dialogue("티크", "검표기가 승차권을 기다리고 있어! 소지품에서 승차권 두 조각을 합쳐 [복원된 승차권]을 만들어 넣어보자.")
 
 
 func _handle_madeleine_click() -> void:
@@ -568,7 +568,7 @@ func _handle_madeleine_click() -> void:
 		_show_dialogue("마들렌", "\"따뜻한 촛불을 보니 잊었던 웃음소리가 떠오르는 것 같아요. 오른쪽 4호차 문을 열어두었답니다!\"")
 		return
 
-	if GameState.selected_item_id == "lit_cake":
+	if GameState.selected_item_id == "lit_cake" or GameState.has_item("lit_cake"):
 		modal.open_candle_puzzle_view()
 		return
 
@@ -585,7 +585,7 @@ func _handle_dumbwaiter_click() -> void:
 		_show_dialogue("나레이션", "덤웨이터 승강기가 열려 있다. 케이크와 성냥은 이미 꺼냈다.")
 		return
 
-	if GameState.selected_item_id == "dumbwaiter_handle":
+	if GameState.selected_item_id == "dumbwaiter_handle" or GameState.has_item("dumbwaiter_handle"):
 		modal.open_pipe_puzzle_view()
 	else:
 		_show_dialogue("나레이션", "주방으로 연결된 음식 승강기(덤웨이터)다. 오른쪽 소켓에 손잡이가 빠져 있고 내부 파이프도 꼬여 있는 것 같다.")
@@ -596,7 +596,7 @@ func _handle_star_mirror_click() -> void:
 		_show_dialogue("나레이션", "별빛 반사 거울이 푸르게 빛나고 있다. 뒤쪽 밀실의 [기억의 붓]은 이미 꺼냈다.")
 		return
 
-	if GameState.selected_item_id == "prism_lens":
+	if GameState.selected_item_id == "prism_lens" or GameState.has_item("prism_lens"):
 		modal.open_mirror_diff_view()
 	else:
 		_show_dialogue("나레이션", "거울 상단에 수정 렌즈를 끼우는 홈이 비어 있다. 먼저 축음기 쪽을 살펴봐야 할 것 같다.")
@@ -607,7 +607,7 @@ func _handle_luna_click() -> void:
 		_show_dialogue("루나", "\"따뜻한 미소가 돌아왔어요. 2호차 편지 보관칸에서 부엉이 차장님이 기다리고 있을 거예요.\"")
 		return
 
-	if GameState.selected_item_id == "star_art_kit":
+	if GameState.selected_item_id == "star_art_kit" or GameState.has_item("star_art_kit"):
 		modal.open_portrait_swap_view()
 		return
 
@@ -628,7 +628,7 @@ func _handle_memory_jars_click() -> void:
 	if GameState.has_flag("ch4_jars_matched"):
 		_show_dialogue("나레이션", "기억의 유리병 진열장 봉인이 풀려 있다. [부치지 못한 편지]와 [부서진 오르골 설계도]는 이미 챙겼다.")
 		return
-	if GameState.selected_item_id == "noah_seal":
+	if GameState.selected_item_id == "noah_seal" or GameState.has_item("noah_seal"):
 		modal.open_jar_match_view()
 	else:
 		_show_dialogue("나레이션", "반짝이는 기억의 유리병들이 잠긴 유리 진열장 안에 놓여 있다. 열쇠 구멍에 '이름 인장'을 끼우는 자리가 보인다.")
@@ -638,7 +638,7 @@ func _handle_owl_conductor_click() -> void:
 	if GameState.has_flag("ch4_truth_seen"):
 		_show_dialogue("부엉이 차장", "\"이제 마지막 1호차 [별빛 오르골 기관실]이 기다리고 있습니다, 노아 님. 오른쪽 문으로 나아가십시오.\"")
 		return
-	if GameState.selected_item_id == "true_ticket":
+	if GameState.selected_item_id == "true_ticket" or GameState.has_item("true_ticket"):
 		modal.open_truth_cutscene_view()
 		return
 	_show_dialogue("부엉이 차장", "\"모든 분실물에는 주인의 이름이 깃들어 있습니다. 당신의 진짜 이름과 부치지 못한 편지를 되찾아 저에게 보여주시겠습니까?\"")

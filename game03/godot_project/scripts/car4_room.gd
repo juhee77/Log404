@@ -7,6 +7,10 @@ const VECTOR_WIDTH: float = 2200.0
 const ROOM_HEIGHT: float = 720.0
 var ROOM_WIDTH: float = 2200.0
 var bg_texture: Texture2D = null
+var madeleine_texture: Texture2D = null
+var tick_texture: Texture2D = null
+var click_ripple_pos: Vector2 = Vector2.ZERO
+var click_ripple_age: float = 1.0
 
 var scroll_x: float = 160.0
 var target_scroll_x: float = 160.0
@@ -53,6 +57,10 @@ func _ready() -> void:
 		bg_texture = load("res://assets/images/backgrounds/car4_bg.png")
 		if bg_texture != null:
 			ROOM_WIDTH = 1600.0
+	if ResourceLoader.exists("res://assets/images/characters/madeleine.png"):
+		madeleine_texture = load("res://assets/images/characters/madeleine.png")
+	if ResourceLoader.exists("res://assets/images/characters/tick.png"):
+		tick_texture = load("res://assets/images/characters/tick.png")
 	_init_particles()
 	GameState.flag_changed.connect(_on_flag_changed)
 
@@ -94,6 +102,8 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	anim_time += delta
+	if click_ripple_age < 1.0:
+		click_ripple_age += delta
 
 	var key_dir := Input.get_axis("ui_left", "ui_right")
 	if absf(key_dir) > 0.01:
@@ -121,7 +131,10 @@ func handle_room_input(event: InputEvent) -> void:
 				var was_click := drag_distance < 10.0
 				is_dragging = false
 				if was_click:
-					var hit := _hit_test(get_local_mouse_position())
+					var lp := get_local_mouse_position()
+					click_ripple_pos = lp
+					click_ripple_age = 0.0
+					var hit := _hit_test(lp)
 					if hit != "":
 						hotspot_clicked.emit(hit)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
@@ -182,18 +195,41 @@ func _draw() -> void:
 
 
 func _draw_textured_overlays() -> void:
-	# 배경 위에 요리사 마들렌의 존재감 & 문 개방 푸른 별빛 & 금빛 먼지
+	var sx := ROOM_WIDTH / VECTOR_WIDTH
+	# 요리사 마들렌 & 동행 티크 토큰 배치
 	var chef_r := _get_hotspot_rect("chef_madeleine")
-	var pulse := 0.3 + 0.3 * sin(anim_time * 2.8)
-	draw_circle(chef_r.get_center(), 38.0, Color(1.0, 0.9, 0.55, pulse * 0.25))
+	RoomFX.draw_npc_token(self, chef_r.get_center() + Vector2(0, -18), madeleine_texture, anim_time, 48.0)
+	RoomFX.draw_npc_token(self, Vector2(582.0 * sx, 388.0), tick_texture, anim_time, 30.0)
+
 	if GameState.has_flag("ch2_door_unlocked"):
 		var d := _get_hotspot_rect("car4_door")
 		draw_rect(d.grow(-8), Color(0.58, 0.85, 1.0, 0.42))
+
+	for id in HOTSPOTS.keys():
+		RoomFX.draw_hotspot_pin(self, _get_hotspot_rect(id), _get_hotspot_status(id), hovered_hotspot == id, anim_time)
+	RoomFX.draw_click_ripple(self, click_ripple_pos, click_ripple_age)
+
 	for d in dust_motes:
 		var dx := fmod(float(d["x"]), ROOM_WIDTH) + sin(anim_time * 0.7 + float(d["phase"])) * float(d["drift"])
 		var dy := float(d["y"]) + cos(anim_time * 0.5 + float(d["phase"])) * 10.0
 		var alpha := 0.14 + 0.18 * absf(sin(anim_time * 1.4 + float(d["phase"])))
 		draw_circle(Vector2(dx, dy), float(d["r"]), Color(1.0, 0.94, 0.7, alpha))
+
+
+func _get_hotspot_status(id: String) -> String:
+	match id:
+		"tea_bar": return "done" if GameState.has_flag("ch2_tea_brewed") else "ready"
+		"tea_tables":
+			if GameState.has_flag("ch2_tea_solved"): return "done"
+			return "ready" if GameState.has_flag("ch2_tea_brewed") else "locked"
+		"dumbwaiter":
+			if GameState.has_flag("ch2_dumbwaiter_used"): return "done"
+			return "ready" if GameState.has_item("dumbwaiter_handle") else "locked"
+		"chef_madeleine":
+			if GameState.has_flag("ch2_cake_served"): return "done"
+			return "ready"
+		"car4_door": return "ready" if GameState.has_flag("ch2_door_unlocked") else "locked"
+	return "ready"
 
 
 # ==============================================================================
