@@ -12,8 +12,11 @@ var tick_texture: Texture2D = null
 var click_ripple_pos: Vector2 = Vector2.ZERO
 var click_ripple_age: float = 1.0
 
-var scroll_x: float = 160.0
-var target_scroll_x: float = 160.0
+var scroll_x: float = 420.0
+var target_scroll_x: float = 420.0
+var is_zoomed: bool = false
+var zoom_focus: Vector2 = Vector2.ZERO
+var current_zoom: float = 1.0
 var anim_time: float = 0.0
 var hovered_hotspot: String = ""
 var is_dragging: bool = false
@@ -48,16 +51,21 @@ const HOTSPOTS: Dictionary = {
 
 
 func _ready() -> void:
-	if ResourceLoader.exists("res://assets/images/backgrounds/car2_bg.png"):
-		bg_texture = load("res://assets/images/backgrounds/car2_bg.png")
-		if bg_texture != null:
-			ROOM_WIDTH = 1600.0
-	if ResourceLoader.exists("res://assets/images/characters/conductor.png"):
-		conductor_texture = load("res://assets/images/characters/conductor.png")
-	if ResourceLoader.exists("res://assets/images/characters/tick.png"):
-		tick_texture = load("res://assets/images/characters/tick.png")
+	ROOM_WIDTH = VECTOR_WIDTH
+	bg_texture = null
 	_init_particles()
 	GameState.flag_changed.connect(_on_flag_changed)
+
+
+func zoom_to_hotspot(id: String) -> void:
+	if not HOTSPOTS.has(id):
+		return
+	zoom_focus = _get_hotspot_rect(id).get_center()
+	is_zoomed = true
+
+
+func zoom_out() -> void:
+	is_zoomed = false
 
 
 func _init_particles() -> void:
@@ -97,7 +105,7 @@ func _process(delta: float) -> void:
 	var max_scroll := maxf(0.0, ROOM_WIDTH - get_viewport_rect().size.x)
 	target_scroll_x = clampf(target_scroll_x, 0.0, max_scroll)
 	scroll_x = lerpf(scroll_x, target_scroll_x, minf(1.0, delta * 9.0))
-	position.x = -scroll_x
+	current_zoom = RoomFX.apply_camera_zoom(self, delta, scroll_x, is_zoomed, zoom_focus, current_zoom)
 	queue_redraw()
 
 
@@ -172,6 +180,10 @@ func _draw() -> void:
 		_draw_exit_door()
 		_draw_tick_companion()
 		_draw_ceiling_lamps_and_dust()
+		if not is_zoomed:
+			for id in HOTSPOTS.keys():
+				RoomFX.draw_hotspot_pin(self, _get_hotspot_rect(id), _get_hotspot_status(id), hovered_hotspot == id, anim_time)
+		RoomFX.draw_click_ripple(self, click_ripple_pos, click_ripple_age)
 	_draw_hover_highlight()
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -21,8 +21,11 @@ var portraits: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_load_portraits()
+	ThemeBuilder.apply_storybook_theme(self)
+	ThemeBuilder.apply_storybook_theme(modal)
 	_build_hud()
+
+	modal.modal_closed.connect(_on_modal_closed)
 
 	room5.hotspot_clicked.connect(_on_hotspot_clicked)
 	room5.hotspot_hovered.connect(_on_hotspot_hovered)
@@ -347,8 +350,19 @@ func _build_hud() -> void:
 	inventory_box.add_theme_constant_override("separation", 8)
 	inv_vbox.add_child(inventory_box)
 
+	# UILayer 직속 컨트롤에도 통일된 동화풍 황동·마호가니 테마 적용
+	for ctrl in [top_bar, left_btn, right_btn, bottom_panel]:
+		ThemeBuilder.apply_storybook_theme(ctrl)
+
+
+func _on_modal_closed() -> void:
+	for r in [room5, room4, room3, room2, room1]:
+		if r.has_method("zoom_out"):
+			r.call("zoom_out")
+
 
 func _on_chapter_changed(chapter_num: int) -> void:
+	_on_modal_closed()
 	hover_label.text = ""
 	room5.visible = (chapter_num == 1)
 	room4.visible = (chapter_num == 2)
@@ -442,6 +456,15 @@ func _on_selection_changed(selected_id: String) -> void:
 
 
 func _on_hotspot_clicked(hotspot_id: String) -> void:
+	_dispatch_hotspot(hotspot_id)
+	# 모달(퍼즐/확대 뷰)이 열렸다면 방 카메라를 해당 오브젝트로 부드럽게 줌인!
+	if modal.visible:
+		var r := _get_active_room()
+		if r.has_method("zoom_to_hotspot"):
+			r.call("zoom_to_hotspot", hotspot_id)
+
+
+func _dispatch_hotspot(hotspot_id: String) -> void:
 	match hotspot_id:
 		# ---------------- Chapter 1 (5호차) ----------------
 		"coat":

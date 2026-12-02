@@ -117,7 +117,8 @@ func _ready() -> void:
 func _build_base_ui() -> void:
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.04, 0.05, 0.11, 0.8)
+	# 뒤에 줌인된 방 오브젝트가 은은하게 비쳐 보이도록 투명도 조절
+	dim.color = Color(0.04, 0.05, 0.10, 0.34)
 	add_child(dim)
 
 	var center := CenterContainer.new()
@@ -127,7 +128,7 @@ func _build_base_ui() -> void:
 	panel = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(580, 420)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#1D1624")
+	style.bg_color = Color(0.11, 0.08, 0.14, 0.90)
 	style.border_color = Color("#D4AF37")
 	style.set_border_width_all(3)
 	style.set_corner_radius_all(14)
@@ -144,13 +145,13 @@ func _build_base_ui() -> void:
 
 	title_label = Label.new()
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_label.add_theme_font_size_override("font_size", 24)
+	title_label.add_theme_font_size_override("font_size", 22)
 	title_label.add_theme_color_override("font_color", Color("#FDE68A"))
 	header.add_child(title_label)
 
 	close_button = Button.new()
-	close_button.text = "닫기 ✕"
-	close_button.custom_minimum_size = Vector2(88, 36)
+	close_button.text = "◀ 줌아웃"
+	close_button.custom_minimum_size = Vector2(104, 36)
 	close_button.pressed.connect(close_modal)
 	header.add_child(close_button)
 

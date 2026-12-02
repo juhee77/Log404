@@ -5,6 +5,18 @@ extends RefCounted
 # 공통 2.5D 인터랙션 핀, 클릭 리플 파동, NPC 황금 메달 스프라이트 렌더러
 # ==============================================================================
 
+static func apply_camera_zoom(room: Node2D, delta: float, scroll_x: float, is_zoomed: bool, focus_world: Vector2, current_zoom: float) -> float:
+	var target_z := 2.15 if is_zoomed else 1.0
+	var next_z := lerpf(current_zoom, target_z, minf(1.0, delta * 8.5))
+	var vp := room.get_viewport_rect().size
+	var normal_pos := Vector2(-scroll_x, 0.0)
+	var zoom_pos := vp * 0.5 - focus_world * target_z
+	var t := clampf((next_z - 1.0) / (2.15 - 1.0), 0.0, 1.0)
+	room.scale = Vector2(next_z, next_z)
+	room.position = normal_pos.lerp(zoom_pos, t)
+	return next_z
+
+
 static func draw_hotspot_pin(canvas: CanvasItem, rect: Rect2, status: String, is_hovered: bool, anim_time: float) -> void:
 	var c := rect.get_center()
 	var pulse := 0.5 + 0.5 * sin(anim_time * 3.8 + c.x * 0.01)
