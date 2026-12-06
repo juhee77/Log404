@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Pocket Archive — 밀리의 서재 스타일 UI 목업</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
@@ -52,7 +54,10 @@
             --shelf-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.55);
         }
 
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
         body {
             margin: 0;
@@ -90,6 +95,7 @@
             border-bottom: 1px solid var(--border);
             background: var(--bg);
         }
+
         .top-tab {
             position: relative;
             padding: 12px 2px 11px;
@@ -101,10 +107,12 @@
             cursor: pointer;
             transition: color 0.16s ease;
         }
+
         .top-tab.active {
             color: var(--ink);
             font-weight: 800;
         }
+
         .top-tab.active::after {
             content: "";
             position: absolute;
@@ -122,7 +130,10 @@
             scrollbar-width: none;
             padding-bottom: 96px;
         }
-        .scroll-area::-webkit-scrollbar { display: none; }
+
+        .scroll-area::-webkit-scrollbar {
+            display: none;
+        }
 
         /* Icon Button */
         .icon-btn {
@@ -138,7 +149,10 @@
             cursor: pointer;
             transition: background 0.15s ease;
         }
-        .icon-btn:hover { background: var(--surface-soft); }
+
+        .icon-btn:hover {
+            background: var(--surface-soft);
+        }
 
         /* Millie Book Cover */
         .book-cover {
@@ -159,14 +173,19 @@
             background-position: center;
             transition: transform 0.18s ease;
         }
-        .book-item:active .book-cover { transform: scale(0.97); }
+
+        .book-item:active .book-cover {
+            transform: scale(0.97);
+        }
+
         .book-cover::before {
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.44) 100%);
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.44) 100%);
             pointer-events: none;
         }
+
         .book-cover::after {
             content: "";
             position: absolute;
@@ -188,6 +207,7 @@
             border-bottom: 6px solid var(--surface-soft);
             box-shadow: var(--shelf-shadow);
         }
+
         .shelf-row.cols-2 {
             grid-template-columns: repeat(2, 1fr);
             gap: 16px;
@@ -206,6 +226,7 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
+
         .chip.active {
             background: var(--ink);
             color: var(--bg);
@@ -233,7 +254,11 @@
             z-index: 30;
             transition: transform 0.16s ease;
         }
-        .fab:active { transform: scale(0.95); }
+
+        .fab:active {
+            transform: scale(0.95);
+        }
+
         [data-theme="dark"] .fab {
             background: var(--millie);
             color: #1A1A1A;
@@ -250,7 +275,10 @@
             transform: translateX(100%);
             transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .subpage.open { transform: translateX(0); }
+
+        .subpage.open {
+            transform: translateX(0);
+        }
 
         /* Bottom Sheet */
         .sheet-backdrop {
@@ -265,7 +293,12 @@
             pointer-events: none;
             transition: opacity 0.2s ease;
         }
-        .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+        .sheet-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
         .sheet-panel {
             width: 100%;
             max-height: 88%;
@@ -277,7 +310,10 @@
             transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
             overflow: hidden;
         }
-        .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
+
+        .sheet-backdrop.open .sheet-panel {
+            transform: translateY(0);
+        }
 
         .seg-wrap {
             display: grid;
@@ -287,6 +323,7 @@
             border-radius: 12px;
             gap: 4px;
         }
+
         .seg-btn {
             padding: 8px 6px;
             border-radius: 9px;
@@ -297,6 +334,7 @@
             background: transparent;
             cursor: pointer;
         }
+
         .seg-btn.active {
             background: var(--surface);
             color: var(--ink);
@@ -321,7 +359,11 @@
             z-index: 70;
             white-space: nowrap;
         }
-        .floating-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .floating-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
 
         .hl-mark {
             background: linear-gradient(180deg, transparent 50%, var(--millie) 50%);
@@ -338,19 +380,23 @@
             border: 1.5px solid var(--border);
             transition: background 0.25s ease, border-color 0.25s ease;
         }
+
         .showcase-cabinet[data-case="acrylic"] {
             background: linear-gradient(180deg, #F6F8FB 0%, #EEF2F7 100%);
             border-color: #DCE3EC;
         }
+
         .showcase-cabinet[data-case="wood"] {
             background: linear-gradient(180deg, #F3E9DC 0%, #E7D7C1 100%);
             border-color: #D6C1A5;
         }
+
         .showcase-cabinet[data-case="museum"] {
             background: linear-gradient(180deg, #1E1F24 0%, #141519 100%);
             border-color: #2E3038;
             color: #F5F5F5;
         }
+
         .showcase-led {
             position: absolute;
             top: 0;
@@ -363,7 +409,11 @@
             transition: opacity 0.25s ease;
             pointer-events: none;
         }
-        .showcase-cabinet.led-off .showcase-led { opacity: 0; }
+
+        .showcase-cabinet.led-off .showcase-led {
+            opacity: 0;
+        }
+
         .showcase-tier {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -371,19 +421,22 @@
             padding: 16px 8px 0;
             position: relative;
         }
+
         .acrylic-glass-shelf {
             height: 10px;
             margin: 0 2px 18px;
             border-radius: 999px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(215,228,242,0.55) 100%);
-            border: 1px solid rgba(255,255,255,0.75);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(215, 228, 242, 0.55) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.75);
             box-shadow: 0 8px 14px -4px rgba(20, 30, 50, 0.16);
         }
+
         .showcase-cabinet[data-case="museum"] .acrylic-glass-shelf {
-            background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 100%);
-            border-color: rgba(255,255,255,0.18);
-            box-shadow: 0 8px 18px -4px rgba(0,0,0,0.6);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 100%);
+            border-color: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.6);
         }
+
         .figure-slot {
             display: flex;
             flex-direction: column;
@@ -391,7 +444,11 @@
             cursor: pointer;
             transition: transform 0.18s ease;
         }
-        .figure-slot:active { transform: scale(0.96); }
+
+        .figure-slot:active {
+            transform: scale(0.96);
+        }
+
         .figure-dome {
             width: 112px;
             height: 118px;
@@ -401,25 +458,28 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1.5px solid rgba(255,255,255,0.7);
-            box-shadow: inset 0 8px 18px rgba(255,255,255,0.45), 0 8px 16px rgba(0,0,0,0.12);
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            box-shadow: inset 0 8px 18px rgba(255, 255, 255, 0.45), 0 8px 16px rgba(0, 0, 0, 0.12);
             background-size: cover;
             background-position: center;
         }
+
         .figure-pedestal {
             width: 96px;
             height: 12px;
             margin-top: -5px;
             border-radius: 999px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(205,212,222,0.85));
-            border: 1px solid rgba(255,255,255,0.85);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.14);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(205, 212, 222, 0.85));
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.14);
             z-index: 2;
         }
+
         .showcase-cabinet[data-case="museum"] .figure-pedestal {
             background: linear-gradient(180deg, #3A3D47, #23252C);
-            border-color: rgba(255,255,255,0.14);
+            border-color: rgba(255, 255, 255, 0.14);
         }
+
         .figure-plaque {
             margin-top: 7px;
             padding: 3px 9px;
@@ -430,34 +490,56 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            background: rgba(255,255,255,0.82);
+            background: rgba(255, 255, 255, 0.82);
             color: #242424;
-            border: 1px solid rgba(0,0,0,0.06);
+            border: 1px solid rgba(0, 0, 0, 0.06);
         }
+
         .showcase-cabinet[data-case="museum"] .figure-plaque {
-            background: rgba(255,255,255,0.1);
+            background: rgba(255, 255, 255, 0.1);
             color: #F5F5F5;
-            border-color: rgba(255,255,255,0.12);
+            border-color: rgba(255, 255, 255, 0.12);
         }
     </style>
 </head>
+
 <body>
     <div class="app-frame" id="app" data-theme="millie">
         <!-- Top Header (Millie Style: Library Title Left + Search / Theme / Settings Icons Top-Right) -->
         <header class="px-5 pt-5 pb-2 flex items-center justify-between shrink-0" style="background: var(--bg);">
             <div class="flex items-center gap-2 min-w-0">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--millie); box-shadow: 0 0 0 1px rgba(0,0,0,0.08);"></span>
-                <h1 id="library-title" onclick="openSettings()" class="text-[20px] font-extrabold tracking-tight truncate cursor-pointer" title="눌러서 서재 이름 변경">나의 서재</h1>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0"
+                    style="background: var(--millie); box-shadow: 0 0 0 1px rgba(0,0,0,0.08);"></span>
+                <h1 id="library-title" onclick="openSettings()"
+                    class="text-[20px] font-extrabold tracking-tight truncate cursor-pointer" title="눌러서 서재 이름 변경">나의 서재
+                </h1>
             </div>
             <div class="flex items-center gap-1 shrink-0">
                 <button class="icon-btn" onclick="toggleSearchBar()" title="검색">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.5-3.5" />
+                    </svg>
                 </button>
                 <button class="icon-btn" onclick="cycleThemeQuick()" title="테마 빠르게 전환">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="13.5" cy="6.5" r="1.2" />
+                        <circle cx="17.5" cy="10.5" r="1.2" />
+                        <circle cx="8.5" cy="7.5" r="1.2" />
+                        <circle cx="6.5" cy="12.5" r="1.2" />
+                        <path
+                            d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z" />
+                    </svg>
                 </button>
                 <button class="icon-btn" onclick="openSettings()" title="설정">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
                 </button>
             </div>
         </header>
@@ -480,10 +562,14 @@
         <!-- TAB 1: BOOKSHELF -->
         <main id="view-shelf" class="scroll-area px-5 pt-4">
             <!-- Millie Highlight Quote Strip -->
-            <section onclick="cycleQuote()" class="p-4 rounded-2xl mb-4 cursor-pointer relative overflow-hidden" style="background: var(--bg-subtle);">
+            <section onclick="cycleQuote()" class="p-4 rounded-2xl mb-4 cursor-pointer relative overflow-hidden"
+                style="background: var(--bg-subtle);">
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md" style="background: var(--millie); color: #242424;">오늘의 밑줄</span>
-                    <button onclick="event.stopPropagation(); openQuoteSource()" class="text-[11.5px] font-semibold cursor-pointer bg-transparent border-0" style="color: var(--ink-sub);">원문 보기 ›</button>
+                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md"
+                        style="background: var(--millie); color: #242424;">오늘의 밑줄</span>
+                    <button onclick="event.stopPropagation(); openQuoteSource()"
+                        class="text-[11.5px] font-semibold cursor-pointer bg-transparent border-0"
+                        style="color: var(--ink-sub);">원문 보기 ›</button>
                 </div>
                 <p id="quote-text" class="text-[14.5px] font-bold leading-relaxed mt-1"></p>
                 <p id="quote-meta" class="text-[12px] mt-1" style="color: var(--ink-sub);"></p>
@@ -502,8 +588,12 @@
             <div class="flex items-center justify-between mb-4 text-[12px]" style="color: var(--ink-sub);">
                 <span id="shelf-count-lbl">총 6권 · ₩80,000</span>
                 <div class="flex items-center gap-2">
-                    <button id="col-toggle-btn" onclick="toggleCols()" class="px-2 py-1 rounded-lg text-[11.5px] font-semibold cursor-pointer border-0" style="background: var(--surface-soft); color: var(--ink-sub);">3열 보기</button>
-                    <select id="sort-select" onchange="renderShelf()" class="text-[12px] font-semibold bg-transparent border-0 outline-none cursor-pointer" style="color: var(--ink);">
+                    <button id="col-toggle-btn" onclick="toggleCols()"
+                        class="px-2 py-1 rounded-lg text-[11.5px] font-semibold cursor-pointer border-0"
+                        style="background: var(--surface-soft); color: var(--ink-sub);">3열 보기</button>
+                    <select id="sort-select" onchange="renderShelf()"
+                        class="text-[12px] font-semibold bg-transparent border-0 outline-none cursor-pointer"
+                        style="color: var(--ink);">
                         <option value="default">등록순</option>
                         <option value="rating">별점순</option>
                         <option value="value">가치순</option>
@@ -521,9 +611,12 @@
             <div class="flex items-center justify-between mb-3.5">
                 <div>
                     <p class="text-[14px] font-extrabold">피규어 전시대</p>
-                    <p class="text-[11.5px]" style="color: var(--ink-sub);" id="showcase-count-lbl">진열 중 2개 · ₩10,000</p>
+                    <p class="text-[11.5px]" style="color: var(--ink-sub);" id="showcase-count-lbl">진열 중 2개 · ₩10,000
+                    </p>
                 </div>
-                <button id="led-toggle-btn" onclick="toggleShowcaseLed()" class="px-3 py-1.5 rounded-full text-[11.5px] font-bold cursor-pointer border-0" style="background: var(--millie); color: #242424;">💡 조명 ON</button>
+                <button id="led-toggle-btn" onclick="toggleShowcaseLed()"
+                    class="px-3 py-1.5 rounded-full text-[11.5px] font-bold cursor-pointer border-0"
+                    style="background: var(--millie); color: #242424;">💡 조명 ON</button>
             </div>
 
             <div id="showcase-cabinet" class="showcase-cabinet" data-case="acrylic">
@@ -578,9 +671,13 @@
 
         <!-- SETTINGS FULL PAGE (Dedicated Subpage — Scalable for Future Settings) -->
         <div id="settings-page" class="subpage">
-            <header class="px-4 pt-5 pb-3 flex items-center gap-2 border-b shrink-0" style="border-color: var(--border); background: var(--bg);">
+            <header class="px-4 pt-5 pb-3 flex items-center gap-2 border-b shrink-0"
+                style="border-color: var(--border); background: var(--bg);">
                 <button onclick="closeSettings()" class="icon-btn" title="뒤로">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
                 </button>
                 <h2 class="text-[17px] font-extrabold">설정</h2>
             </header>
@@ -591,12 +688,16 @@
                     <p class="text-[12px] font-bold mb-2.5 px-1" style="color: var(--ink-muted);">서재 프로필</p>
                     <div class="p-4 rounded-2xl" style="background: var(--bg-subtle);">
                         <p class="text-[13.5px] font-bold mb-1">서재 이름</p>
-                        <p class="text-[12px] mb-3" style="color: var(--ink-sub);">이름을 입력하면 'OOO의 서재'로 표시됩니다. 비워두면 '나의 서재'가 됩니다.</p>
+                        <p class="text-[12px] mb-3" style="color: var(--ink-sub);">이름을 입력하면 'OOO의 서재'로 표시됩니다. 비워두면 '나의
+                            서재'가 됩니다.</p>
                         <div class="flex gap-2">
-                            <input id="owner-name-input" type="text" placeholder="이름 입력 (예: 주희, 민수)" onkeydown="if(event.key==='Enter') saveOwnerName()"
+                            <input id="owner-name-input" type="text" placeholder="이름 입력 (예: 주희, 민수)"
+                                onkeydown="if(event.key==='Enter') saveOwnerName()"
                                 class="flex-1 px-3.5 py-2.5 rounded-xl text-[13px] outline-none"
                                 style="background: var(--surface); border: 1px solid var(--border); color: var(--ink);">
-                            <button onclick="saveOwnerName()" class="px-4 py-2.5 rounded-xl text-[13px] font-bold cursor-pointer border-0" style="background: var(--ink); color: var(--bg);">적용</button>
+                            <button onclick="saveOwnerName()"
+                                class="px-4 py-2.5 rounded-xl text-[13px] font-bold cursor-pointer border-0"
+                                style="background: var(--ink); color: var(--bg);">적용</button>
                         </div>
                     </div>
                 </section>
@@ -608,15 +709,21 @@
                         <div>
                             <p class="text-[13.5px] font-bold mb-2.5">서재 테마</p>
                             <div class="grid grid-cols-3 gap-2">
-                                <button onclick="setTheme('millie')" class="p-3 rounded-xl border text-center cursor-pointer" style="background: #FFFFFF; color: #242424; border-color: var(--border);">
+                                <button onclick="setTheme('millie')"
+                                    class="p-3 rounded-xl border text-center cursor-pointer"
+                                    style="background: #FFFFFF; color: #242424; border-color: var(--border);">
                                     <div class="w-5 h-5 rounded-full mx-auto mb-1.5" style="background: #FFEB60;"></div>
                                     <span class="text-[12px] font-bold">밀리 화이트</span>
                                 </button>
-                                <button onclick="setTheme('paper')" class="p-3 rounded-xl border text-center cursor-pointer" style="background: #FAF7F2; color: #26201C; border-color: var(--border);">
+                                <button onclick="setTheme('paper')"
+                                    class="p-3 rounded-xl border text-center cursor-pointer"
+                                    style="background: #FAF7F2; color: #26201C; border-color: var(--border);">
                                     <div class="w-5 h-5 rounded-full mx-auto mb-1.5" style="background: #EFE8DD;"></div>
                                     <span class="text-[12px] font-bold">웜 페이퍼</span>
                                 </button>
-                                <button onclick="setTheme('dark')" class="p-3 rounded-xl border text-center cursor-pointer" style="background: #141414; color: #F5F5F5; border-color: #333;">
+                                <button onclick="setTheme('dark')"
+                                    class="p-3 rounded-xl border text-center cursor-pointer"
+                                    style="background: #141414; color: #F5F5F5; border-color: #333;">
                                     <div class="w-5 h-5 rounded-full mx-auto mb-1.5" style="background: #F5DC4C;"></div>
                                     <span class="text-[12px] font-bold">미드나잇</span>
                                 </button>
@@ -626,27 +733,38 @@
                         <div class="pt-3 border-t" style="border-color: var(--border);">
                             <p class="text-[13.5px] font-bold mb-2.5">전시대 스타일</p>
                             <div class="grid grid-cols-3 gap-2">
-                                <button data-case-btn="acrylic" onclick="setShowcaseStyle('acrylic', this)" class="p-2.5 rounded-xl border-2 text-center cursor-pointer" style="background: #F3F6FA; color: #242424; border-color: var(--ink);">
-                                    <div class="w-5 h-5 rounded-full mx-auto mb-1 border" style="background: #FFFFFF; border-color: #DCE3EC;"></div>
+                                <button data-case-btn="acrylic" onclick="setShowcaseStyle('acrylic', this)"
+                                    class="p-2.5 rounded-xl border-2 text-center cursor-pointer"
+                                    style="background: #F3F6FA; color: #242424; border-color: var(--ink);">
+                                    <div class="w-5 h-5 rounded-full mx-auto mb-1 border"
+                                        style="background: #FFFFFF; border-color: #DCE3EC;"></div>
                                     <span class="text-[11.5px] font-bold">아크릴 화이트</span>
                                 </button>
-                                <button data-case-btn="wood" onclick="setShowcaseStyle('wood', this)" class="p-2.5 rounded-xl border text-center cursor-pointer" style="background: #EFE4D4; color: #2A2118; border-color: var(--border);">
+                                <button data-case-btn="wood" onclick="setShowcaseStyle('wood', this)"
+                                    class="p-2.5 rounded-xl border text-center cursor-pointer"
+                                    style="background: #EFE4D4; color: #2A2118; border-color: var(--border);">
                                     <div class="w-5 h-5 rounded-full mx-auto mb-1" style="background: #D6C1A5;"></div>
                                     <span class="text-[11.5px] font-bold">우드 장식장</span>
                                 </button>
-                                <button data-case-btn="museum" onclick="setShowcaseStyle('museum', this)" class="p-2.5 rounded-xl border text-center cursor-pointer" style="background: #1B1C21; color: #F5F5F5; border-color: #333;">
+                                <button data-case-btn="museum" onclick="setShowcaseStyle('museum', this)"
+                                    class="p-2.5 rounded-xl border text-center cursor-pointer"
+                                    style="background: #1B1C21; color: #F5F5F5; border-color: #333;">
                                     <div class="w-5 h-5 rounded-full mx-auto mb-1" style="background: #3A3D47;"></div>
                                     <span class="text-[11.5px] font-bold">뮤지엄 다크</span>
                                 </button>
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--border);">
+                        <div class="flex items-center justify-between pt-3 border-t"
+                            style="border-color: var(--border);">
                             <div>
                                 <p class="text-[13.5px] font-bold">기본 책장 보기</p>
                                 <p class="text-[11.5px]" style="color: var(--ink-sub);">책장 한 줄에 표시할 표지 개수</p>
                             </div>
-                            <button id="settings-col-btn" onclick="toggleCols()" class="px-3.5 py-2 rounded-xl text-[12.5px] font-bold cursor-pointer border" style="background: var(--surface); border-color: var(--border); color: var(--ink);">3열 보기</button>
+                            <button id="settings-col-btn" onclick="toggleCols()"
+                                class="px-3.5 py-2 rounded-xl text-[12.5px] font-bold cursor-pointer border"
+                                style="background: var(--surface); border-color: var(--border); color: var(--ink);">3열
+                                보기</button>
                         </div>
                     </div>
                 </section>
@@ -655,7 +773,9 @@
                 <section>
                     <p class="text-[12px] font-bold mb-2.5 px-1" style="color: var(--ink-muted);">데이터 관리</p>
                     <div class="rounded-2xl overflow-hidden" style="background: var(--bg-subtle);">
-                        <button onclick="exportBackup()" class="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer bg-transparent border-0" style="color: var(--ink);">
+                        <button onclick="exportBackup()"
+                            class="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer bg-transparent border-0"
+                            style="color: var(--ink);">
                             <div>
                                 <p class="text-[13.5px] font-bold">JSON 데이터 백업 복사</p>
                                 <p class="text-[11.5px]" style="color: var(--ink-sub);">모든 작품과 권별 밑줄 기록을 클립보드로 내보냅니다</p>
@@ -668,7 +788,8 @@
                 <!-- Section 4: App Info -->
                 <section>
                     <p class="text-[12px] font-bold mb-2.5 px-1" style="color: var(--ink-muted);">앱 정보</p>
-                    <div class="px-4 py-3.5 rounded-2xl flex items-center justify-between text-[13px]" style="background: var(--bg-subtle);">
+                    <div class="px-4 py-3.5 rounded-2xl flex items-center justify-between text-[13px]"
+                        style="background: var(--bg-subtle);">
                         <span class="font-semibold">Pocket Archive</span>
                         <span style="color: var(--ink-muted);">v2.1 · Millie UI</span>
                     </div>
@@ -680,19 +801,25 @@
         <div id="detail-sheet" class="sheet-backdrop" onclick="if(event.target===this) closeDetail()">
             <div class="sheet-panel">
                 <div class="w-10 h-1 rounded-full mx-auto mt-3 mb-1 shrink-0" style="background: var(--border);"></div>
-                <div class="px-5 pt-2 pb-3 flex items-start justify-between gap-3 border-b shrink-0" style="border-color: var(--border);">
+                <div class="px-5 pt-2 pb-3 flex items-start justify-between gap-3 border-b shrink-0"
+                    style="border-color: var(--border);">
                     <div class="flex items-center gap-3.5 min-w-0">
                         <label class="cursor-pointer shrink-0" title="눌러서 표지 사진 변경">
-                            <div id="d-cover" class="w-14 h-[78px] rounded-lg shadow-md flex items-end p-1.5 text-white text-[9px] font-bold leading-tight bg-cover bg-center"></div>
-                            <input type="file" accept="image/*" class="hidden" onchange="handleDetailCoverUpload(event)">
+                            <div id="d-cover"
+                                class="w-14 h-[78px] rounded-lg shadow-md flex items-end p-1.5 text-white text-[9px] font-bold leading-tight bg-cover bg-center">
+                            </div>
+                            <input type="file" accept="image/*" class="hidden"
+                                onchange="handleDetailCoverUpload(event)">
                         </label>
                         <div class="min-w-0">
-                            <span id="d-badge" class="inline-block text-[10.5px] font-bold px-2 py-0.5 rounded-md mb-1" style="background: var(--millie); color: #242424;"></span>
+                            <span id="d-badge" class="inline-block text-[10.5px] font-bold px-2 py-0.5 rounded-md mb-1"
+                                style="background: var(--millie); color: #242424;"></span>
                             <h3 id="d-title" class="text-[17px] font-extrabold truncate"></h3>
                             <p id="d-author" class="text-[12px] mt-0.5" style="color: var(--ink-sub);"></p>
                         </div>
                     </div>
-                    <button onclick="closeDetail()" class="icon-btn shrink-0" style="background: var(--surface-soft);">✕</button>
+                    <button onclick="closeDetail()" class="icon-btn shrink-0"
+                        style="background: var(--surface-soft);">✕</button>
                 </div>
 
                 <div class="px-5 pt-3 pb-2 shrink-0">
@@ -706,8 +833,11 @@
                 <div class="flex-1 overflow-y-auto px-5 py-3 space-y-3" style="scrollbar-width: none;">
                     <div id="panel-vols" class="space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <span id="d-vol-summary" class="text-[12px] font-bold" style="color: var(--ink-sub);"></span>
-                            <button onclick="addVolume()" class="px-3 py-1.5 rounded-full text-[12px] font-bold cursor-pointer border-0" style="background: var(--ink); color: var(--bg);">+ 다음 권 추가</button>
+                            <span id="d-vol-summary" class="text-[12px] font-bold"
+                                style="color: var(--ink-sub);"></span>
+                            <button onclick="addVolume()"
+                                class="px-3 py-1.5 rounded-full text-[12px] font-bold cursor-pointer border-0"
+                                style="background: var(--ink); color: var(--bg);">+ 다음 권 추가</button>
                         </div>
                         <div id="d-vol-list" class="space-y-2"></div>
                     </div>
@@ -715,11 +845,19 @@
                     <div id="panel-memo" class="hidden space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="text-[12.5px] font-bold" style="color: var(--ink-sub);">대표 감상 & 밑줄</span>
-                            <button id="d-hl-btn" onclick="toggleHighlight()" class="text-[11.5px] font-bold px-2.5 py-1 rounded-full cursor-pointer border" style="border-color: var(--border);">형광펜 OFF</button>
+                            <button id="d-hl-btn" onclick="toggleHighlight()"
+                                class="text-[11.5px] font-bold px-2.5 py-1 rounded-full cursor-pointer border"
+                                style="border-color: var(--border);">형광펜 OFF</button>
                         </div>
-                        <div id="d-memo-preview" class="p-4 rounded-2xl text-[14px] leading-relaxed" style="background: var(--bg-subtle);"></div>
-                        <textarea id="d-memo-input" rows="3" class="w-full p-3 rounded-xl text-[13px] outline-none resize-none" style="background: var(--surface-soft); color: var(--ink);" placeholder="기억하고 싶은 문장을 적어보세요"></textarea>
-                        <button onclick="saveMemo()" class="w-full py-2.5 rounded-xl text-[13px] font-bold cursor-pointer border-0" style="background: var(--ink); color: var(--bg);">감상 저장</button>
+                        <div id="d-memo-preview" class="p-4 rounded-2xl text-[14px] leading-relaxed"
+                            style="background: var(--bg-subtle);"></div>
+                        <textarea id="d-memo-input" rows="3"
+                            class="w-full p-3 rounded-xl text-[13px] outline-none resize-none"
+                            style="background: var(--surface-soft); color: var(--ink);"
+                            placeholder="기억하고 싶은 문장을 적어보세요"></textarea>
+                        <button onclick="saveMemo()"
+                            class="w-full py-2.5 rounded-xl text-[13px] font-bold cursor-pointer border-0"
+                            style="background: var(--ink); color: var(--bg);">감상 저장</button>
                     </div>
 
                     <div id="panel-info" class="hidden space-y-3">
@@ -730,24 +868,39 @@
                             </div>
                             <div class="grid grid-cols-2 gap-2.5">
                                 <div>
-                                    <label class="block text-[12px] font-bold mb-1" style="color: var(--ink-sub);">추정 가치 (원)</label>
-                                    <input id="d-price-input" type="number" step="1000" class="w-full px-3 py-2 rounded-xl text-[13px] outline-none" style="background: var(--surface); border: 1px solid var(--border); color: var(--ink);">
+                                    <label class="block text-[12px] font-bold mb-1" style="color: var(--ink-sub);">추정 가치
+                                        (원)</label>
+                                    <input id="d-price-input" type="number" step="1000"
+                                        class="w-full px-3 py-2 rounded-xl text-[13px] outline-none"
+                                        style="background: var(--surface); border: 1px solid var(--border); color: var(--ink);">
                                 </div>
                                 <div>
-                                    <label class="block text-[12px] font-bold mb-1" style="color: var(--ink-sub);">보관 위치</label>
-                                    <input id="d-loc-input" type="text" class="w-full px-3 py-2 rounded-xl text-[13px] outline-none" style="background: var(--surface); border: 1px solid var(--border); color: var(--ink);">
+                                    <label class="block text-[12px] font-bold mb-1" style="color: var(--ink-sub);">보관
+                                        위치</label>
+                                    <input id="d-loc-input" type="text"
+                                        class="w-full px-3 py-2 rounded-xl text-[13px] outline-none"
+                                        style="background: var(--surface); border: 1px solid var(--border); color: var(--ink);">
                                 </div>
                             </div>
                             <div class="flex gap-2">
-                                <label class="flex-1 py-2.5 rounded-xl text-[12.5px] font-bold text-center cursor-pointer" style="background: var(--surface); border: 1px solid var(--border); color: var(--ink);">
+                                <label
+                                    class="flex-1 py-2.5 rounded-xl text-[12.5px] font-bold text-center cursor-pointer"
+                                    style="background: var(--surface); border: 1px solid var(--border); color: var(--ink);">
                                     📷 표지 사진 변경
-                                    <input type="file" accept="image/*" class="hidden" onchange="handleDetailCoverUpload(event)">
+                                    <input type="file" accept="image/*" class="hidden"
+                                        onchange="handleDetailCoverUpload(event)">
                                 </label>
-                                <button id="d-remove-photo-btn" onclick="removeDetailCover()" class="px-3.5 py-2.5 rounded-xl text-[12.5px] font-bold cursor-pointer border-0 hidden" style="background: #FEECEC; color: #C53030;">사진 제거</button>
+                                <button id="d-remove-photo-btn" onclick="removeDetailCover()"
+                                    class="px-3.5 py-2.5 rounded-xl text-[12.5px] font-bold cursor-pointer border-0 hidden"
+                                    style="background: #FEECEC; color: #C53030;">사진 제거</button>
                             </div>
-                            <button onclick="saveInfo()" class="w-full py-2.5 rounded-xl text-[13px] font-bold cursor-pointer border-0" style="background: var(--ink); color: var(--bg);">소장 정보 저장</button>
+                            <button onclick="saveInfo()"
+                                class="w-full py-2.5 rounded-xl text-[13px] font-bold cursor-pointer border-0"
+                                style="background: var(--ink); color: var(--bg);">소장 정보 저장</button>
                         </div>
-                        <button onclick="deleteCurrentItem()" class="w-full py-2.5 rounded-xl text-[13px] font-bold cursor-pointer border-0" style="background: #FEECEC; color: #C53030;">이 작품 기록 삭제</button>
+                        <button onclick="deleteCurrentItem()"
+                            class="w-full py-2.5 rounded-xl text-[13px] font-bold cursor-pointer border-0"
+                            style="background: #FEECEC; color: #C53030;">이 작품 기록 삭제</button>
                     </div>
                 </div>
             </div>
@@ -759,28 +912,45 @@
                 <div class="w-10 h-1 rounded-full mx-auto mt-3 mb-1 shrink-0" style="background: var(--border);"></div>
                 <div class="px-5 py-3 flex items-center justify-between border-b" style="border-color: var(--border);">
                     <h3 class="text-[16px] font-extrabold">새 소장 기록</h3>
-                    <button onclick="closeAddModal()" class="icon-btn" style="background: var(--surface-soft);">✕</button>
+                    <button onclick="closeAddModal()" class="icon-btn"
+                        style="background: var(--surface-soft);">✕</button>
                 </div>
                 <div class="p-5 space-y-3 overflow-y-auto">
                     <div class="grid grid-cols-2 gap-2">
-                        <button id="add-cat-book" onclick="selectAddCat('book')" class="py-2.5 rounded-xl text-[13px] font-bold border-0 cursor-pointer" style="background: var(--ink); color: var(--bg);">만화·도서</button>
-                        <button id="add-cat-gacha" onclick="selectAddCat('gacha')" class="py-2.5 rounded-xl text-[13px] font-bold border-0 cursor-pointer" style="background: var(--surface-soft); color: var(--ink-sub);">가챠·굿즈</button>
+                        <button id="add-cat-book" onclick="selectAddCat('book')"
+                            class="py-2.5 rounded-xl text-[13px] font-bold border-0 cursor-pointer"
+                            style="background: var(--ink); color: var(--bg);">만화·도서</button>
+                        <button id="add-cat-gacha" onclick="selectAddCat('gacha')"
+                            class="py-2.5 rounded-xl text-[13px] font-bold border-0 cursor-pointer"
+                            style="background: var(--surface-soft); color: var(--ink-sub);">가챠·굿즈</button>
                     </div>
-                    <input id="add-title" type="text" placeholder="작품명 또는 굿즈 이름 *" class="w-full px-3.5 py-2.5 rounded-xl text-[13.5px] outline-none" style="background: var(--surface-soft); color: var(--ink);">
+                    <input id="add-title" type="text" placeholder="작품명 또는 굿즈 이름 *"
+                        class="w-full px-3.5 py-2.5 rounded-xl text-[13.5px] outline-none"
+                        style="background: var(--surface-soft); color: var(--ink);">
                     <div class="grid grid-cols-2 gap-2">
-                        <input id="add-author" type="text" placeholder="작가 / 브랜드" class="w-full px-3.5 py-2.5 rounded-xl text-[13px] outline-none" style="background: var(--surface-soft); color: var(--ink);">
-                        <input id="add-price" type="number" placeholder="가격 (원)" class="w-full px-3.5 py-2.5 rounded-xl text-[13px] outline-none" style="background: var(--surface-soft); color: var(--ink);">
+                        <input id="add-author" type="text" placeholder="작가 / 브랜드"
+                            class="w-full px-3.5 py-2.5 rounded-xl text-[13px] outline-none"
+                            style="background: var(--surface-soft); color: var(--ink);">
+                        <input id="add-price" type="number" placeholder="가격 (원)"
+                            class="w-full px-3.5 py-2.5 rounded-xl text-[13px] outline-none"
+                            style="background: var(--surface-soft); color: var(--ink);">
                     </div>
-                    <input id="add-quote" type="text" placeholder="기억하고 싶은 첫 문장 또는 메모" class="w-full px-3.5 py-2.5 rounded-xl text-[13px] outline-none" style="background: var(--surface-soft); color: var(--ink);">
+                    <input id="add-quote" type="text" placeholder="기억하고 싶은 첫 문장 또는 메모"
+                        class="w-full px-3.5 py-2.5 rounded-xl text-[13px] outline-none"
+                        style="background: var(--surface-soft); color: var(--ink);">
                     <div>
                         <p class="text-[12px] font-bold mb-2" style="color: var(--ink-sub);">표지 컬러 또는 사진</p>
                         <div class="flex items-center gap-2 mb-2.5" id="add-color-row"></div>
-                        <label class="block w-full py-2.5 px-3 rounded-xl text-[12.5px] font-bold text-center cursor-pointer border border-dashed" style="border-color: var(--border); color: var(--ink-sub);">
+                        <label
+                            class="block w-full py-2.5 px-3 rounded-xl text-[12.5px] font-bold text-center cursor-pointer border border-dashed"
+                            style="border-color: var(--border); color: var(--ink-sub);">
                             <span id="add-photo-lbl">📷 표지 사진 첨부 (선택)</span>
                             <input type="file" accept="image/*" class="hidden" onchange="handleAddCoverUpload(event)">
                         </label>
                     </div>
-                    <button onclick="submitAdd()" class="w-full py-3 rounded-xl text-[14px] font-extrabold cursor-pointer border-0" style="background: var(--millie); color: #242424;">서재에 등록하기</button>
+                    <button onclick="submitAdd()"
+                        class="w-full py-3 rounded-xl text-[14px] font-extrabold cursor-pointer border-0"
+                        style="background: var(--millie); color: #242424;">서재에 등록하기</button>
                 </div>
             </div>
         </div>
@@ -1200,10 +1370,10 @@
             items.unshift({ id: Date.now(), category: addCat, title, author, color: addColor, coverImage: addCoverImage, stamp: '소장중', targetVols: 1, price, location: '내 서재', memo: quote || '새 소장 기록', highlight: false, volumes: [{ vol: 1, first: false, rating: 5, date: '11.23', quote }] });
             closeAddModal(); renderShelf(); renderShowcase(); showToast(`「${title}」 기록을 추가했어요`);
         }
-        function exportBackup() { navigator.clipboard?.writeText(JSON.stringify(items, null, 2)).catch(() => {}); showToast('JSON 백업을 복사했어요'); }
+        function exportBackup() { navigator.clipboard?.writeText(JSON.stringify(items, null, 2)).catch(() => { }); showToast('JSON 백업을 복사했어요'); }
 
         renderShelf();
     </script>
 </body>
-</html>
 
+</html>
