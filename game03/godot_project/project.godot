@@ -14,6 +14,7 @@ config/name="Starlight Express 404"
 config/description="동화풍 내러티브 방탈출 어드벤처 — 별빛 야간열차 404호"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.6", "Mobile")
+config/icon="res://assets/images/characters/tick.png"
 
 [autoload]
 

@@ -117,41 +117,54 @@ func _ready() -> void:
 func _build_base_ui() -> void:
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	# 뒤에 줌인된 방 오브젝트가 은은하게 비쳐 보이도록 투명도 조절
-	dim.color = Color(0.04, 0.05, 0.10, 0.34)
+	# 뒤에 줌인된 방 오브젝트가 은은하게 비쳐 보이도록 투명도 조절 + 바깥 탭으로 줌아웃
+	dim.color = Color(0.04, 0.05, 0.10, 0.36)
+	dim.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			close_modal()
+	)
 	add_child(dim)
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 
 	panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(580, 420)
+	panel.custom_minimum_size = Vector2(540, 340)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.11, 0.08, 0.14, 0.90)
+	style.bg_color = Color(0.11, 0.08, 0.14, 0.92)
 	style.border_color = Color("#D4AF37")
 	style.set_border_width_all(3)
 	style.set_corner_radius_all(14)
-	style.set_content_margin_all(24)
+	style.set_content_margin_all(18)
 	panel.add_theme_stylebox_override("panel", style)
 	center.add_child(panel)
 
 	var root_vbox := VBoxContainer.new()
-	root_vbox.add_theme_constant_override("separation", 16)
+	root_vbox.add_theme_constant_override("separation", 12)
 	panel.add_child(root_vbox)
 
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
 	root_vbox.add_child(header)
 
 	title_label = Label.new()
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_label.add_theme_font_size_override("font_size", 22)
+	title_label.add_theme_font_size_override("font_size", 20)
 	title_label.add_theme_color_override("font_color", Color("#FDE68A"))
 	header.add_child(title_label)
 
+	var dbg_btn := Button.new()
+	dbg_btn.text = "🛠️"
+	dbg_btn.tooltip_text = "디버그 정답 처리 (Ctrl+Shift+D)"
+	dbg_btn.custom_minimum_size = Vector2(44, 36)
+	dbg_btn.pressed.connect(func(): debug_solve_current())
+	header.add_child(dbg_btn)
+
 	close_button = Button.new()
 	close_button.text = "◀ 줌아웃"
-	close_button.custom_minimum_size = Vector2(104, 36)
+	close_button.custom_minimum_size = Vector2(96, 36)
 	close_button.pressed.connect(close_modal)
 	header.add_child(close_button)
 

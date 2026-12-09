@@ -17,6 +17,8 @@ var dialogue_label: Label
 var inventory_box: HBoxContainer
 var item_desc_label: Label
 var portraits: Dictionary = {}
+var rotate_overlay: PanelContainer
+var rotate_dismissed: bool = false
 
 
 func _ready() -> void:
@@ -46,6 +48,18 @@ func _ready() -> void:
 
 	# Ch.1부터 스토리 시작 (상단 Ch.1~5 버튼으로 언제든 점프 가능)
 	GameState.start_chapter(1)
+	get_viewport().size_changed.connect(_check_orientation)
+	_check_orientation()
+
+
+func _check_orientation() -> void:
+	if rotate_overlay == null:
+		return
+	var vp := get_viewport_rect().size
+	if vp.x >= vp.y:
+		rotate_overlay.visible = false
+	elif not rotate_dismissed:
+		rotate_overlay.visible = true
 
 
 func _load_portraits() -> void:
@@ -246,11 +260,19 @@ func _build_hud() -> void:
 	top_bar.add_child(hover_label)
 
 	tick_hint_btn = Button.new()
-	tick_hint_btn.text = "🐦 티크에게 힌트 듣기"
-	tick_hint_btn.custom_minimum_size = Vector2(195, 44)
+	tick_hint_btn.text = "🐦 힌트"
+	tick_hint_btn.custom_minimum_size = Vector2(96, 38)
 	tick_hint_btn.visible = false
 	tick_hint_btn.pressed.connect(_on_tick_hint_pressed)
 	top_bar.add_child(tick_hint_btn)
+
+	# 모바일에서도 터치 한 번으로 디버그 정답/스킵 테스트 가능
+	var mobile_dbg_btn := Button.new()
+	mobile_dbg_btn.text = "🛠️"
+	mobile_dbg_btn.tooltip_text = "디버그: 정답 & 다음 단계 (Ctrl+Shift+D)"
+	mobile_dbg_btn.custom_minimum_size = Vector2(44, 38)
+	mobile_dbg_btn.pressed.connect(_trigger_debug_solve)
+	top_bar.add_child(mobile_dbg_btn)
 
 	# 좌/우 객차 탐색 화살표 버튼
 	var left_btn := Button.new()
@@ -276,19 +298,19 @@ func _build_hud() -> void:
 	ui_layer.add_child(right_btn)
 	ui_layer.move_child(right_btn, 2)
 
-	# 하단 HUD (대화창 + 인벤토리 바)
+	# 하단 HUD (모바일 가로 최적화 슬림 대화창 + 인벤토리 바)
 	var bottom_panel := PanelContainer.new()
 	bottom_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom_panel.offset_left = 18
-	bottom_panel.offset_right = -18
-	bottom_panel.offset_top = -146
-	bottom_panel.offset_bottom = -12
+	bottom_panel.offset_left = 14
+	bottom_panel.offset_right = -14
+	bottom_panel.offset_top = -114
+	bottom_panel.offset_bottom = -8
 	var bstyle := StyleBoxFlat.new()
-	bstyle.bg_color = Color(0.1, 0.08, 0.15, 0.92)
+	bstyle.bg_color = Color(0.1, 0.08, 0.15, 0.90)
 	bstyle.border_color = Color("#C59B43")
 	bstyle.set_border_width_all(2)
 	bstyle.set_corner_radius_all(12)
-	bstyle.set_content_margin_all(14)
+	bstyle.set_content_margin_all(10)
 	bottom_panel.add_theme_stylebox_override("panel", bstyle)
 	ui_layer.add_child(bottom_panel)
 	ui_layer.move_child(bottom_panel, 3)
@@ -353,6 +375,45 @@ func _build_hud() -> void:
 	# UILayer 직속 컨트롤에도 통일된 동화풍 황동·마호가니 테마 적용
 	for ctrl in [top_bar, left_btn, right_btn, bottom_panel]:
 		ThemeBuilder.apply_storybook_theme(ctrl)
+
+	# 세로 화면 감지 안내 오버레이 (모바일 가로 플레이 권장)
+	rotate_overlay = PanelContainer.new()
+	rotate_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rotate_overlay.visible = false
+	var rstyle := StyleBoxFlat.new()
+	rstyle.bg_color = Color(0.06, 0.05, 0.11, 0.94)
+	rotate_overlay.add_theme_stylebox_override("panel", rstyle)
+	ui_layer.add_child(rotate_overlay)
+	ThemeBuilder.apply_storybook_theme(rotate_overlay)
+
+	var r_center := CenterContainer.new()
+	r_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rotate_overlay.add_child(r_center)
+
+	var r_vbox := VBoxContainer.new()
+	r_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	r_vbox.add_theme_constant_override("separation", 18)
+	r_center.add_child(r_vbox)
+
+	var r_lbl := Label.new()
+	r_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	r_lbl.add_theme_font_size_override("font_size", 24)
+	r_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
+	r_lbl.text = "📱↻\n\n화면을 가로로 돌려주세요\n《별빛 야간열차 404호》는 가로 화면에 최적화되어 있습니다."
+	r_vbox.add_child(r_lbl)
+
+	var r_skip := Button.new()
+	r_skip.text = "세로로 계속 보기"
+	r_skip.custom_minimum_size = Vector2(200, 44)
+	r_skip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	r_skip.pressed.connect(func():
+		rotate_dismissed = true
+		rotate_overlay.visible = false
+	)
+	r_vbox.add_child(r_skip)
+
+	# 모달이 하단 HUD보다 항상 위에 뜨도록 순서 보장
+	ui_layer.move_child(modal, ui_layer.get_child_count() - 2)
 
 
 func _on_modal_closed() -> void:

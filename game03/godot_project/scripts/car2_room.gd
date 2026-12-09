@@ -121,7 +121,7 @@ func handle_room_input(event: InputEvent) -> void:
 				drag_start_scroll_x = target_scroll_x
 				drag_distance = 0.0
 			else:
-				var was_click := drag_distance < 10.0
+				var was_click := drag_distance < 22.0
 				is_dragging = false
 				if was_click:
 					var lp := get_local_mouse_position()
@@ -182,7 +182,7 @@ func _draw() -> void:
 		_draw_ceiling_lamps_and_dust()
 		if not is_zoomed:
 			for id in HOTSPOTS.keys():
-				RoomFX.draw_hotspot_pin(self, _get_hotspot_rect(id), _get_hotspot_status(id), hovered_hotspot == id, anim_time)
+				RoomFX.draw_hotspot_pin(self, _get_hotspot_rect(id), _get_hotspot_status(id), hovered_hotspot == id, anim_time, str(HOTSPOTS[id]["label"]).split(" (")[0])
 		RoomFX.draw_click_ripple(self, click_ripple_pos, click_ripple_age)
 	_draw_hover_highlight()
 
@@ -201,7 +201,7 @@ func _draw_textured_overlays() -> void:
 		draw_rect(d.grow(-8), Color(1.0, 0.94, 0.65, 0.45))
 
 	for id in HOTSPOTS.keys():
-		RoomFX.draw_hotspot_pin(self, _get_hotspot_rect(id), _get_hotspot_status(id), hovered_hotspot == id, anim_time)
+		RoomFX.draw_hotspot_pin(self, _get_hotspot_rect(id), _get_hotspot_status(id), hovered_hotspot == id, anim_time, str(HOTSPOTS[id]["label"]).split(" (")[0])
 	RoomFX.draw_click_ripple(self, click_ripple_pos, click_ripple_age)
 
 	for d in dust_motes:

@@ -5,6 +5,14 @@ extends RefCounted
 # 공통 2.5D 인터랙션 핀, 클릭 리플 파동, NPC 황금 메달 스프라이트 렌더러
 # ==============================================================================
 
+static var _cached_font: Font = null
+
+static func _get_font() -> Font:
+	if _cached_font == null and ResourceLoader.exists("res://assets/fonts/PretendardVariable.ttf"):
+		_cached_font = load("res://assets/fonts/PretendardVariable.ttf")
+	return _cached_font if _cached_font != null else ThemeDB.fallback_font
+
+
 static func apply_camera_zoom(room: Node2D, delta: float, scroll_x: float, is_zoomed: bool, focus_world: Vector2, current_zoom: float) -> float:
 	var target_z := 2.15 if is_zoomed else 1.0
 	var next_z := lerpf(current_zoom, target_z, minf(1.0, delta * 8.5))
@@ -17,7 +25,7 @@ static func apply_camera_zoom(room: Node2D, delta: float, scroll_x: float, is_zo
 	return next_z
 
 
-static func draw_hotspot_pin(canvas: CanvasItem, rect: Rect2, status: String, is_hovered: bool, anim_time: float) -> void:
+static func draw_hotspot_pin(canvas: CanvasItem, rect: Rect2, status: String, is_hovered: bool, anim_time: float, short_label: String = "") -> void:
 	var c := rect.get_center()
 	var pulse := 0.5 + 0.5 * sin(anim_time * 3.8 + c.x * 0.01)
 
@@ -49,6 +57,16 @@ static func draw_hotspot_pin(canvas: CanvasItem, rect: Rect2, status: String, is
 		canvas.draw_line(c + Vector2(-1, 3), c + Vector2(4, -3), Color.WHITE, 2.0)
 	else:
 		canvas.draw_circle(c, 2.4, Color.WHITE)
+
+	# 모바일 터치 친화: 호버 없이도 핀 아래에 깔끔한 미니 라벨 배지 표시
+	if short_label != "":
+		var font := _get_font()
+		var fsize := 15
+		var tsize := font.get_string_size(short_label, HORIZONTAL_ALIGNMENT_CENTER, -1, fsize)
+		var pill := Rect2(c.x - tsize.x * 0.5 - 10.0, c.y + 18.0, tsize.x + 20.0, 26.0)
+		canvas.draw_rect(pill, Color(0.08, 0.06, 0.13, 0.86))
+		canvas.draw_rect(pill, Color(ring_col.r, ring_col.g, ring_col.b, 0.78), false, 1.5)
+		canvas.draw_string(font, Vector2(pill.position.x + 10.0, pill.position.y + 18.0), short_label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color("#FFFBEB"))
 
 
 static func draw_click_ripple(canvas: CanvasItem, pos: Vector2, age: float) -> void:
