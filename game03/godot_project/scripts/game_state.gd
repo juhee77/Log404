@@ -6,6 +6,8 @@ signal flag_changed(flag_name: String, value: bool)
 signal dialogue_requested(speaker: String, text: String)
 signal chapter_changed(chapter_num: int)
 
+const SAVE_PATH: String = "user://save_game03.json"
+
 const ITEM_CATALOG: Dictionary = {
 	# Chapter 1 (5호차)
 	"ticket_left": {
@@ -168,6 +170,48 @@ func start_chapter(chapter_num: int) -> void:
 	inventory_changed.emit(inventory.duplicate())
 	selection_changed.emit(selected_item_id)
 	chapter_changed.emit(current_chapter)
+	save_progress()
+
+
+func has_save_file() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+func save_progress() -> void:
+	var payload: Dictionary = {
+		"version": 1,
+		"current_chapter": current_chapter,
+		"inventory": inventory,
+		"flags": flags
+	}
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(payload))
+
+
+func load_progress() -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file == null:
+		return false
+	var parsed = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return false
+	_init_flags()
+	current_chapter = clampi(int(parsed.get("current_chapter", 1)), 1, 5)
+	var saved_inv: Array = parsed.get("inventory", [])
+	inventory = []
+	for item_id in saved_inv:
+		inventory.append(str(item_id))
+	var saved_flags: Dictionary = parsed.get("flags", {})
+	for k in saved_flags.keys():
+		flags[str(k)] = bool(saved_flags[k])
+	selected_item_id = ""
+	inventory_changed.emit(inventory.duplicate())
+	selection_changed.emit(selected_item_id)
+	chapter_changed.emit(current_chapter)
+	return true
 
 
 func reset_state() -> void:
@@ -185,6 +229,9 @@ func set_flag(flag_name: String, value: bool) -> void:
 	next_flags[flag_name] = value
 	flags = next_flags
 	flag_changed.emit(flag_name, value)
+	if value and has_node("/root/SoundManager"):
+		get_node("/root/SoundManager").call("play_success")
+	save_progress()
 
 
 func has_item(item_id: String) -> bool:
@@ -198,6 +245,9 @@ func add_item(item_id: String) -> void:
 	next_inv.append(item_id)
 	inventory = next_inv
 	inventory_changed.emit(inventory.duplicate())
+	if has_node("/root/SoundManager"):
+		get_node("/root/SoundManager").call("play_item")
+	save_progress()
 
 
 func remove_item(item_id: String) -> void:
@@ -210,6 +260,7 @@ func remove_item(item_id: String) -> void:
 		selected_item_id = ""
 		selection_changed.emit(selected_item_id)
 	inventory_changed.emit(inventory.duplicate())
+	save_progress()
 
 
 func select_item(item_id: String) -> void:

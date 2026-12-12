@@ -19,6 +19,10 @@ var item_desc_label: Label
 var portraits: Dictionary = {}
 var rotate_overlay: PanelContainer
 var rotate_dismissed: bool = false
+var title_screen: TitleScreen
+var fade_rect: ColorRect
+var type_tween: Tween
+var bgm_btn: Button
 
 
 func _ready() -> void:
@@ -46,8 +50,9 @@ func _ready() -> void:
 	GameState.dialogue_requested.connect(_show_dialogue)
 	GameState.chapter_changed.connect(_on_chapter_changed)
 
-	# Ch.1부터 스토리 시작 (상단 Ch.1~5 버튼으로 언제든 점프 가능)
-	GameState.start_chapter(1)
+	# 게임 시작 시 동화풍 타이틀 화면 표시 (기존 세이브 파일 보존!)
+	title_screen.visible = true
+	title_screen.refresh_continue_button()
 	get_viewport().size_changed.connect(_check_orientation)
 	_check_orientation()
 
@@ -203,7 +208,7 @@ func _debug_advance_chapter() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if modal.visible:
+	if modal.visible or (title_screen != null and title_screen.visible):
 		return
 	_get_active_room().handle_room_input(event)
 
@@ -270,9 +275,31 @@ func _build_hud() -> void:
 	var mobile_dbg_btn := Button.new()
 	mobile_dbg_btn.text = "🛠️"
 	mobile_dbg_btn.tooltip_text = "디버그: 정답 & 다음 단계 (Ctrl+Shift+D)"
-	mobile_dbg_btn.custom_minimum_size = Vector2(44, 38)
+	mobile_dbg_btn.custom_minimum_size = Vector2(42, 38)
 	mobile_dbg_btn.pressed.connect(_trigger_debug_solve)
 	top_bar.add_child(mobile_dbg_btn)
+
+	bgm_btn = Button.new()
+	bgm_btn.text = "🎵"
+	bgm_btn.tooltip_text = "오르골 BGM 켜기/끄기"
+	bgm_btn.custom_minimum_size = Vector2(42, 38)
+	bgm_btn.pressed.connect(func():
+		var on := SoundManager.toggle_bgm()
+		bgm_btn.text = "🎵" if on else "🔇"
+	)
+	top_bar.add_child(bgm_btn)
+
+	var home_btn := Button.new()
+	home_btn.text = "🏠"
+	home_btn.tooltip_text = "타이틀 화면으로"
+	home_btn.custom_minimum_size = Vector2(42, 38)
+	home_btn.pressed.connect(func():
+		SoundManager.play_click()
+		modal.close_modal()
+		title_screen.refresh_continue_button()
+		title_screen.visible = true
+	)
+	top_bar.add_child(home_btn)
 
 	# 좌/우 객차 탐색 화살표 버튼 (노치 여백 확보)
 	var left_btn := Button.new()
@@ -420,6 +447,41 @@ func _build_hud() -> void:
 	# 모달이 하단 HUD보다 항상 위에 뜨도록 순서 보장
 	ui_layer.move_child(modal, ui_layer.get_child_count() - 2)
 
+	# 동화풍 타이틀 화면
+	title_screen = TitleScreen.new()
+	title_screen.start_new_game.connect(func():
+		title_screen.visible = false
+		GameState.start_chapter(1)
+	)
+	title_screen.continue_game.connect(func():
+		title_screen.visible = false
+		if not GameState.load_progress():
+			GameState.start_chapter(1)
+	)
+	title_screen.jump_to_chapter.connect(func(ch: int):
+		title_screen.visible = false
+		GameState.start_chapter(ch)
+	)
+	ui_layer.add_child(title_screen)
+
+	# 챕터 전환 부드러운 암전 페이드 오버레이
+	fade_rect = ColorRect.new()
+	fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade_rect.color = Color(0.03, 0.03, 0.08, 0.0)
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_layer.add_child(fade_rect)
+
+	# 세로 화면 안내는 항상 최상단 유지
+	ui_layer.move_child(rotate_overlay, ui_layer.get_child_count() - 1)
+
+
+func _play_fade_in() -> void:
+	if fade_rect == null:
+		return
+	fade_rect.color.a = 0.85
+	var tw := create_tween()
+	tw.tween_property(fade_rect, "color:a", 0.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
 
 func _on_modal_closed() -> void:
 	for r in [room5, room4, room3, room2, room1]:
@@ -429,6 +491,7 @@ func _on_modal_closed() -> void:
 
 func _on_chapter_changed(chapter_num: int) -> void:
 	_on_modal_closed()
+	_play_fade_in()
 	hover_label.text = ""
 	room5.visible = (chapter_num == 1)
 	room4.visible = (chapter_num == 2)
@@ -477,6 +540,12 @@ func _on_tick_hint_pressed() -> void:
 func _show_dialogue(speaker: String, text: String) -> void:
 	speaker_label.text = "【 %s 】" % speaker
 	dialogue_label.text = text
+	dialogue_label.visible_ratio = 0.0
+	if type_tween != null and type_tween.is_running():
+		type_tween.kill()
+	var dur := clampf(float(text.length()) * 0.014, 0.25, 0.85)
+	type_tween = create_tween()
+	type_tween.tween_property(dialogue_label, "visible_ratio", 1.0, dur)
 
 	var matched_tex: Texture2D = null
 	for key in portraits.keys():
@@ -522,6 +591,7 @@ func _on_selection_changed(selected_id: String) -> void:
 
 
 func _on_hotspot_clicked(hotspot_id: String) -> void:
+	SoundManager.play_click()
 	_dispatch_hotspot(hotspot_id)
 	# 모달(퍼즐/확대 뷰)이 열렸다면 방 카메라를 해당 오브젝트로 부드럽게 줌인!
 	if modal.visible:
