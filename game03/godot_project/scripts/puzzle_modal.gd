@@ -128,7 +128,7 @@ func _build_base_ui() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.offset_top = 54
-	center.offset_bottom = -134
+	center.offset_bottom = -142
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 
@@ -206,6 +206,10 @@ func debug_solve_current() -> bool:
 			child.call("debug_solve")
 			return true
 	match current_mode:
+		"ch1_prologue":
+			GameState.set_flag("ch1_prologue_seen", true)
+			close_modal()
+			return true
 		"mirror":
 			GameState.set_flag("mirror_wiped", true)
 			GameState.say("DEBUG (정답)", "거울 김 서림 닦기 완료 → 보름달 숫자 '0' 확인!")
@@ -217,6 +221,60 @@ func debug_solve_current() -> bool:
 			_try_unlock_suitcase()
 			return true
 	return false
+
+
+func open_ch1_prologue_view() -> void:
+	current_mode = "ch1_prologue"
+	_clear_content()
+	title_label.text = "✦ 프롤로그 — 04:04 별빛 야간열차 ✦"
+
+	var page_box := PanelContainer.new()
+	var pstyle := StyleBoxFlat.new()
+	pstyle.bg_color = Color("#FDF6E3")
+	pstyle.border_color = Color("#D4AF37")
+	pstyle.set_border_width_all(3)
+	pstyle.set_corner_radius_all(10)
+	pstyle.set_content_margin_all(22)
+	page_box.add_theme_stylebox_override("panel", pstyle)
+	content_box.add_child(page_box)
+
+	var p_vbox := VBoxContainer.new()
+	p_vbox.add_theme_constant_override("separation", 12)
+	page_box.add_child(p_vbox)
+
+	var sub_lbl := Label.new()
+	sub_lbl.add_theme_font_size_override("font_size", 22)
+	sub_lbl.add_theme_color_override("font_color", Color("#7C2D12"))
+	sub_lbl.text = "Page 1 / 2 · 잠든 객실의 고동"
+	p_vbox.add_child(sub_lbl)
+
+	var story_lbl := Label.new()
+	story_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story_lbl.add_theme_font_size_override("font_size", 20)
+	story_lbl.add_theme_color_override("font_color", Color("#3B2322"))
+	story_lbl.text = "달그락거리는 바퀴 소리 너머, 밤하늘의 은하수가 창문을 적신다.\n손에 쥔 낡은 황동 회중시계는 새벽 [ 04 : 04 ]에서 멈춰 있다.\n이름도, 어디로 가고 있었는지도 떠오르지 않는 채 나는 5호차 침대칸에서 눈을 떴다."
+	p_vbox.add_child(story_lbl)
+
+	var act_btn := Button.new()
+	act_btn.text = "다음 ▶"
+	act_btn.custom_minimum_size = Vector2(260, 50)
+	act_btn.add_theme_font_size_override("font_size", 20)
+	act_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var step := [1]
+	act_btn.pressed.connect(func():
+		SoundManager.play_click()
+		if step[0] == 1:
+			step[0] = 2
+			sub_lbl.text = "Page 2 / 2 · 잃어버린 기억을 찾아서"
+			story_lbl.text = "이 열차는 1호차 기관실까지 다섯 개의 객차로 이어져 있다.\n주변을 천천히 살펴 단서를 모으고, 내가 누구인지 기억의 조각을 되찾아야 한다.\n\n왼쪽에 걸린 낡은 코트 주머니가 은은하게 반짝이고 있다..."
+			act_btn.text = "눈을 뜨고 일어나기 ▶"
+		else:
+			GameState.set_flag("ch1_prologue_seen", true)
+			close_modal()
+	)
+	content_box.add_child(act_btn)
+
+	visible = true
 
 
 func open_window_view() -> void:
@@ -307,7 +365,8 @@ func open_mirror_view() -> void:
 		content_box.add_child(desc)
 		var wipe_btn := Button.new()
 		wipe_btn.text = "소매로 거울 닦기"
-		wipe_btn.custom_minimum_size = Vector2(220, 44)
+		wipe_btn.custom_minimum_size = Vector2(260, 50)
+		wipe_btn.add_theme_font_size_override("font_size", 20)
 		wipe_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		wipe_btn.pressed.connect(func():
 			GameState.set_flag("mirror_wiped", true)
@@ -364,7 +423,8 @@ func open_suitcase_view() -> void:
 
 		var up_btn := Button.new()
 		up_btn.text = "▲"
-		up_btn.custom_minimum_size = Vector2(72, 36)
+		up_btn.custom_minimum_size = Vector2(84, 44)
+		up_btn.add_theme_font_size_override("font_size", 20)
 		up_btn.pressed.connect(_change_dial.bind(idx, 1))
 		col.add_child(up_btn)
 
@@ -380,8 +440,9 @@ func open_suitcase_view() -> void:
 
 		var num_lbl := Label.new()
 		num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		num_lbl.custom_minimum_size = Vector2(54, 46)
-		num_lbl.add_theme_font_size_override("font_size", 34)
+		num_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		num_lbl.custom_minimum_size = Vector2(64, 52)
+		num_lbl.add_theme_font_size_override("font_size", 42)
 		num_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 		num_lbl.text = str(dial_values[idx])
 		num_frame.add_child(num_lbl)
@@ -389,13 +450,15 @@ func open_suitcase_view() -> void:
 
 		var down_btn := Button.new()
 		down_btn.text = "▼"
-		down_btn.custom_minimum_size = Vector2(72, 36)
+		down_btn.custom_minimum_size = Vector2(84, 44)
+		down_btn.add_theme_font_size_override("font_size", 20)
 		down_btn.pressed.connect(_change_dial.bind(idx, -1))
 		col.add_child(down_btn)
 
 	var unlock_btn := Button.new()
 	unlock_btn.text = "자물쇠 열어보기"
-	unlock_btn.custom_minimum_size = Vector2(220, 46)
+	unlock_btn.custom_minimum_size = Vector2(240, 48)
+	unlock_btn.add_theme_font_size_override("font_size", 20)
 	unlock_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	unlock_btn.pressed.connect(_try_unlock_suitcase)
 	content_box.add_child(unlock_btn)
@@ -404,6 +467,7 @@ func open_suitcase_view() -> void:
 
 
 func _change_dial(index: int, delta: int) -> void:
+	SoundManager.play_click()
 	var next_dials: Array[int] = dial_values.duplicate()
 	next_dials[index] = (next_dials[index] + delta + 10) % 10
 	dial_values = next_dials

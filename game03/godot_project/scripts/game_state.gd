@@ -124,6 +124,7 @@ func _ready() -> void:
 func _init_flags() -> void:
 	flags = {
 		# Chapter 1
+		"ch1_prologue_seen": false,
 		"coat_searched": false,
 		"tick_joined": false,
 		"mirror_wiped": false,

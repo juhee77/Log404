@@ -299,12 +299,13 @@ func _build_hud() -> void:
 	)
 	top_bar.add_child(home_btn)
 
-	# 좌/우 객차 탐색 화살표 버튼 (화면 외곽 배치)
+	# 좌/우 객차 탐색 화살표 버튼 (노치/다이나믹 아일랜드 Safe Area 안쪽 배치)
 	var left_btn := Button.new()
 	left_btn.text = "◀"
 	left_btn.custom_minimum_size = Vector2(40, 74)
 	left_btn.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	left_btn.offset_left = 14
+	left_btn.offset_left = 44
+	left_btn.offset_right = 84
 	left_btn.offset_top = -56
 	left_btn.offset_bottom = 18
 	left_btn.pressed.connect(func(): _get_active_room().scroll_by(-420.0))
@@ -315,8 +316,8 @@ func _build_hud() -> void:
 	right_btn.text = "▶"
 	right_btn.custom_minimum_size = Vector2(40, 74)
 	right_btn.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	right_btn.offset_right = -14
-	right_btn.offset_left = -54
+	right_btn.offset_right = -44
+	right_btn.offset_left = -84
 	right_btn.offset_top = -56
 	right_btn.offset_bottom = 18
 	right_btn.pressed.connect(func(): _get_active_room().scroll_by(420.0))
@@ -328,8 +329,8 @@ func _build_hud() -> void:
 	bottom_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom_panel.offset_left = 44
 	bottom_panel.offset_right = -44
-	bottom_panel.offset_top = -134
-	bottom_panel.offset_bottom = -12
+	bottom_panel.offset_top = -140
+	bottom_panel.offset_bottom = -18
 	var bstyle := StyleBoxFlat.new()
 	bstyle.bg_color = Color(0.1, 0.08, 0.15, 0.92)
 	bstyle.border_color = Color("#C59B43")
@@ -508,6 +509,8 @@ func _on_chapter_changed(chapter_num: int) -> void:
 		title_lbl.text = "✦ Ch.1  5호차 — 잠든 침대칸 (04:04)"
 		tick_hint_btn.visible = GameState.has_flag("tick_joined")
 		_show_dialogue("나레이션", "눈을 뜨자 별빛이 흐르는 야간열차의 침대칸이다. 내가 누구인지 기억나지 않는다... 왼쪽에 걸린 코트가 반짝이고 있다.")
+		if not GameState.has_flag("ch1_prologue_seen") and (title_screen == null or not title_screen.visible):
+			modal.open_ch1_prologue_view()
 	elif chapter_num == 2:
 		title_lbl.text = "✦ Ch.2  4호차 — 끝없는 티타임의 식당칸 (04:04)"
 		tick_hint_btn.visible = true
