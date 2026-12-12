@@ -24,7 +24,7 @@ class MailSortPuzzle extends VBoxContainer:
 		var desc := Label.new()
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.add_theme_font_size_override("font_size", 15)
+		desc.add_theme_font_size_override("font_size", 19)
 		desc.text = "지금까지 지나온 객차들의 기억을 떠올려, 4개의 우편함에 알맞은 유실물 편지를 분류하세요!"
 		add_child(desc)
 
@@ -116,7 +116,7 @@ class MorseDecodePuzzle extends VBoxContainer:
 
 		var chart := Label.new()
 		chart.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		chart.add_theme_font_size_override("font_size", 14)
+		chart.add_theme_font_size_override("font_size", 24)
 		chart.add_theme_color_override("font_color", Color("#CBD5E1"))
 		chart.text = "[해독표]  A: ·—   |   E: ·   |   H: ····   |   L: ·—··   |   N: —·   |   O: ———   |   R: ·—·   |   S: ···"
 		add_child(chart)
@@ -186,7 +186,7 @@ class MemoryJarMatchPuzzle extends VBoxContainer:
 
 		var desc := Label.new()
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		desc.add_theme_font_size_override("font_size", 15)
+		desc.add_theme_font_size_override("font_size", 19)
 		desc.text = "빛나는 기억의 유리병 2개씩을 열어 같은 기억의 조각 4쌍을 모두 맞추세요!"
 		add_child(desc)
 
@@ -303,13 +303,13 @@ class TruthStoryCutscene extends VBoxContainer:
 		card.add_child(col)
 
 		speaker_lbl = Label.new()
-		speaker_lbl.add_theme_font_size_override("font_size", 20)
+		speaker_lbl.add_theme_font_size_override("font_size", 24)
 		speaker_lbl.add_theme_color_override("font_color", Color("#92400E"))
 		col.add_child(speaker_lbl)
 
 		body_lbl = Label.new()
 		body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		body_lbl.add_theme_font_size_override("font_size", 17)
+		body_lbl.add_theme_font_size_override("font_size", 24)
 		body_lbl.add_theme_color_override("font_color", Color("#291811"))
 		col.add_child(body_lbl)
 

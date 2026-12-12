@@ -151,7 +151,7 @@ func _build_base_ui() -> void:
 
 	title_label = Label.new()
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_label.add_theme_font_size_override("font_size", 20)
+	title_label.add_theme_font_size_override("font_size", 24)
 	title_label.add_theme_color_override("font_color", Color("#FDE68A"))
 	header.add_child(title_label)
 
@@ -231,7 +231,7 @@ func open_window_view() -> void:
 	var desc := Label.new()
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	desc.add_theme_font_size_override("font_size", 17)
+	desc.add_theme_font_size_override("font_size", 24)
 	desc.text = "유리창 너머 밤하늘에서 유독 밝게 빛나는 별들이 선으로 이어져 있다.\n마치 숫자 '4'를 그려놓은 듯한 별자리다."
 	content_box.add_child(desc)
 
@@ -272,7 +272,7 @@ func open_table_view() -> void:
 
 	var note_lbl := Label.new()
 	note_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note_lbl.add_theme_font_size_override("font_size", 16)
+	note_lbl.add_theme_font_size_override("font_size", 19)
 	note_lbl.add_theme_color_override("font_color", Color("#3B2322"))
 	note_lbl.text = "[ 낡은 여행일지의 메모 ]\n\"가방의 비밀을 잊었을 때를 위해 적어둔다.\n  첫째는 창밖의 별이 그린 숫자,\n  둘째는 김을 닦아낸 거울 속 보름달,\n  셋째는 멈춰버린 시계의 분침이 가리키는 수.\""
 	note_panel.add_child(note_lbl)
@@ -296,7 +296,7 @@ func open_mirror_view() -> void:
 	var desc := Label.new()
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.add_theme_font_size_override("font_size", 17)
+	desc.add_theme_font_size_override("font_size", 24)
 	if wiped:
 		desc.text = "김 서림을 닦아내자 둥근 보름달 모양의 숫자 '0'이 선명하게 떠올랐다."
 		content_box.add_child(desc)
@@ -326,7 +326,7 @@ func open_suitcase_view() -> void:
 		var opened_lbl := Label.new()
 		opened_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		opened_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		opened_lbl.add_theme_font_size_override("font_size", 18)
+		opened_lbl.add_theme_font_size_override("font_size", 24)
 		opened_lbl.text = "자물쇠(4-0-4)가 풀려 있다.\n가방 안의 물건은 이미 모두 챙겼다."
 		content_box.add_child(opened_lbl)
 		visible = true
@@ -334,7 +334,7 @@ func open_suitcase_view() -> void:
 
 	var info := Label.new()
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.add_theme_font_size_override("font_size", 17)
+	info.add_theme_font_size_override("font_size", 24)
 	info.text = "가죽 벨트 사이로 3자리 황동 다이얼 자물쇠가 단단히 잠겨 있다."
 	content_box.add_child(info)
 
@@ -428,7 +428,7 @@ func open_chapter_clear_view() -> void:
 	var story := Label.new()
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	story.add_theme_font_size_override("font_size", 18)
+	story.add_theme_font_size_override("font_size", 24)
 	story.text = "황동 문이 부드럽게 열리며 따뜻한 홍차 향기가 흘러들어온다.\n\n스피커 너머로 부엉이 차장의 목소리가 울린다.\n\"404번 승객님, 첫 번째 문을 통과하셨군요.\n다음 칸은 '끝없는 티타임의 4호차 식당칸'입니다.\""
 	content_box.add_child(story)
 
@@ -476,14 +476,14 @@ func open_menu_view() -> void:
 
 	var note_lbl := Label.new()
 	note_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note_lbl.add_theme_font_size_override("font_size", 16)
+	note_lbl.add_theme_font_size_override("font_size", 19)
 	note_lbl.add_theme_color_override("font_color", Color("#3B2322"))
 	note_lbl.text = "[ 오늘의 티타임 예약 주문서 ]\n\n세 자리(A: 창가 · B: 중앙 · C: 시계 옆)에 각기 다른 홍차와 디저트를 올릴 것.\n\n  1. 🌹 로즈 티는 시계 옆(C)도, 중앙(B)도 아니다.\n  2. 🫖 얼그레이는 창가(A)도, 시계 옆(C)도 아니다.\n  3. 🥐 스콘은 반드시 얼그레이와 함께 나간다.\n  4. 🥧 타르트는 창가(A) 자리에 놓지 않는다.\n  5. 🍬 마카롱은 남은 자리에 예쁘게 올린다."
 	note_panel.add_child(note_lbl)
 
 	var hint := Label.new()
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 15)
+	hint.add_theme_font_size_override("font_size", 19)
 	hint.add_theme_color_override("font_color", Color("#CBD5E1"))
 	hint.text = "먼저 [황동 티 바]에서 4oz 홍차를 우려낸 뒤, [티테이블 A·B·C]에 세팅하자."
 	content_box.add_child(hint)
@@ -499,7 +499,7 @@ func open_water_jug_view() -> void:
 	if GameState.has_flag("ch2_tea_brewed"):
 		var done := Label.new()
 		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		done.add_theme_font_size_override("font_size", 18)
+		done.add_theme_font_size_override("font_size", 24)
 		done.text = "이미 완벽한 4oz 황금 비율로 홍차를 우려냈다!"
 		content_box.add_child(done)
 		visible = true
@@ -520,7 +520,7 @@ func open_tea_puzzle_view() -> void:
 		var done_lbl := Label.new()
 		done_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		done_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		done_lbl.add_theme_font_size_override("font_size", 18)
+		done_lbl.add_theme_font_size_override("font_size", 24)
 		done_lbl.text = "세 테이블에 홍차와 디저트가 완벽하게 서빙되어 있다.\n(A: 로즈+마카롱 · B: 얼그레이+스콘 · C: 카모마일+타르트)"
 		content_box.add_child(done_lbl)
 		visible = true
@@ -562,7 +562,7 @@ func open_ch2_clear_view() -> void:
 	var story := Label.new()
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	story.add_theme_font_size_override("font_size", 18)
+	story.add_theme_font_size_override("font_size", 24)
 	story.text = "생일 케이크의 따뜻한 촛불 너머로,\n오래전 누군가와 함께 웃으며 박수 치던 기억이 스쳐 지나갔다.\n\n4호차의 문이 열리고, 푸른 별빛과 꽃향기가 감도는\n'3호차 — 별이 자라는 온실·화실칸'이 모습을 드러낸다."
 	content_box.add_child(story)
 
@@ -600,7 +600,7 @@ func open_color_mix_view() -> void:
 	if GameState.has_flag("ch3_paint_mixed"):
 		var done := Label.new()
 		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		done.add_theme_font_size_override("font_size", 18)
+		done.add_theme_font_size_override("font_size", 24)
 		done.text = "세 가지 별빛 물감(주황·보라·청록)은 이미 모두 완성했다!"
 		content_box.add_child(done)
 		visible = true
@@ -620,7 +620,7 @@ func open_melody_view() -> void:
 	if GameState.has_flag("ch3_melody_solved"):
 		var done := Label.new()
 		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		done.add_theme_font_size_override("font_size", 18)
+		done.add_theme_font_size_override("font_size", 24)
 		done.text = "축음기에서 부드러운 별빛 왈츠가 흘러나오고 있다."
 		content_box.add_child(done)
 		visible = true
@@ -662,7 +662,7 @@ func open_ch3_clear_view() -> void:
 	var story := Label.new()
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	story.add_theme_font_size_override("font_size", 18)
+	story.add_theme_font_size_override("font_size", 24)
 	story.text = "초상화 속 환하게 웃는 아이는 바로 어린 시절의 나 자신이었다.\n\n루나가 손을 흔들며 배웅하는 뒤로 3호차 문이 열리고,\n수천 통의 편지와 기억의 유리병이 쌓인\n'2호차 — 부치지 못한 편지의 보관칸'이 모습을 드러낸다."
 	content_box.add_child(story)
 
@@ -700,7 +700,7 @@ func open_mail_sort_view() -> void:
 	if GameState.has_flag("ch4_mail_sorted"):
 		var done := Label.new()
 		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		done.add_theme_font_size_override("font_size", 18)
+		done.add_theme_font_size_override("font_size", 24)
 		done.text = "4통의 분실 편지가 모두 제자리에 정갈하게 분류되어 있다."
 		content_box.add_child(done)
 		visible = true
@@ -720,7 +720,7 @@ func open_morse_view() -> void:
 	if GameState.has_flag("ch4_morse_solved"):
 		var done := Label.new()
 		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		done.add_theme_font_size_override("font_size", 18)
+		done.add_theme_font_size_override("font_size", 24)
 		done.text = "전신기가 조용히 'NOAH'라는 이름을 되풀이하며 빛나고 있다."
 		content_box.add_child(done)
 		visible = true
@@ -762,7 +762,7 @@ func open_ch4_clear_view() -> void:
 	var story := Label.new()
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	story.add_theme_font_size_override("font_size", 18)
+	story.add_theme_font_size_override("font_size", 24)
 	story.text = "내 이름 '노아', 부치지 못한 편지, 그리고 오르골 속 황동 새 티크까지—\n모든 기억의 조각이 하나로 이어졌다.\n\n황동 톱니 문이 열리고, 드디어 마지막 칸\n'1호차 — 별빛 오르골 기관실 (최종장)'이 눈앞에 펼쳐진다!"
 	content_box.add_child(story)
 
@@ -790,7 +790,7 @@ func open_chronicle_view() -> void:
 	if GameState.has_flag("ch5_relics_aligned"):
 		var done := Label.new()
 		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		done.add_theme_font_size_override("font_size", 18)
+		done.add_theme_font_size_override("font_size", 24)
 		done.text = "네 개의 기억 유물이 황금빛으로 조화롭게 빛나고 있다."
 		content_box.add_child(done)
 		visible = true
@@ -810,7 +810,7 @@ func open_gear_sync_view() -> void:
 	if GameState.has_flag("ch5_gears_synced"):
 		var done := Label.new()
 		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		done.add_theme_font_size_override("font_size", 18)
+		done.add_theme_font_size_override("font_size", 24)
 		done.text = "네 개의 황동 톱니바퀴가 완벽하게 맞물려 오르골 선율을 연주하고 있다."
 		content_box.add_child(done)
 		visible = true

@@ -239,7 +239,7 @@ func _build_hud() -> void:
 	top_bar.add_child(title_badge)
 
 	title_lbl = Label.new()
-	title_lbl.add_theme_font_size_override("font_size", 17)
+	title_lbl.add_theme_font_size_override("font_size", 20)
 	title_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 	title_badge.add_child(title_lbl)
 
@@ -259,14 +259,14 @@ func _build_hud() -> void:
 	hover_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hover_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hover_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hover_label.add_theme_font_size_override("font_size", 18)
+	hover_label.add_theme_font_size_override("font_size", 20)
 	hover_label.add_theme_color_override("font_color", Color("#FFFBEB"))
 	hover_label.text = ""
 	top_bar.add_child(hover_label)
 
 	tick_hint_btn = Button.new()
 	tick_hint_btn.text = "🐦 힌트"
-	tick_hint_btn.custom_minimum_size = Vector2(96, 38)
+	tick_hint_btn.custom_minimum_size = Vector2(106, 40)
 	tick_hint_btn.visible = false
 	tick_hint_btn.pressed.connect(_on_tick_hint_pressed)
 	top_bar.add_child(tick_hint_btn)
@@ -372,13 +372,13 @@ func _build_hud() -> void:
 	bottom_hbox.add_child(dlg_vbox)
 
 	speaker_label = Label.new()
-	speaker_label.add_theme_font_size_override("font_size", 16)
+	speaker_label.add_theme_font_size_override("font_size", 19)
 	speaker_label.add_theme_color_override("font_color", Color("#FDE68A"))
 	dlg_vbox.add_child(speaker_label)
 
 	dialogue_label = Label.new()
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_label.add_theme_font_size_override("font_size", 17)
+	dialogue_label.add_theme_font_size_override("font_size", 21)
 	dialogue_label.add_theme_color_override("font_color", Color("#F8FAFC"))
 	dlg_vbox.add_child(dialogue_label)
 
@@ -390,7 +390,7 @@ func _build_hud() -> void:
 	bottom_hbox.add_child(inv_vbox)
 
 	item_desc_label = Label.new()
-	item_desc_label.add_theme_font_size_override("font_size", 14)
+	item_desc_label.add_theme_font_size_override("font_size", 16)
 	item_desc_label.add_theme_color_override("font_color", Color("#CBD5E1"))
 	item_desc_label.text = "소지품 (아이템을 선택해 사용하거나 서로 조합하세요)"
 	inv_vbox.add_child(item_desc_label)

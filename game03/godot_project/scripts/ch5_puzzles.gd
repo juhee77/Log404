@@ -23,7 +23,7 @@ class MemoryChroniclePuzzle extends VBoxContainer:
 		var desc := Label.new()
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.add_theme_font_size_override("font_size", 15)
+		desc.add_theme_font_size_override("font_size", 19)
 		desc.text = "5호차 침대칸에서 깨어난 순간부터 2호차 보관칸까지, 되찾은 기억 유물 4개를 여정 순서대로 배치하세요!"
 		add_child(desc)
 
@@ -102,7 +102,7 @@ class MusicBoxGearPuzzle extends VBoxContainer:
 		var desc := Label.new()
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.add_theme_font_size_override("font_size", 15)
+		desc.add_theme_font_size_override("font_size", 19)
 		desc.text = "톱니바퀴를 누르면 해당 기어와 바로 오른쪽 기어가 함께 90° 회전합니다.\n4개의 황동 톱니바퀴를 모두 [ ★ 정렬! ] 상태로 맞추세요!"
 		add_child(desc)
 
@@ -187,13 +187,13 @@ class FinalChoiceEndingView extends VBoxContainer:
 		card.add_child(col)
 
 		title_lbl = Label.new()
-		title_lbl.add_theme_font_size_override("font_size", 20)
+		title_lbl.add_theme_font_size_override("font_size", 24)
 		title_lbl.add_theme_color_override("font_color", Color("#92400E"))
 		col.add_child(title_lbl)
 
 		body_lbl = Label.new()
 		body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		body_lbl.add_theme_font_size_override("font_size", 16)
+		body_lbl.add_theme_font_size_override("font_size", 19)
 		body_lbl.add_theme_color_override("font_color", Color("#291811"))
 		col.add_child(body_lbl)
 

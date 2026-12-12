@@ -22,7 +22,7 @@ class WaterJugPuzzle extends VBoxContainer:
 		var desc := Label.new()
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.add_theme_font_size_override("font_size", 16)
+		desc.add_theme_font_size_override("font_size", 19)
 		desc.text = "8oz · 5oz · 3oz 용기를 옮겨 담아, 어느 용기든 정확히 [ 4oz ]의 홍차를 만드세요.\n(출발 용기를 누른 뒤, 부을 도착 용기를 클릭)"
 		add_child(desc)
 
@@ -40,7 +40,7 @@ class WaterJugPuzzle extends VBoxContainer:
 
 		status_lbl = Label.new()
 		status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		status_lbl.add_theme_font_size_override("font_size", 15)
+		status_lbl.add_theme_font_size_override("font_size", 19)
 		status_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 		add_child(status_lbl)
 
@@ -121,7 +121,7 @@ class TeaLogicPuzzle extends VBoxContainer:
 
 		var info := Label.new()
 		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		info.add_theme_font_size_override("font_size", 16)
+		info.add_theme_font_size_override("font_size", 19)
 		info.text = "주문서 게시판의 5가지 단서에 따라 각 테이블의 [홍차]와 [디저트]를 모두 맞추세요."
 		add_child(info)
 
@@ -149,7 +149,7 @@ class TeaLogicPuzzle extends VBoxContainer:
 
 			var lbl := Label.new()
 			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			lbl.add_theme_font_size_override("font_size", 15)
+			lbl.add_theme_font_size_override("font_size", 19)
 			lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 			lbl.text = names[idx]
 			col.add_child(lbl)
@@ -269,7 +269,7 @@ class PipePuzzle extends VBoxContainer:
 
 		var desc := Label.new()
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		desc.add_theme_font_size_override("font_size", 16)
+		desc.add_theme_font_size_override("font_size", 19)
 		desc.text = "파이프를 클릭해 회전시켜 [왼쪽 위 입구 ▶]에서 [오른쪽 아래 출구 ▶]까지 증기를 연결하세요!"
 		add_child(desc)
 
@@ -389,7 +389,7 @@ class CandleLightsPuzzle extends VBoxContainer:
 		var desc := Label.new()
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.add_theme_font_size_override("font_size", 16)
+		desc.add_theme_font_size_override("font_size", 19)
 		desc.text = "촛불 하나를 누르면 그 촛불과 바로 양옆 촛불의 불이 함께 바뀝니다.\n5개의 생일 촛불을 모두 켜주세요!"
 		add_child(desc)
 

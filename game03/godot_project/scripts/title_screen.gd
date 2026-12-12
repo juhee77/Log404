@@ -91,21 +91,21 @@ func _build_ui() -> void:
 
 	var clock_lbl := Label.new()
 	clock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	clock_lbl.add_theme_font_size_override("font_size", 16)
+	clock_lbl.add_theme_font_size_override("font_size", 20)
 	clock_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 	clock_lbl.text = "✦  04 : 04  ·  NOCTURNE EXPRESS  ✦"
 	vbox.add_child(clock_lbl)
 
 	var title_lbl := Label.new()
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_font_size_override("font_size", 34)
+	title_lbl.add_theme_font_size_override("font_size", 42)
 	title_lbl.add_theme_color_override("font_color", Color("#FFFBEB"))
 	title_lbl.text = "별빛 야간열차 404호"
 	vbox.add_child(title_lbl)
 
 	var sub_lbl := Label.new()
 	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_lbl.add_theme_font_size_override("font_size", 15)
+	sub_lbl.add_theme_font_size_override("font_size", 20)
 	sub_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
 	sub_lbl.text = "기억을 잃은 여행자와 태엽 참새의 동화풍 방탈출 미스터리"
 	vbox.add_child(sub_lbl)
@@ -114,7 +114,8 @@ func _build_ui() -> void:
 
 	continue_btn = Button.new()
 	continue_btn.text = "▶ 이어서 여행하기 (저장된 진행 불러오기)"
-	continue_btn.custom_minimum_size = Vector2(320, 46)
+	continue_btn.custom_minimum_size = Vector2(400, 54)
+	continue_btn.add_theme_font_size_override("font_size", 21)
 	continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_btn.visible = GameState.has_save_file()
 	continue_btn.pressed.connect(func():
@@ -125,7 +126,8 @@ func _build_ui() -> void:
 
 	var new_btn := Button.new()
 	new_btn.text = "✦ 처음부터 여행 시작 (Ch.1 — 5호차)"
-	new_btn.custom_minimum_size = Vector2(320, 46)
+	new_btn.custom_minimum_size = Vector2(400, 54)
+	new_btn.add_theme_font_size_override("font_size", 21)
 	new_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	new_btn.pressed.connect(func():
 		SoundManager.play_success()

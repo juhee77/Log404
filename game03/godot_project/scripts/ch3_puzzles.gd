@@ -24,7 +24,7 @@ class ColorMixPuzzle extends VBoxContainer:
 
 		var desc := Label.new()
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		desc.add_theme_font_size_override("font_size", 15)
+		desc.add_theme_font_size_override("font_size", 19)
 		desc.text = "원색과 명암(하양·검정) 중 정확히 [3가지]를 섞어 목표 별빛 물감을 완성하세요! (총 3단계)"
 		add_child(desc)
 
@@ -39,7 +39,7 @@ class ColorMixPuzzle extends VBoxContainer:
 
 		target_lbl = Label.new()
 		target_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		target_lbl.add_theme_font_size_override("font_size", 22)
+		target_lbl.add_theme_font_size_override("font_size", 24)
 		target_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 		top_row.add_child(target_lbl)
 
@@ -64,7 +64,7 @@ class ColorMixPuzzle extends VBoxContainer:
 
 		mix_lbl = Label.new()
 		mix_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		mix_lbl.add_theme_font_size_override("font_size", 15)
+		mix_lbl.add_theme_font_size_override("font_size", 19)
 		mix_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
 		add_child(mix_lbl)
 
@@ -149,13 +149,13 @@ class MelodyMemoryPuzzle extends VBoxContainer:
 
 		var desc := Label.new()
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		desc.add_theme_font_size_override("font_size", 15)
+		desc.add_theme_font_size_override("font_size", 19)
 		desc.text = "반짝이는 6음계 왈츠 순서를 기억해 그대로 연주하세요! (총 3라운드: 4음 → 5음 → 6음)"
 		add_child(desc)
 
 		status_lbl = Label.new()
 		status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		status_lbl.add_theme_font_size_override("font_size", 18)
+		status_lbl.add_theme_font_size_override("font_size", 24)
 		status_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 		add_child(status_lbl)
 
@@ -328,7 +328,7 @@ class MirrorDiffPuzzle extends VBoxContainer:
 
 		var desc := Label.new()
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		desc.add_theme_font_size_override("font_size", 15)
+		desc.add_theme_font_size_override("font_size", 19)
 		desc.text = "오른쪽 [거울 속 화실]에서 왼쪽 [현실 화실]과 다른 부분 [5곳]을 모두 찾아 클릭하세요!"
 		add_child(desc)
 
@@ -361,7 +361,7 @@ class MirrorDiffPuzzle extends VBoxContainer:
 
 		status_lbl = Label.new()
 		status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		status_lbl.add_theme_font_size_override("font_size", 16)
+		status_lbl.add_theme_font_size_override("font_size", 19)
 		status_lbl.add_theme_color_override("font_color", Color("#4ADE80"))
 		status_lbl.text = "발견한 차이점: 0 / 5"
 		add_child(status_lbl)
@@ -452,7 +452,7 @@ class PortraitSwapPuzzle extends VBoxContainer:
 
 		var desc := Label.new()
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		desc.add_theme_font_size_override("font_size", 15)
+		desc.add_theme_font_size_override("font_size", 19)
 		desc.text = "두 조각을 차례로 눌러 위치를 바꾸어 [어린 시절의 초상화]를 완성하세요!"
 		add_child(desc)
 
