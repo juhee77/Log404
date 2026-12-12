@@ -211,14 +211,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build_hud() -> void:
 	var ui_layer := $UILayer
 
-	# 상단 바
+	# 상단 바 (아이폰 노치/다이나믹 아일랜드 Safe Area 여백 확보)
 	var top_bar := HBoxContainer.new()
 	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_bar.offset_left = 20
-	top_bar.offset_right = -20
-	top_bar.offset_top = 14
-	top_bar.offset_bottom = 62
-	top_bar.add_theme_constant_override("separation", 10)
+	top_bar.offset_left = 44
+	top_bar.offset_right = -44
+	top_bar.offset_top = 12
+	top_bar.offset_bottom = 58
+	top_bar.add_theme_constant_override("separation", 8)
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_layer.add_child(top_bar)
 	ui_layer.move_child(top_bar, 0)
@@ -274,37 +274,37 @@ func _build_hud() -> void:
 	mobile_dbg_btn.pressed.connect(_trigger_debug_solve)
 	top_bar.add_child(mobile_dbg_btn)
 
-	# 좌/우 객차 탐색 화살표 버튼
+	# 좌/우 객차 탐색 화살표 버튼 (노치 여백 확보)
 	var left_btn := Button.new()
 	left_btn.text = "◀"
-	left_btn.custom_minimum_size = Vector2(48, 84)
+	left_btn.custom_minimum_size = Vector2(46, 80)
 	left_btn.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	left_btn.offset_left = 14
-	left_btn.offset_top = -62
-	left_btn.offset_bottom = 22
+	left_btn.offset_left = 42
+	left_btn.offset_top = -56
+	left_btn.offset_bottom = 24
 	left_btn.pressed.connect(func(): _get_active_room().scroll_by(-420.0))
 	ui_layer.add_child(left_btn)
 	ui_layer.move_child(left_btn, 1)
 
 	var right_btn := Button.new()
 	right_btn.text = "▶"
-	right_btn.custom_minimum_size = Vector2(48, 84)
+	right_btn.custom_minimum_size = Vector2(46, 80)
 	right_btn.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	right_btn.offset_right = -14
-	right_btn.offset_left = -62
-	right_btn.offset_top = -62
-	right_btn.offset_bottom = 22
+	right_btn.offset_right = -42
+	right_btn.offset_left = -88
+	right_btn.offset_top = -56
+	right_btn.offset_bottom = 24
 	right_btn.pressed.connect(func(): _get_active_room().scroll_by(420.0))
 	ui_layer.add_child(right_btn)
 	ui_layer.move_child(right_btn, 2)
 
-	# 하단 HUD (모바일 가로 최적화 슬림 대화창 + 인벤토리 바)
+	# 하단 HUD (아이폰 홈바/노치 Safe Area 확보 + 슬림 대화창 & 스크롤 인벤토리)
 	var bottom_panel := PanelContainer.new()
 	bottom_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom_panel.offset_left = 14
-	bottom_panel.offset_right = -14
-	bottom_panel.offset_top = -114
-	bottom_panel.offset_bottom = -8
+	bottom_panel.offset_left = 44
+	bottom_panel.offset_right = -44
+	bottom_panel.offset_top = -120
+	bottom_panel.offset_bottom = -16
 	var bstyle := StyleBoxFlat.new()
 	bstyle.bg_color = Color(0.1, 0.08, 0.15, 0.90)
 	bstyle.border_color = Color("#C59B43")
@@ -358,7 +358,7 @@ func _build_hud() -> void:
 	bottom_hbox.add_child(VSeparator.new())
 
 	var inv_vbox := VBoxContainer.new()
-	inv_vbox.custom_minimum_size = Vector2(440, 0)
+	inv_vbox.custom_minimum_size = Vector2(370, 0)
 	inv_vbox.add_theme_constant_override("separation", 6)
 	bottom_hbox.add_child(inv_vbox)
 
@@ -368,9 +368,14 @@ func _build_hud() -> void:
 	item_desc_label.text = "소지품 (아이템을 선택해 사용하거나 서로 조합하세요)"
 	inv_vbox.add_child(item_desc_label)
 
+	var inv_scroll := ScrollContainer.new()
+	inv_scroll.custom_minimum_size = Vector2(360, 52)
+	inv_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	inv_vbox.add_child(inv_scroll)
+
 	inventory_box = HBoxContainer.new()
 	inventory_box.add_theme_constant_override("separation", 8)
-	inv_vbox.add_child(inventory_box)
+	inv_scroll.add_child(inventory_box)
 
 	# UILayer 직속 컨트롤에도 통일된 동화풍 황동·마호가니 테마 적용
 	for ctrl in [top_bar, left_btn, right_btn, bottom_panel]:

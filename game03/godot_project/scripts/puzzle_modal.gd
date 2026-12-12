@@ -170,10 +170,17 @@ func _build_base_ui() -> void:
 
 	root_vbox.add_child(HSeparator.new())
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root_vbox.add_child(scroll)
+
 	content_box = VBoxContainer.new()
+	content_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content_box.add_theme_constant_override("separation", 14)
-	root_vbox.add_child(content_box)
+	content_box.add_theme_constant_override("separation", 12)
+	scroll.add_child(content_box)
 
 
 func _clear_content() -> void:
