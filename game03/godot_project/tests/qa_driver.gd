@@ -1,10 +1,15 @@
 extends Node
 
 const SHOT_DIR: String = "/Users/juhee/.gemini/antigravity/brain/dd8ec850-650c-4f73-a832-0cea6ea134a9/scratch/qa_shots"
+const SHOT_DIR_IPHONE: String = "/Users/juhee/.gemini/antigravity/brain/dd8ec850-650c-4f73-a832-0cea6ea134a9/scratch/qa_shots_iphone_aspect"
+var active_shot_dir: String = SHOT_DIR
 
 
 func _ready() -> void:
-	DirAccess.make_dir_recursive_absolute(SHOT_DIR)
+	await get_tree().process_frame
+	var vp_size := get_viewport().get_visible_rect().size
+	active_shot_dir = SHOT_DIR_IPHONE if vp_size.x > 1400.0 else SHOT_DIR
+	DirAccess.make_dir_recursive_absolute(active_shot_dir)
 	var main_scene: PackedScene = load("res://scenes/main.tscn")
 	var main_inst := main_scene.instantiate()
 	add_child(main_inst)
@@ -15,7 +20,7 @@ func _snap(filename: String) -> void:
 	for _i in range(4):
 		await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()
-	var err := img.save_png(SHOT_DIR + "/" + filename)
+	var err := img.save_png(active_shot_dir + "/" + filename)
 	if err != OK:
 		push_error("Failed to save screenshot: %s (%d)" % [filename, err])
 
@@ -30,10 +35,15 @@ func _run_qa(main_inst: Node) -> void:
 	var title_screen: Control = main_inst.title_screen
 	assert(title_screen.visible, "Title screen should be visible on boot")
 
-	# 2. Start new game from beginning -> Ch.1
+	# 2. Start new game from beginning -> Ch.1 Prologue -> Room
 	title_screen.start_new_game.emit()
 	await get_tree().create_timer(0.55).timeout
 	assert(GameState.current_chapter == 1, "New game must start at Chapter 1")
+	assert(main_inst.modal.visible, "Ch.1 prologue modal should open on fresh start")
+	await _snap("02a_ch1_prologue.png")
+	main_inst.modal.debug_solve_current()
+	await get_tree().create_timer(0.25).timeout
+	assert(GameState.has_flag("ch1_prologue_seen"), "Ch.1 prologue flag should be set after dismissing")
 	await _snap("02_ch1_room.png")
 
 	# 3. Click coat to join Tick, then open Suitcase modal (zoom-in)
@@ -59,18 +69,24 @@ func _run_qa(main_inst: Node) -> void:
 	await _snap("04_ch2_tea_modal.png")
 	main_inst.modal.close_modal()
 
-	# 5. Ch.3 room + Mirror Diff modal
+	# 5. Ch.3 room + Color Mix & Mirror Diff modals
 	GameState.start_chapter(3)
 	await get_tree().create_timer(0.55).timeout
 	await _snap("05_ch3_room.png")
+	main_inst.modal.open_color_mix_view()
+	await get_tree().create_timer(0.35).timeout
+	await _snap("05a_ch3_color_modal.png")
 	main_inst.modal.open_mirror_diff_view()
 	await get_tree().create_timer(0.4).timeout
 	await _snap("05b_ch3_mirror_modal.png")
 	main_inst.modal.close_modal()
 
-	# 6. Ch.4 Truth Cutscene
+	# 6. Ch.4 Morse + Truth Cutscene
 	GameState.start_chapter(4)
 	await get_tree().create_timer(0.55).timeout
+	main_inst.modal.open_morse_view()
+	await get_tree().create_timer(0.35).timeout
+	await _snap("06a_ch4_morse_modal.png")
 	main_inst.modal.open_truth_cutscene_view()
 	await get_tree().create_timer(0.4).timeout
 	await _snap("06_ch4_cutscene.png")
