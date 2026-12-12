@@ -48,7 +48,8 @@ class MailSortPuzzle extends VBoxContainer:
 			col.add_child(lbl)
 
 			var btn := Button.new()
-			btn.custom_minimum_size = Vector2(215, 44)
+			btn.custom_minimum_size = Vector2(235, 48)
+			btn.add_theme_font_size_override("font_size", 19)
 			btn.text = Ch4Puzzles.MAIL_ITEMS[0]
 			btn.pressed.connect(_cycle.bind(i))
 			col.add_child(btn)
@@ -56,12 +57,14 @@ class MailSortPuzzle extends VBoxContainer:
 
 		var submit := Button.new()
 		submit.text = "우편물 분류 완료"
-		submit.custom_minimum_size = Vector2(210, 44)
+		submit.custom_minimum_size = Vector2(235, 48)
+		submit.add_theme_font_size_override("font_size", 20)
 		submit.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		submit.pressed.connect(_check)
 		add_child(submit)
 
 	func _cycle(idx: int) -> void:
+		SoundManager.play_click()
 		var nxt: Array[int] = picks.duplicate()
 		nxt[idx] = (nxt[idx] + 1) % Ch4Puzzles.MAIL_ITEMS.size()
 		picks = nxt
@@ -93,6 +96,8 @@ class MorseDecodePuzzle extends VBoxContainer:
 	const LETTERS: Array[String] = ["A", "E", "H", "L", "N", "O", "R", "S"]
 	var indices: Array[int] = [0, 0, 0, 0]
 	var letter_btns: Array[Button] = []
+	var is_playing_morse: bool = false
+	var sig_lbl: Label
 
 	func _ready() -> void:
 		add_theme_constant_override("separation", 12)
@@ -107,16 +112,17 @@ class MorseDecodePuzzle extends VBoxContainer:
 		signal_box.add_theme_stylebox_override("panel", sstyle)
 		add_child(signal_box)
 
-		var sig_lbl := Label.new()
+		sig_lbl = Label.new()
 		sig_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sig_lbl.add_theme_font_size_override("font_size", 24)
+		sig_lbl.add_theme_font_size_override("font_size", 22)
 		sig_lbl.add_theme_color_override("font_color", Color("#FEF08A"))
 		sig_lbl.text = "전신 신호:   — ·   /   — — —   /   · —   /   · · · ·"
 		signal_box.add_child(sig_lbl)
 
 		var chart := Label.new()
 		chart.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		chart.add_theme_font_size_override("font_size", 24)
+		chart.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		chart.add_theme_font_size_override("font_size", 19)
 		chart.add_theme_color_override("font_color", Color("#CBD5E1"))
 		chart.text = "[해독표]  A: ·—   |   E: ·   |   H: ····   |   L: ·—··   |   N: —·   |   O: ———   |   R: ·—·   |   S: ···"
 		add_child(chart)
@@ -128,25 +134,57 @@ class MorseDecodePuzzle extends VBoxContainer:
 
 		for i in range(4):
 			var btn := Button.new()
-			btn.custom_minimum_size = Vector2(76, 68)
+			btn.custom_minimum_size = Vector2(82, 72)
 			btn.add_theme_font_size_override("font_size", 26)
 			btn.text = LETTERS[0]
 			btn.pressed.connect(_cycle.bind(i))
 			row.add_child(btn)
 			letter_btns.append(btn)
 
+		var act_row := HBoxContainer.new()
+		act_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		act_row.add_theme_constant_override("separation", 16)
+		add_child(act_row)
+
+		var listen_btn := Button.new()
+		listen_btn.text = "🔊 모스 신호 듣기"
+		listen_btn.custom_minimum_size = Vector2(210, 46)
+		listen_btn.pressed.connect(_play_morse_audio)
+		act_row.add_child(listen_btn)
+
 		var submit := Button.new()
 		submit.text = "해독한 이름 전송"
-		submit.custom_minimum_size = Vector2(210, 44)
-		submit.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		submit.custom_minimum_size = Vector2(220, 46)
 		submit.pressed.connect(_check)
-		add_child(submit)
+		act_row.add_child(submit)
 
 	func _cycle(idx: int) -> void:
+		SoundManager.play_click()
 		var nxt: Array[int] = indices.duplicate()
 		nxt[idx] = (nxt[idx] + 1) % LETTERS.size()
 		indices = nxt
 		letter_btns[idx].text = LETTERS[indices[idx]]
+
+	func _play_morse_audio() -> void:
+		if is_playing_morse:
+			return
+		is_playing_morse = true
+		sig_lbl.add_theme_color_override("font_color", Color("#4ADE80"))
+		# N(-.) O(---) A(.-) H(....)
+		var tokens: Array[String] = ["-", ".", "/", "-", "-", "-", "/", ".", "-", "/", ".", ".", ".", "."]
+		for tok in tokens:
+			if not is_inside_tree():
+				return
+			if tok == "/":
+				await get_tree().create_timer(0.28).timeout
+				continue
+			var dur := 0.24 if tok == "-" else 0.09
+			SoundManager.play_note(740.0, dur)
+			await get_tree().create_timer(dur + 0.11).timeout
+		if not is_inside_tree():
+			return
+		sig_lbl.add_theme_color_override("font_color", Color("#FEF08A"))
+		is_playing_morse = false
 
 	func _check() -> void:
 		var word := ""
@@ -199,7 +237,8 @@ class MemoryJarMatchPuzzle extends VBoxContainer:
 
 		for i in range(8):
 			var btn := Button.new()
-			btn.custom_minimum_size = Vector2(106, 84)
+			btn.custom_minimum_size = Vector2(116, 88)
+			btn.add_theme_font_size_override("font_size", 19)
 			btn.pressed.connect(_on_jar_clicked.bind(i))
 			grid.add_child(btn)
 			btns.append(btn)
@@ -209,6 +248,7 @@ class MemoryJarMatchPuzzle extends VBoxContainer:
 	func _on_jar_clicked(idx: int) -> void:
 		if locked or matched[idx] or opened.has(idx):
 			return
+		SoundManager.play_click()
 		var next_open: Array[int] = opened.duplicate()
 		next_open.append(idx)
 		opened = next_open
@@ -218,6 +258,7 @@ class MemoryJarMatchPuzzle extends VBoxContainer:
 			var a := opened[0]
 			var b := opened[1]
 			if SYMBOLS[a] == SYMBOLS[b]:
+				SoundManager.play_item()
 				var next_m: Array[bool] = matched.duplicate()
 				next_m[a] = true
 				next_m[b] = true
@@ -227,6 +268,7 @@ class MemoryJarMatchPuzzle extends VBoxContainer:
 				if not matched.has(false):
 					_complete()
 			else:
+				SoundManager.play_locked()
 				locked = true
 				await get_tree().create_timer(0.65).timeout
 				if not is_inside_tree():
@@ -286,7 +328,7 @@ class TruthStoryCutscene extends VBoxContainer:
 	]
 
 	func _ready() -> void:
-		add_theme_constant_override("separation", 16)
+		add_theme_constant_override("separation", 12)
 
 		var card := PanelContainer.new()
 		var cstyle := StyleBoxFlat.new()
@@ -294,12 +336,12 @@ class TruthStoryCutscene extends VBoxContainer:
 		cstyle.border_color = Color("#D4AF37")
 		cstyle.set_border_width_all(3)
 		cstyle.set_corner_radius_all(10)
-		cstyle.set_content_margin_all(20)
+		cstyle.set_content_margin_all(18)
 		card.add_theme_stylebox_override("panel", cstyle)
 		add_child(card)
 
 		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 12)
+		col.add_theme_constant_override("separation", 10)
 		card.add_child(col)
 
 		speaker_lbl = Label.new()
@@ -309,12 +351,13 @@ class TruthStoryCutscene extends VBoxContainer:
 
 		body_lbl = Label.new()
 		body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		body_lbl.add_theme_font_size_override("font_size", 24)
+		body_lbl.add_theme_font_size_override("font_size", 20)
 		body_lbl.add_theme_color_override("font_color", Color("#291811"))
 		col.add_child(body_lbl)
 
 		next_btn = Button.new()
-		next_btn.custom_minimum_size = Vector2(220, 46)
+		next_btn.custom_minimum_size = Vector2(300, 48)
+		next_btn.add_theme_font_size_override("font_size", 20)
 		next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		next_btn.pressed.connect(_next_page)
 		add_child(next_btn)
@@ -322,6 +365,7 @@ class TruthStoryCutscene extends VBoxContainer:
 		_refresh()
 
 	func _next_page() -> void:
+		SoundManager.play_click()
 		page += 1
 		if page >= PAGES.size():
 			_complete()
