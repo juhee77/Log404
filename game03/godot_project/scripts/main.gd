@@ -272,9 +272,9 @@ func _build_hud() -> void:
 
 	# 모바일에서도 터치 한 번으로 디버그 정답/스킵 테스트 가능
 	var mobile_dbg_btn := Button.new()
-	mobile_dbg_btn.text = "⚙"
+	mobile_dbg_btn.text = "정답"
 	mobile_dbg_btn.tooltip_text = "디버그: 정답 & 다음 단계 (Ctrl+Shift+D)"
-	mobile_dbg_btn.custom_minimum_size = Vector2(44, 40)
+	mobile_dbg_btn.custom_minimum_size = Vector2(58, 40)
 	mobile_dbg_btn.pressed.connect(_trigger_debug_solve)
 	top_bar.add_child(mobile_dbg_btn)
 

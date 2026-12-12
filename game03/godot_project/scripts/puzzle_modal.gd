@@ -158,9 +158,9 @@ func _build_base_ui() -> void:
 	header.add_child(title_label)
 
 	var dbg_btn := Button.new()
-	dbg_btn.text = "⚙ 정답"
+	dbg_btn.text = "★ 정답"
 	dbg_btn.tooltip_text = "디버그 정답 처리 (Ctrl+Shift+D)"
-	dbg_btn.custom_minimum_size = Vector2(88, 38)
+	dbg_btn.custom_minimum_size = Vector2(96, 38)
 	dbg_btn.pressed.connect(func(): debug_solve_current())
 	header.add_child(dbg_btn)
 
