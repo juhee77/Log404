@@ -74,6 +74,12 @@ func play_locked() -> void:
 	_play_tone(sfx_player, [220.0, 196.0], 0.1, 0.35)
 
 
+func play_note(freq: float, dur: float = 0.25) -> void:
+	if not sfx_enabled:
+		return
+	_play_tone(sfx_player, [freq], dur, 0.42)
+
+
 func _play_tone(player: AudioStreamPlayer, freqs: Array[float], note_dur: float, amp: float) -> void:
 	var total_samples := int(SAMPLE_RATE * note_dur * float(freqs.size()))
 	if total_samples <= 0:

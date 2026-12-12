@@ -11,7 +11,16 @@ class ColorMixPuzzle extends VBoxContainer:
 	var picked: Array[String] = []
 	var target_lbl: Label
 	var swatch: ColorRect
+	var mix_swatch: ColorRect
 	var mix_lbl: Label
+
+	const PAINT_COLORS: Dictionary = {
+		"red": Color("#EF4444"),
+		"blue": Color("#3B82F6"),
+		"yellow": Color("#FACC15"),
+		"white": Color("#F8FAFC"),
+		"black": Color("#0F172A")
+	}
 
 	const RECIPES: Array[Dictionary] = [
 		{"name": "파스텔 라벤더", "color": Color("#C4B5FD"), "need": ["blue", "red", "white"], "ans": "빨강 + 파랑 + 하양"},
@@ -58,21 +67,44 @@ class ColorMixPuzzle extends VBoxContainer:
 		for p in paints:
 			var btn := Button.new()
 			btn.text = str(p[1])
-			btn.custom_minimum_size = Vector2(96, 62)
+			btn.custom_minimum_size = Vector2(104, 64)
+			btn.add_theme_font_size_override("font_size", 19)
 			btn.pressed.connect(_pick_color.bind(str(p[0])))
 			row.add_child(btn)
 
+		var preview_row := HBoxContainer.new()
+		preview_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		preview_row.add_theme_constant_override("separation", 12)
+		add_child(preview_row)
+
+		var mix_frame := PanelContainer.new()
+		var mf := StyleBoxFlat.new()
+		mf.bg_color = Color("#0F172A")
+		mf.border_color = Color("#D4AF37")
+		mf.set_border_width_all(2)
+		mf.set_corner_radius_all(6)
+		mf.set_content_margin_all(2)
+		mix_frame.add_theme_stylebox_override("panel", mf)
+		preview_row.add_child(mix_frame)
+
+		mix_swatch = ColorRect.new()
+		mix_swatch.custom_minimum_size = Vector2(40, 32)
+		mix_swatch.color = Color("#1E293B")
+		mix_frame.add_child(mix_swatch)
+
 		mix_lbl = Label.new()
 		mix_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mix_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		mix_lbl.add_theme_font_size_override("font_size", 19)
 		mix_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
-		add_child(mix_lbl)
+		preview_row.add_child(mix_lbl)
 
 		var clear_btn := Button.new()
 		clear_btn.text = "팔레트 비우기"
-		clear_btn.custom_minimum_size = Vector2(150, 36)
+		clear_btn.custom_minimum_size = Vector2(180, 42)
 		clear_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		clear_btn.pressed.connect(func():
+			SoundManager.play_click()
 			picked = []
 			_refresh()
 		)
@@ -83,6 +115,7 @@ class ColorMixPuzzle extends VBoxContainer:
 	func _pick_color(col_id: String) -> void:
 		if picked.has(col_id):
 			return
+		SoundManager.play_click()
 		var next_p: Array[String] = picked.duplicate()
 		next_p.append(col_id)
 		picked = next_p
@@ -121,9 +154,21 @@ class ColorMixPuzzle extends VBoxContainer:
 		target_lbl.text = "단계 %d / 3 — %s" % [stage + 1, str(RECIPES[stage]["name"])]
 		swatch.color = RECIPES[stage]["color"]
 		if picked.is_empty():
-			mix_lbl.text = "팔레트 (0 / 3): 물감 3가지를 골라 섞으세요"
+			mix_swatch.color = Color("#1E293B")
+			mix_lbl.text = "현재 조합 (0 / 3): 물감 3가지를 골라 섞으세요"
 		else:
-			mix_lbl.text = "팔레트 (%d / 3): %s" % [picked.size(), " + ".join(picked)]
+			var avg := Color.BLACK
+			for p in picked:
+				var pc: Color = PAINT_COLORS.get(p, Color.GRAY)
+				avg.r += pc.r
+				avg.g += pc.g
+				avg.b += pc.b
+			avg.r /= float(picked.size())
+			avg.g /= float(picked.size())
+			avg.b /= float(picked.size())
+			avg.a = 1.0
+			mix_swatch.color = avg
+			mix_lbl.text = "현재 조합 (%d / 3): %s" % [picked.size(), " + ".join(picked)]
 
 
 # ==============================================================================
@@ -138,6 +183,7 @@ class MelodyMemoryPuzzle extends VBoxContainer:
 	var status_lbl: Label
 
 	const NOTES: Array[String] = ["도 ♩", "레 ♪", "미 ♫", "파 ♬", "솔 ♯", "라 ★"]
+	const NOTE_FREQS: Array[float] = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0]
 	const PATTERNS: Array[Array] = [
 		[0, 2, 4, 5],          # R1 (4음): 도 → 미 → 솔 → 라
 		[5, 3, 1, 4, 2],       # R2 (5음): 라 → 파 → 레 → 솔 → 미
@@ -167,14 +213,15 @@ class MelodyMemoryPuzzle extends VBoxContainer:
 		for i in range(NOTES.size()):
 			var btn := Button.new()
 			btn.text = NOTES[i]
-			btn.custom_minimum_size = Vector2(78, 72)
+			btn.custom_minimum_size = Vector2(88, 76)
+			btn.add_theme_font_size_override("font_size", 20)
 			btn.pressed.connect(_on_note_pressed.bind(i))
 			row.add_child(btn)
 			note_btns.append(btn)
 
 		var replay_btn := Button.new()
 		replay_btn.text = "🎵 현재 라운드 다시 듣기"
-		replay_btn.custom_minimum_size = Vector2(210, 40)
+		replay_btn.custom_minimum_size = Vector2(240, 44)
 		replay_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		replay_btn.pressed.connect(_play_sequence)
 		add_child(replay_btn)
@@ -190,6 +237,7 @@ class MelodyMemoryPuzzle extends VBoxContainer:
 		var seq: Array = PATTERNS[round_idx]
 		for step_note in seq:
 			var idx: int = int(step_note)
+			SoundManager.play_note(NOTE_FREQS[idx], 0.28)
 			note_btns[idx].modulate = Color("#FEF08A")
 			note_btns[idx].text = "✨" + NOTES[idx]
 			await get_tree().create_timer(0.42).timeout
@@ -208,6 +256,7 @@ class MelodyMemoryPuzzle extends VBoxContainer:
 			return
 		var seq: Array = PATTERNS[round_idx]
 		if idx == int(seq[input_pos]):
+			SoundManager.play_note(NOTE_FREQS[idx], 0.22)
 			input_pos += 1
 			status_lbl.text = "라운드 %d / 3 — 정확해요! (%d / %d)" % [round_idx + 1, input_pos, seq.size()]
 			if input_pos >= seq.size():
@@ -217,6 +266,7 @@ class MelodyMemoryPuzzle extends VBoxContainer:
 					return
 				_play_sequence()
 		else:
+			SoundManager.play_locked()
 			input_pos = 0
 			status_lbl.text = "앗, 음이 틀렸어요! 처음부터 다시 들어보세요."
 			_play_sequence()
@@ -250,7 +300,7 @@ class MirrorSceneCanvas extends Control:
 	]
 
 	func _ready() -> void:
-		custom_minimum_size = Vector2(236, 198)
+		custom_minimum_size = Vector2(250, 208)
 		if is_mirror_side:
 			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
@@ -258,17 +308,21 @@ class MirrorSceneCanvas extends Control:
 		if not is_mirror_side:
 			return
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var scaled_pos := Vector2(event.position.x * 236.0 / maxf(1.0, size.x), event.position.y * 198.0 / maxf(1.0, size.y))
 			for i in range(DIFF_RECTS.size()):
-				if DIFF_RECTS[i].has_point(event.position) and not found_spots.has(i):
+				if DIFF_RECTS[i].has_point(scaled_pos) and not found_spots.has(i):
+					SoundManager.play_item()
 					var next_f: Array[int] = found_spots.duplicate()
 					next_f.append(i)
 					found_spots = next_f
 					queue_redraw()
 					spot_found.emit(i)
 					return
+			SoundManager.play_locked()
 
 	func _draw() -> void:
-		var r := Rect2(Vector2.ZERO, size)
+		draw_set_transform(Vector2.ZERO, 0.0, size / Vector2(236.0, 198.0))
+		var r := Rect2(Vector2.ZERO, Vector2(236.0, 198.0))
 		draw_rect(r, Color("#0C1532"))
 		draw_rect(r, Color("#D4AF37"), false, 3.0)
 
@@ -297,7 +351,7 @@ class MirrorSceneCanvas extends Control:
 			draw_circle(fr.get_center(), 8.0, Color("#FACC15"))
 
 		# 바닥
-		draw_rect(Rect2(3, 156, size.x - 6, 39), Color("#1E293B"))
+		draw_rect(Rect2(3, 156, 236 - 6, 39), Color("#1E293B"))
 
 		# 3. 화분 꽃 (현실: 파란 별꽃 / 거울: 빨간 장미)
 		draw_rect(Rect2(36, 148, 34, 30), Color("#9A5B3E"))
@@ -316,6 +370,7 @@ class MirrorSceneCanvas extends Control:
 
 		for idx in found_spots:
 			draw_arc(DIFF_RECTS[idx].get_center(), 24.0, 0.0, TAU, 24, Color("#4ADE80"), 3.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 class MirrorDiffPuzzle extends VBoxContainer:
@@ -395,7 +450,7 @@ class PortraitTile extends Control:
 	var is_selected: bool = false
 
 	func _ready() -> void:
-		custom_minimum_size = Vector2(78, 78)
+		custom_minimum_size = Vector2(88, 88)
 		clip_contents = true
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
@@ -404,13 +459,14 @@ class PortraitTile extends Control:
 			tile_clicked.emit(slot_idx)
 
 	func _draw() -> void:
-		# 전체 234x234 초상화에서 piece_id(col, row) 영역만 오프셋 이동해서 그림!
+		# 전체 264x264 초상화에서 piece_id(col, row) 영역만 오프셋/스케일 이동해서 그림!
 		var col := piece_id % 3
 		var row := piece_id / 3
-		var ox := -float(col) * 78.0
-		var oy := -float(row) * 78.0
+		var ox := -float(col) * 88.0
+		var oy := -float(row) * 88.0
+		var sc := 88.0 / 78.0
 
-		draw_set_transform(Vector2(ox, oy), 0.0, Vector2.ONE)
+		draw_set_transform(Vector2(ox, oy), 0.0, Vector2(sc, sc))
 		# --- 234x234 전체 초상화 일러스트 ---
 		draw_rect(Rect2(0, 0, 234, 234), Color("#1E3A8A"))
 		draw_rect(Rect2(0, 130, 234, 104), Color("#312E81"))
@@ -473,6 +529,7 @@ class PortraitSwapPuzzle extends VBoxContainer:
 		_refresh()
 
 	func _on_tile_clicked(pos: int) -> void:
+		SoundManager.play_click()
 		if selected_pos == -1:
 			selected_pos = pos
 			_refresh()
