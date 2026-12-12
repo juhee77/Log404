@@ -434,24 +434,13 @@ func open_chapter_clear_view() -> void:
 
 	var next_btn := Button.new()
 	next_btn.text = "4호차 (에피소드 2)로 이동하기 ▶"
-	next_btn.custom_minimum_size = Vector2(280, 48)
+	next_btn.custom_minimum_size = Vector2(320, 52)
 	next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	next_btn.pressed.connect(func():
 		close_modal()
 		GameState.start_chapter(2)
 	)
 	content_box.add_child(next_btn)
-
-	var restart_btn := Button.new()
-	restart_btn.text = "5호차 처음부터 다시 플레이"
-	restart_btn.custom_minimum_size = Vector2(240, 40)
-	restart_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	restart_btn.pressed.connect(func():
-		dial_values = [0, 0, 0]
-		GameState.start_chapter(1)
-		close_modal()
-	)
-	content_box.add_child(restart_btn)
 
 	visible = true
 
@@ -568,23 +557,13 @@ func open_ch2_clear_view() -> void:
 
 	var next_btn := Button.new()
 	next_btn.text = "3호차 (에피소드 3)로 이동하기 ▶"
-	next_btn.custom_minimum_size = Vector2(280, 48)
+	next_btn.custom_minimum_size = Vector2(320, 52)
 	next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	next_btn.pressed.connect(func():
 		close_modal()
 		GameState.start_chapter(3)
 	)
 	content_box.add_child(next_btn)
-
-	var ch2_btn := Button.new()
-	ch2_btn.text = "4호차(Ch.2) 다시 플레이"
-	ch2_btn.custom_minimum_size = Vector2(220, 40)
-	ch2_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	ch2_btn.pressed.connect(func():
-		close_modal()
-		GameState.start_chapter(2)
-	)
-	content_box.add_child(ch2_btn)
 
 	visible = true
 
@@ -668,23 +647,13 @@ func open_ch3_clear_view() -> void:
 
 	var next_btn := Button.new()
 	next_btn.text = "2호차 (에피소드 4)로 이동하기 ▶"
-	next_btn.custom_minimum_size = Vector2(280, 48)
+	next_btn.custom_minimum_size = Vector2(320, 52)
 	next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	next_btn.pressed.connect(func():
 		close_modal()
 		GameState.start_chapter(4)
 	)
 	content_box.add_child(next_btn)
-
-	var ch3_btn := Button.new()
-	ch3_btn.text = "3호차(Ch.3) 다시 플레이"
-	ch3_btn.custom_minimum_size = Vector2(220, 40)
-	ch3_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	ch3_btn.pressed.connect(func():
-		close_modal()
-		GameState.start_chapter(3)
-	)
-	content_box.add_child(ch3_btn)
 
 	visible = true
 

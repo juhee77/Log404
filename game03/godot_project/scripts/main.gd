@@ -243,17 +243,6 @@ func _build_hud() -> void:
 	title_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 	title_badge.add_child(title_lbl)
 
-	# 챕터 전환 버튼 (Ch.1 ~ Ch.5)
-	for ch_i in range(1, 6):
-		var cbtn := Button.new()
-		cbtn.text = "Ch.%d" % ch_i
-		cbtn.custom_minimum_size = Vector2(56, 38)
-		cbtn.pressed.connect(func():
-			modal.close_modal()
-			GameState.start_chapter(ch_i)
-		)
-		top_bar.add_child(cbtn)
-
 	hover_label = Label.new()
 	hover_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hover_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -457,10 +446,6 @@ func _build_hud() -> void:
 		title_screen.visible = false
 		if not GameState.load_progress():
 			GameState.start_chapter(1)
-	)
-	title_screen.jump_to_chapter.connect(func(ch: int):
-		title_screen.visible = false
-		GameState.start_chapter(ch)
 	)
 	ui_layer.add_child(title_screen)
 

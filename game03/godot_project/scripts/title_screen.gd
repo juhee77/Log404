@@ -3,7 +3,6 @@ extends Control
 
 signal start_new_game
 signal continue_game
-signal jump_to_chapter(chapter_num: int)
 
 var anim_time: float = 0.0
 var stars: Array[Dictionary] = []
@@ -134,18 +133,3 @@ func _build_ui() -> void:
 		start_new_game.emit()
 	)
 	vbox.add_child(new_btn)
-
-	var ch_row := HBoxContainer.new()
-	ch_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	ch_row.add_theme_constant_override("separation", 8)
-	vbox.add_child(ch_row)
-
-	for i in range(1, 6):
-		var b := Button.new()
-		b.text = "Ch.%d" % i
-		b.custom_minimum_size = Vector2(68, 36)
-		b.pressed.connect(func():
-			SoundManager.play_click()
-			jump_to_chapter.emit(i)
-		)
-		ch_row.add_child(b)
