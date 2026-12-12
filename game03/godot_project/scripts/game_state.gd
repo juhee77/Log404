@@ -115,10 +115,37 @@ var current_chapter: int = 1
 var inventory: Array[String] = []
 var selected_item_id: String = ""
 var flags: Dictionary = {}
+var endings_unlocked: Array[String] = []
 
 
 func _ready() -> void:
 	_init_flags()
+	_load_unlocked_endings()
+
+
+func _load_unlocked_endings() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file == null:
+		return
+	var parsed = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var saved_endings: Array = parsed.get("endings_unlocked", [])
+	endings_unlocked = []
+	for e in saved_endings:
+		var code := str(e)
+		if not endings_unlocked.has(code):
+			endings_unlocked.append(code)
+
+
+func unlock_ending(code: String) -> void:
+	if not endings_unlocked.has(code):
+		var next_endings: Array[String] = endings_unlocked.duplicate()
+		next_endings.append(code)
+		endings_unlocked = next_endings
+	save_progress()
 
 
 func _init_flags() -> void:
@@ -183,7 +210,8 @@ func save_progress() -> void:
 		"version": 1,
 		"current_chapter": current_chapter,
 		"inventory": inventory,
-		"flags": flags
+		"flags": flags,
+		"endings_unlocked": endings_unlocked
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file != null:
@@ -208,6 +236,12 @@ func load_progress() -> bool:
 	var saved_flags: Dictionary = parsed.get("flags", {})
 	for k in saved_flags.keys():
 		flags[str(k)] = bool(saved_flags[k])
+	var saved_endings: Array = parsed.get("endings_unlocked", [])
+	endings_unlocked = []
+	for e in saved_endings:
+		var code := str(e)
+		if not endings_unlocked.has(code):
+			endings_unlocked.append(code)
 	selected_item_id = ""
 	inventory_changed.emit(inventory.duplicate())
 	selection_changed.emit(selected_item_id)

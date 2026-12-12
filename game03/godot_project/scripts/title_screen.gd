@@ -7,6 +7,7 @@ signal continue_game
 var anim_time: float = 0.0
 var stars: Array[Dictionary] = []
 var continue_btn: Button
+var endings_lbl: Label
 
 
 func _ready() -> void:
@@ -41,6 +42,10 @@ func _process(delta: float) -> void:
 func refresh_continue_button() -> void:
 	if continue_btn != null:
 		continue_btn.visible = GameState.has_save_file()
+	if endings_lbl != null:
+		var cnt := GameState.endings_unlocked.size()
+		endings_lbl.visible = cnt > 0
+		endings_lbl.text = "✦ 수집한 엔딩: %d / 2 (%s) ✦" % [cnt, ", ".join(GameState.endings_unlocked)]
 
 
 func _draw() -> void:
@@ -134,3 +139,10 @@ func _build_ui() -> void:
 		start_new_game.emit()
 	)
 	vbox.add_child(new_btn)
+
+	endings_lbl = Label.new()
+	endings_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	endings_lbl.add_theme_font_size_override("font_size", 18)
+	endings_lbl.add_theme_color_override("font_color", Color("#4ADE80"))
+	vbox.add_child(endings_lbl)
+	refresh_continue_button()

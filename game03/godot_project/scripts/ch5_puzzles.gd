@@ -113,16 +113,18 @@ class MusicBoxGearPuzzle extends VBoxContainer:
 
 		for i in range(4):
 			var btn := Button.new()
-			btn.custom_minimum_size = Vector2(114, 114)
+			btn.custom_minimum_size = Vector2(124, 118)
+			btn.add_theme_font_size_override("font_size", 19)
 			btn.pressed.connect(_turn_gear.bind(i))
 			row.add_child(btn)
 			btns.append(btn)
 
 		var reset_btn := Button.new()
 		reset_btn.text = "기어 초기화"
-		reset_btn.custom_minimum_size = Vector2(180, 40)
+		reset_btn.custom_minimum_size = Vector2(200, 44)
 		reset_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		reset_btn.pressed.connect(func():
+			SoundManager.play_click()
 			states = [3, 2, 1, 2]
 			_refresh()
 		)
@@ -131,6 +133,7 @@ class MusicBoxGearPuzzle extends VBoxContainer:
 		_refresh()
 
 	func _turn_gear(idx: int) -> void:
+		SoundManager.play_click()
 		var nxt: Array[int] = states.duplicate()
 		nxt[idx] = (nxt[idx] + 1) % 4
 		nxt[(idx + 1) % 4] = (nxt[(idx + 1) % 4] + 1) % 4
@@ -229,6 +232,8 @@ class FinalChoiceEndingView extends VBoxContainer:
 	func _show_ending_a() -> void:
 		GameState.set_flag("ch5_time_advanced", false)
 		GameState.set_flag("ch5_ending_reached", true)
+		GameState.unlock_ending("A")
+		SoundManager.play_click()
 		_clear_actions()
 		title_lbl.text = "🌙 ENDING A — 영원한 04:04 (별빛 속의 안식)"
 		body_lbl.text = "노아는 조용히 레버에서 손을 떼고, 멈춰 선 시계를 바라보았다.\n\n창밖에는 끝없는 별바다가 흐르고, 식당칸의 따뜻한 홍차 향기와\n온실의 별꽃, 그리고 곁에서 지저귀는 티크가 언제까지고 함께한다.\n\n슬픔도 이별도 없는 밤하늘 속에서, 404번 객차의 여행은 영원히 계속된다.\n\n— 《별빛 야간열차 404호》 Ending A (1/2) —"
@@ -237,6 +242,8 @@ class FinalChoiceEndingView extends VBoxContainer:
 	func _show_ending_b() -> void:
 		GameState.set_flag("ch5_time_advanced", true)
 		GameState.set_flag("ch5_ending_reached", true)
+		GameState.unlock_ending("B")
+		SoundManager.play_success()
 		_clear_actions()
 		title_lbl.text = "🌅 TRUE ENDING B — 새벽 04:05 (아침을 향해)"
 		body_lbl.text = "뿌우우—! 힘차게 기적이 울리며 대형 시계의 분침이 마침내 [ 04:05 ]로 넘어갔다.\n\n마들렌, 루나, 부엉이 차장, 그리고 티크가 찬란한 아침 햇살 속으로 미소 지으며 인사한다.\n\"기억해 줘서 고마워, 노아. 이제 현실에서도 우린 늘 네 마음속에 있을게!\"\n\n눈을 뜬 노아의 책상 위, 멈춰 있던 작은 황동 새 오르골이 맑은 소리를 내며 다시 돌기 시작했다.\n\n— 《별빛 야간열차 404호》 True Ending (2/2) · THANK YOU FOR PLAYING! —"
