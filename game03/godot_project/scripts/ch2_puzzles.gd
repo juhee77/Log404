@@ -13,6 +13,7 @@ class WaterJugPuzzle extends VBoxContainer:
 	var on_done: Callable
 	var amounts: Array[int] = [8, 0, 0]
 	var selected_idx: int = -1
+	var moves: int = 0
 	var jug_buttons: Array[Button] = []
 	var status_lbl: Label
 
@@ -34,6 +35,7 @@ class WaterJugPuzzle extends VBoxContainer:
 		for i in range(3):
 			var btn := Button.new()
 			btn.custom_minimum_size = Vector2(148, 126)
+			btn.add_theme_font_size_override("font_size", 19)
 			btn.pressed.connect(_on_jug_clicked.bind(i))
 			row.add_child(btn)
 			jug_buttons.append(btn)
@@ -46,11 +48,13 @@ class WaterJugPuzzle extends VBoxContainer:
 
 		var reset_btn := Button.new()
 		reset_btn.text = "처음 상태로 되돌리기 (8 / 0 / 0)"
-		reset_btn.custom_minimum_size = Vector2(240, 40)
+		reset_btn.custom_minimum_size = Vector2(260, 44)
 		reset_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		reset_btn.pressed.connect(func():
+			SoundManager.play_click()
 			amounts = [8, 0, 0]
 			selected_idx = -1
+			moves = 0
 			_refresh()
 		)
 		add_child(reset_btn)
@@ -59,21 +63,25 @@ class WaterJugPuzzle extends VBoxContainer:
 	func _on_jug_clicked(idx: int) -> void:
 		if selected_idx == -1:
 			if amounts[idx] > 0:
+				SoundManager.play_click()
 				selected_idx = idx
 			_refresh()
 			return
 
 		if selected_idx == idx:
+			SoundManager.play_click()
 			selected_idx = -1
 			_refresh()
 			return
 
 		var pour := mini(amounts[selected_idx], Ch2Puzzles.JUG_CAPS[idx] - amounts[idx])
 		if pour > 0:
+			SoundManager.play_click()
 			var next_amt: Array[int] = amounts.duplicate()
 			next_amt[selected_idx] -= pour
 			next_amt[idx] += pour
 			amounts = next_amt
+			moves += 1
 		selected_idx = -1
 		_refresh()
 
@@ -100,10 +108,11 @@ class WaterJugPuzzle extends VBoxContainer:
 			var bar := "■".repeat(amounts[i]) + "□".repeat(cap - amounts[i])
 			var mark := "◀ 선택됨" if selected_idx == i else ""
 			jug_buttons[i].text = "%s (%doz)\n\n%d / %doz\n%s\n%s" % [names[i], cap, amounts[i], cap, bar, mark]
+			jug_buttons[i].modulate = Color("#FDE68A") if selected_idx == i else Color.WHITE
 		if selected_idx == -1:
-			status_lbl.text = "물을 따를 출발 용기를 선택하세요."
+			status_lbl.text = "물을 따를 출발 용기를 선택하세요. (이동: %d회)" % moves
 		else:
-			status_lbl.text = "%doz 용기 선택됨 → 물을 부을 도착 용기를 누르세요." % Ch2Puzzles.JUG_CAPS[selected_idx]
+			status_lbl.text = "%doz 용기 선택됨 → 물을 부을 도착 용기를 누르세요. (이동: %d회)" % [Ch2Puzzles.JUG_CAPS[selected_idx], moves]
 
 
 # ==============================================================================
@@ -124,6 +133,35 @@ class TeaLogicPuzzle extends VBoxContainer:
 		info.add_theme_font_size_override("font_size", 19)
 		info.text = "주문서 게시판의 5가지 단서에 따라 각 테이블의 [홍차]와 [디저트]를 모두 맞추세요."
 		add_child(info)
+
+		var clue_panel := PanelContainer.new()
+		clue_panel.visible = false
+		var cl_style := StyleBoxFlat.new()
+		cl_style.bg_color = Color("#FDF6E3")
+		cl_style.border_color = Color("#C2B59B")
+		cl_style.set_border_width_all(2)
+		cl_style.set_corner_radius_all(8)
+		cl_style.set_content_margin_all(12)
+		clue_panel.add_theme_stylebox_override("panel", cl_style)
+
+		var cl_lbl := Label.new()
+		cl_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cl_lbl.add_theme_font_size_override("font_size", 18)
+		cl_lbl.add_theme_color_override("font_color", Color("#3B2322"))
+		cl_lbl.text = "1. 🌹 로즈 티는 중앙(B)과 시계 옆(C)이 아니다.\n2. 🫖 얼그레이는 창가(A)와 시계 옆(C)이 아니다.\n3. 🥐 스콘은 반드시 얼그레이와 함께 나간다.\n4. 🥧 타르트는 창가(A) 자리에 놓지 않는다. / 5. 🍬 마카롱은 남은 자리에!"
+		clue_panel.add_child(cl_lbl)
+
+		var clue_btn := Button.new()
+		clue_btn.text = "📋 주문서 단서 보기"
+		clue_btn.custom_minimum_size = Vector2(220, 40)
+		clue_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		clue_btn.pressed.connect(func():
+			SoundManager.play_click()
+			clue_panel.visible = not clue_panel.visible
+			clue_btn.text = "📋 주문서 단서 닫기" if clue_panel.visible else "📋 주문서 단서 보기"
+		)
+		add_child(clue_btn)
+		add_child(clue_panel)
 
 		var names: Array[String] = ["테이블 A (창가)", "테이블 B (중앙)", "테이블 C (시계 옆)"]
 		var row := HBoxContainer.new()
@@ -176,12 +214,14 @@ class TeaLogicPuzzle extends VBoxContainer:
 		add_child(submit)
 
 	func _cycle_tea(idx: int) -> void:
+		SoundManager.play_click()
 		var next_arr: Array[int] = tea_picks.duplicate()
 		next_arr[idx] = (next_arr[idx] + 1) % Ch2Puzzles.TEA_OPTIONS.size()
 		tea_picks = next_arr
 		tea_btns[idx].text = Ch2Puzzles.TEA_OPTIONS[tea_picks[idx]]
 
 	func _cycle_dessert(idx: int) -> void:
+		SoundManager.play_click()
 		var next_arr: Array[int] = dessert_picks.duplicate()
 		next_arr[idx] = (next_arr[idx] + 1) % Ch2Puzzles.DESSERT_OPTIONS.size()
 		dessert_picks = next_arr
@@ -219,11 +259,12 @@ class PipeTile extends Control:
 	var powered: bool = false
 
 	func _ready() -> void:
-		custom_minimum_size = Vector2(76, 76)
+		custom_minimum_size = Vector2(88, 88)
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			SoundManager.play_click()
 			rot_steps = (rot_steps + 1) % 4
 			queue_redraw()
 			rotated.emit()
@@ -400,16 +441,18 @@ class CandleLightsPuzzle extends VBoxContainer:
 
 		for i in range(5):
 			var btn := Button.new()
-			btn.custom_minimum_size = Vector2(88, 120)
+			btn.custom_minimum_size = Vector2(96, 124)
+			btn.add_theme_font_size_override("font_size", 20)
 			btn.pressed.connect(_toggle_candle.bind(i))
 			row.add_child(btn)
 			candle_btns.append(btn)
 
 		var reset_btn := Button.new()
 		reset_btn.text = "촛불 초기화"
-		reset_btn.custom_minimum_size = Vector2(180, 40)
+		reset_btn.custom_minimum_size = Vector2(200, 44)
 		reset_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		reset_btn.pressed.connect(func():
+			SoundManager.play_click()
 			lit = [false, true, true, true, false]
 			_refresh()
 		)
@@ -417,6 +460,7 @@ class CandleLightsPuzzle extends VBoxContainer:
 		_refresh()
 
 	func _toggle_candle(idx: int) -> void:
+		SoundManager.play_click()
 		var next_lit: Array[bool] = lit.duplicate()
 		for k in [idx - 1, idx, idx + 1]:
 			if k >= 0 and k < 5:
