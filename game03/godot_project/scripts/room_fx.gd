@@ -60,12 +60,15 @@ static func draw_hotspot_pin(canvas: CanvasItem, rect: Rect2, status: String, is
 	else:
 		canvas.draw_circle(c, 2.4, Color.WHITE)
 
-	# 모바일 터치 친화: 호버 없이도 핀 아래에 깔끔한 미니 라벨 배지 표시
+	# 모바일 터치 친화: 호버 없이도 핀 근처에 깔끔한 미니 라벨 배지 표시 (하단 HUD 겹침 방지)
 	if short_label != "":
 		var font := _get_font()
 		var fsize := 18
 		var tsize := font.get_string_size(short_label, HORIZONTAL_ALIGNMENT_CENTER, -1, fsize)
-		var pill := Rect2(c.x - tsize.x * 0.5 - 12.0, c.y + 18.0, tsize.x + 24.0, 30.0)
+		var pill_w := tsize.x + 24.0
+		var pill_y := (c.y - 48.0) if c.y > 475.0 else (c.y + 18.0)
+		var pill_x := maxf(14.0, c.x - pill_w * 0.5)
+		var pill := Rect2(pill_x, pill_y, pill_w, 30.0)
 		canvas.draw_rect(pill, Color(0.08, 0.06, 0.13, 0.88))
 		canvas.draw_rect(pill, Color(ring_col.r, ring_col.g, ring_col.b, 0.82), false, 1.8)
 		canvas.draw_string(font, Vector2(pill.position.x + 12.0, pill.position.y + 21.0), short_label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color("#FFFBEB"))

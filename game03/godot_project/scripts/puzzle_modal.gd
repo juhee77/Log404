@@ -127,13 +127,15 @@ func _build_base_ui() -> void:
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.offset_top = 54
+	center.offset_bottom = -134
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 
 	panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(540, 340)
+	panel.custom_minimum_size = Vector2(740, 505)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.11, 0.08, 0.14, 0.92)
+	style.bg_color = Color(0.11, 0.08, 0.14, 0.94)
 	style.border_color = Color("#D4AF37")
 	style.set_border_width_all(3)
 	style.set_corner_radius_all(14)
@@ -142,7 +144,7 @@ func _build_base_ui() -> void:
 	center.add_child(panel)
 
 	var root_vbox := VBoxContainer.new()
-	root_vbox.add_theme_constant_override("separation", 12)
+	root_vbox.add_theme_constant_override("separation", 10)
 	panel.add_child(root_vbox)
 
 	var header := HBoxContainer.new()
@@ -156,15 +158,15 @@ func _build_base_ui() -> void:
 	header.add_child(title_label)
 
 	var dbg_btn := Button.new()
-	dbg_btn.text = "🛠️"
+	dbg_btn.text = "⚙ 정답"
 	dbg_btn.tooltip_text = "디버그 정답 처리 (Ctrl+Shift+D)"
-	dbg_btn.custom_minimum_size = Vector2(44, 36)
+	dbg_btn.custom_minimum_size = Vector2(88, 38)
 	dbg_btn.pressed.connect(func(): debug_solve_current())
 	header.add_child(dbg_btn)
 
 	close_button = Button.new()
 	close_button.text = "◀ 줌아웃"
-	close_button.custom_minimum_size = Vector2(96, 36)
+	close_button.custom_minimum_size = Vector2(110, 38)
 	close_button.pressed.connect(close_modal)
 	header.add_child(close_button)
 

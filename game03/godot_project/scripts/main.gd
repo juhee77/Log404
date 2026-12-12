@@ -23,6 +23,7 @@ var title_screen: TitleScreen
 var fade_rect: ColorRect
 var type_tween: Tween
 var bgm_btn: Button
+var hud_nodes: Array[Control] = []
 
 
 func _ready() -> void:
@@ -51,10 +52,19 @@ func _ready() -> void:
 	GameState.chapter_changed.connect(_on_chapter_changed)
 
 	# 게임 시작 시 동화풍 타이틀 화면 표시 (기존 세이브 파일 보존!)
-	title_screen.visible = true
-	title_screen.refresh_continue_button()
+	_set_title_visible(true)
 	get_viewport().size_changed.connect(_check_orientation)
 	_check_orientation()
+
+
+func _set_title_visible(show_title: bool) -> void:
+	if title_screen != null:
+		title_screen.visible = show_title
+		if show_title:
+			title_screen.refresh_continue_button()
+	for node in hud_nodes:
+		if node != null:
+			node.visible = not show_title
 
 
 func _check_orientation() -> void:
@@ -254,82 +264,86 @@ func _build_hud() -> void:
 	top_bar.add_child(hover_label)
 
 	tick_hint_btn = Button.new()
-	tick_hint_btn.text = "🐦 힌트"
-	tick_hint_btn.custom_minimum_size = Vector2(106, 40)
+	tick_hint_btn.text = "★ 힌트"
+	tick_hint_btn.custom_minimum_size = Vector2(98, 40)
 	tick_hint_btn.visible = false
 	tick_hint_btn.pressed.connect(_on_tick_hint_pressed)
 	top_bar.add_child(tick_hint_btn)
 
 	# 모바일에서도 터치 한 번으로 디버그 정답/스킵 테스트 가능
 	var mobile_dbg_btn := Button.new()
-	mobile_dbg_btn.text = "🛠️"
+	mobile_dbg_btn.text = "⚙"
 	mobile_dbg_btn.tooltip_text = "디버그: 정답 & 다음 단계 (Ctrl+Shift+D)"
-	mobile_dbg_btn.custom_minimum_size = Vector2(42, 38)
+	mobile_dbg_btn.custom_minimum_size = Vector2(44, 40)
 	mobile_dbg_btn.pressed.connect(_trigger_debug_solve)
 	top_bar.add_child(mobile_dbg_btn)
 
 	bgm_btn = Button.new()
-	bgm_btn.text = "🎵"
+	bgm_btn.text = "♪"
 	bgm_btn.tooltip_text = "오르골 BGM 켜기/끄기"
-	bgm_btn.custom_minimum_size = Vector2(42, 38)
+	bgm_btn.custom_minimum_size = Vector2(44, 40)
 	bgm_btn.pressed.connect(func():
 		var on := SoundManager.toggle_bgm()
-		bgm_btn.text = "🎵" if on else "🔇"
+		bgm_btn.text = "♪" if on else "✕♪"
 	)
 	top_bar.add_child(bgm_btn)
 
 	var home_btn := Button.new()
-	home_btn.text = "🏠"
+	home_btn.text = "⌂"
 	home_btn.tooltip_text = "타이틀 화면으로"
-	home_btn.custom_minimum_size = Vector2(42, 38)
+	home_btn.custom_minimum_size = Vector2(44, 40)
 	home_btn.pressed.connect(func():
 		SoundManager.play_click()
 		modal.close_modal()
-		title_screen.refresh_continue_button()
-		title_screen.visible = true
+		_set_title_visible(true)
 	)
 	top_bar.add_child(home_btn)
 
-	# 좌/우 객차 탐색 화살표 버튼 (노치 여백 확보)
+	# 좌/우 객차 탐색 화살표 버튼 (화면 외곽 배치)
 	var left_btn := Button.new()
 	left_btn.text = "◀"
-	left_btn.custom_minimum_size = Vector2(46, 80)
+	left_btn.custom_minimum_size = Vector2(40, 74)
 	left_btn.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	left_btn.offset_left = 42
+	left_btn.offset_left = 14
 	left_btn.offset_top = -56
-	left_btn.offset_bottom = 24
+	left_btn.offset_bottom = 18
 	left_btn.pressed.connect(func(): _get_active_room().scroll_by(-420.0))
 	ui_layer.add_child(left_btn)
 	ui_layer.move_child(left_btn, 1)
 
 	var right_btn := Button.new()
 	right_btn.text = "▶"
-	right_btn.custom_minimum_size = Vector2(46, 80)
+	right_btn.custom_minimum_size = Vector2(40, 74)
 	right_btn.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	right_btn.offset_right = -42
-	right_btn.offset_left = -88
+	right_btn.offset_right = -14
+	right_btn.offset_left = -54
 	right_btn.offset_top = -56
-	right_btn.offset_bottom = 24
+	right_btn.offset_bottom = 18
 	right_btn.pressed.connect(func(): _get_active_room().scroll_by(420.0))
 	ui_layer.add_child(right_btn)
 	ui_layer.move_child(right_btn, 2)
 
-	# 하단 HUD (아이폰 홈바/노치 Safe Area 확보 + 슬림 대화창 & 스크롤 인벤토리)
+	# 하단 HUD (아이폰 홈바/노치 Safe Area 확보 + 3줄 대사 무잘림 + 탭하여 스킵)
 	var bottom_panel := PanelContainer.new()
 	bottom_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom_panel.offset_left = 44
 	bottom_panel.offset_right = -44
-	bottom_panel.offset_top = -120
-	bottom_panel.offset_bottom = -16
+	bottom_panel.offset_top = -134
+	bottom_panel.offset_bottom = -12
 	var bstyle := StyleBoxFlat.new()
-	bstyle.bg_color = Color(0.1, 0.08, 0.15, 0.90)
+	bstyle.bg_color = Color(0.1, 0.08, 0.15, 0.92)
 	bstyle.border_color = Color("#C59B43")
 	bstyle.set_border_width_all(2)
 	bstyle.set_corner_radius_all(12)
-	bstyle.set_content_margin_all(10)
+	bstyle.set_content_margin_all(8)
 	bottom_panel.add_theme_stylebox_override("panel", bstyle)
+	bottom_panel.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_finish_typewriter()
+	)
 	ui_layer.add_child(bottom_panel)
 	ui_layer.move_child(bottom_panel, 3)
+	hud_nodes = [top_bar, left_btn, right_btn, bottom_panel]
 
 	var bottom_hbox := HBoxContainer.new()
 	bottom_hbox.add_theme_constant_override("separation", 16)
@@ -357,19 +371,26 @@ func _build_hud() -> void:
 
 	var dlg_vbox := VBoxContainer.new()
 	dlg_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dlg_vbox.add_theme_constant_override("separation", 6)
+	dlg_vbox.add_theme_constant_override("separation", 2)
 	bottom_hbox.add_child(dlg_vbox)
 
 	speaker_label = Label.new()
-	speaker_label.add_theme_font_size_override("font_size", 19)
+	speaker_label.add_theme_font_size_override("font_size", 18)
 	speaker_label.add_theme_color_override("font_color", Color("#FDE68A"))
 	dlg_vbox.add_child(speaker_label)
 
+	var dlg_scroll := ScrollContainer.new()
+	dlg_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dlg_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dlg_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	dlg_vbox.add_child(dlg_scroll)
+
 	dialogue_label = Label.new()
+	dialogue_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_label.add_theme_font_size_override("font_size", 21)
+	dialogue_label.add_theme_font_size_override("font_size", 19)
 	dialogue_label.add_theme_color_override("font_color", Color("#F8FAFC"))
-	dlg_vbox.add_child(dialogue_label)
+	dlg_scroll.add_child(dialogue_label)
 
 	bottom_hbox.add_child(VSeparator.new())
 
@@ -439,11 +460,11 @@ func _build_hud() -> void:
 	# 동화풍 타이틀 화면
 	title_screen = TitleScreen.new()
 	title_screen.start_new_game.connect(func():
-		title_screen.visible = false
+		_set_title_visible(false)
 		GameState.start_chapter(1)
 	)
 	title_screen.continue_game.connect(func():
-		title_screen.visible = false
+		_set_title_visible(false)
 		if not GameState.load_progress():
 			GameState.start_chapter(1)
 	)
@@ -520,6 +541,13 @@ func _on_tick_hint_pressed() -> void:
 	var hint := GameState.get_tick_hint()
 	if hint != "":
 		_show_dialogue("티크 (힌트)", hint)
+
+
+func _finish_typewriter() -> void:
+	if type_tween != null and type_tween.is_running():
+		type_tween.kill()
+	if dialogue_label != null:
+		dialogue_label.visible_ratio = 1.0
 
 
 func _show_dialogue(speaker: String, text: String) -> void:

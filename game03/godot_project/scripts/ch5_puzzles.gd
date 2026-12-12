@@ -170,7 +170,7 @@ class FinalChoiceEndingView extends VBoxContainer:
 	var action_box: VBoxContainer
 
 	func _ready() -> void:
-		add_theme_constant_override("separation", 14)
+		add_theme_constant_override("separation", 8)
 
 		var card := PanelContainer.new()
 		var cstyle := StyleBoxFlat.new()
@@ -178,7 +178,7 @@ class FinalChoiceEndingView extends VBoxContainer:
 		cstyle.border_color = Color("#D4AF37")
 		cstyle.set_border_width_all(3)
 		cstyle.set_corner_radius_all(10)
-		cstyle.set_content_margin_all(20)
+		cstyle.set_content_margin_all(14)
 		card.add_theme_stylebox_override("panel", cstyle)
 		add_child(card)
 
@@ -210,7 +210,7 @@ class FinalChoiceEndingView extends VBoxContainer:
 	func _show_choice() -> void:
 		_clear_actions()
 		title_lbl.text = "🐦 황동 태엽 참새 '티크'의 마지막 물음"
-		body_lbl.text = "\"노아, 드디어 멈춰 있던 오르골이 다시 노래하기 시작했어.\n이제 네가 선택할 차례야.\n\n이대로 시계를 새벽 4시 04분에 멈춰두고 슬픔 없는 별빛 열차에 영원히 남을지...\n아니면 브레이크를 당겨 소중한 기억을 품은 채 새벽 4시 05분의 아침으로 깨어날지.\""
+		body_lbl.text = "\"노아, 드디어 멈춰 있던 오르골이 다시 노래하기 시작했어. 이제 네가 선택할 차례야.\n이대로 시계를 새벽 4시 04분에 멈춰두고 슬픔 없는 별빛 열차에 영원히 남을지...\n아니면 브레이크를 당겨 소중한 기억을 품은 채 새벽 4시 05분의 아침으로 깨어날지.\""
 
 		var btn_a := Button.new()
 		btn_a.text = "🌙 [엔딩 A] 시계를 04:04에 멈추고 별빛 열차의 여행자로 남기"

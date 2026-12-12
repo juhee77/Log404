@@ -10,7 +10,8 @@ var continue_btn: Button
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	get_viewport().size_changed.connect(queue_redraw)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_init_stars()
 	_build_ui()
@@ -73,7 +74,7 @@ func _build_ui() -> void:
 	add_child(center)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(520, 360)
+	card.custom_minimum_size = Vector2(620, 380)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.09, 0.07, 0.14, 0.84)
 	style.border_color = Color("#D4AF37")
