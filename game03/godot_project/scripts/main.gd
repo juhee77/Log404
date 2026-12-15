@@ -137,8 +137,13 @@ func _debug_advance_chapter() -> void:
 			GameState.remove_item("ticket_full")
 			GameState.remove_item("brass_key")
 			GameState.set_flag("validator_wound", true)
+			GameState.set_flag("ch1_constellation_done", true)
+			GameState.set_flag("ch1_watch_aligned", true)
+			GameState.add_secret_relic("relic_1")
+			GameState.record_choice("empathy")
+			GameState.set_flag("ch1_deduction_done", true)
 			GameState.set_flag("door_unlocked", true)
-			_show_dialogue("DEBUG (Ch.1)", "3단계 완료: 승차권 복원 & 검표기 작동 → 5호차 출구 문 개방!")
+			_show_dialogue("DEBUG (Ch.1)", "3단계 완료: 승차권 복원 & 추리 검증 + 비밀 조각 #1 → 5호차 출구 문 개방!")
 		else:
 			modal.open_chapter_clear_view()
 	elif ch == 2:
@@ -741,9 +746,7 @@ func _handle_validator_click() -> void:
 		return
 
 	if GameState.selected_item_id == "ticket_full" or GameState.has_item("ticket_full"):
-		GameState.remove_item("ticket_full")
-		GameState.set_flag("door_unlocked", true)
-		_show_dialogue("티크", "찰칵—! 승차권에 별 모양 구멍이 뚫리면서 5호차 문이 열렸어! 해냈어!")
+		modal.open_ch1_deduction_view()
 	else:
 		_show_dialogue("티크", "검표기가 승차권을 기다리고 있어! 소지품에서 승차권 두 조각을 합쳐 [복원된 승차권]을 만들어 넣어보자.")
 

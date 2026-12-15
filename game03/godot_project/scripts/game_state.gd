@@ -472,8 +472,10 @@ func _get_ch1_hint() -> String:
 	if not has_flag("tick_joined"):
 		return ""
 	if not has_flag("suitcase_opened"):
+		if not has_flag("ch1_constellation_done"):
+			return "창문을 눌러 밤하늘의 5개 별을 순서대로 이어보자! 첫 번째 숫자와 비밀 기억 조각이 숨어 있을지도 몰라!"
 		if not has_flag("mirror_wiped"):
-			return "침대 밑 가죽 가방에 3자리 자물쇠가 걸려 있어! 테이블 위 일지를 읽어보고, 창문·거울·시계에서 숫자를 찾아보자. 오른쪽 거울에 김이 서려 있던데?"
+			return "침대 밑 가죽 가방에 3자리 자물쇠가 걸려 있어! 테이블 위 회중시계(04:04)를 맞추고, 오른쪽 거울의 김을 닦아보자!"
 		return "좋아! 창밖 별자리(첫째), 닦아낸 거울(둘째), 멈춘 회중시계(셋째)의 숫자를 침대 밑 가방 자물쇠에 맞춰보자!"
 	if has_item("ticket_left") and has_item("ticket_right"):
 		return "승차권 조각이 두 개 다 모였어! 아래 가방(인벤토리)에서 한 조각을 선택한 다음 다른 조각을 눌러 합쳐볼까?"

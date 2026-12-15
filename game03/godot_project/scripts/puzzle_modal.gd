@@ -280,63 +280,31 @@ func open_ch1_prologue_view() -> void:
 func open_window_view() -> void:
 	current_mode = "window"
 	_clear_content()
-	title_label.text = "창밖의 별바다"
+	title_label.text = "창밖의 별바다 — 별자리 잇기"
 
-	var canvas := ModalArtCanvas.new()
-	canvas.art_type = "window"
-	canvas.custom_minimum_size = Vector2(460, 195)
-	canvas.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	content_box.add_child(canvas)
-
-	var desc := Label.new()
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	desc.add_theme_font_size_override("font_size", 24)
-	desc.text = "유리창 너머 밤하늘에서 유독 밝게 빛나는 별들이 선으로 이어져 있다.\n마치 숫자 '4'를 그려놓은 듯한 별자리다."
-	content_box.add_child(desc)
-
+	var game := Ch1Expansion.ConstellationPuzzle.new()
+	content_box.add_child(game)
 	visible = true
 
 
 func open_table_view() -> void:
 	current_mode = "table"
 	_clear_content()
-	title_label.text = "회중시계 & 여행일지"
+	title_label.text = "원목 테이블 — 회중시계 04:04 동기화"
 
-	var top_row := HBoxContainer.new()
-	top_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	top_row.add_theme_constant_override("separation", 24)
-	content_box.add_child(top_row)
+	var game := Ch1Expansion.PocketWatchPuzzle.new()
+	content_box.add_child(game)
+	visible = true
 
-	var clock_canvas := ModalArtCanvas.new()
-	clock_canvas.art_type = "clock"
-	clock_canvas.custom_minimum_size = Vector2(150, 155)
-	top_row.add_child(clock_canvas)
 
-	var time_lbl := Label.new()
-	time_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	time_lbl.add_theme_font_size_override("font_size", 28)
-	time_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
-	time_lbl.text = "04 : 04\n(멈춰 있음)"
-	top_row.add_child(time_lbl)
+func open_ch1_deduction_view() -> void:
+	current_mode = "ch1_deduction"
+	_clear_content()
+	title_label.text = "5호차 검표기 — 첫 번째 추리 확인"
 
-	var note_panel := PanelContainer.new()
-	var nstyle := StyleBoxFlat.new()
-	nstyle.bg_color = Color("#FDF6E3")
-	nstyle.border_color = Color("#C2B59B")
-	nstyle.set_border_width_all(2)
-	nstyle.set_corner_radius_all(8)
-	nstyle.set_content_margin_all(16)
-	note_panel.add_theme_stylebox_override("panel", nstyle)
-	content_box.add_child(note_panel)
-
-	var note_lbl := Label.new()
-	note_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note_lbl.add_theme_font_size_override("font_size", 19)
-	note_lbl.add_theme_color_override("font_color", Color("#3B2322"))
-	note_lbl.text = "[ 낡은 여행일지의 메모 ]\n\"가방의 비밀을 잊었을 때를 위해 적어둔다.\n  첫째는 창밖의 별이 그린 숫자,\n  둘째는 김을 닦아낸 거울 속 보름달,\n  셋째는 멈춰버린 시계의 분침이 가리키는 수.\""
-	note_panel.add_child(note_lbl)
-
+	var view := Ch1Expansion.Ch1DeductionView.new()
+	view.on_done = close_modal
+	content_box.add_child(view)
 	visible = true
 
 
@@ -370,6 +338,7 @@ func open_mirror_view() -> void:
 		wipe_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		wipe_btn.pressed.connect(func():
 			GameState.set_flag("mirror_wiped", true)
+			GameState.add_clue("5호차 거울: 김 서림을 닦자 나타난 두 번째 숫자 [ 0 ]")
 			GameState.say("티크", "와, 거울에 보름달처럼 동그란 '0'이 숨어 있었어!")
 			open_mirror_view()
 		)
@@ -480,6 +449,7 @@ func _try_unlock_suitcase() -> void:
 		GameState.set_flag("suitcase_opened", true)
 		GameState.add_item("ticket_right")
 		GameState.add_item("brass_key")
+		GameState.add_clue("5호차 가방(4-0-4): 황동 태엽 열쇠 & 승차권 오른쪽 조각 획득")
 		GameState.say("티크", "찰칵! 열렸어! 안에서 [찢어진 승차권 (우)]이랑 [황동 태엽 열쇠]를 찾았어!")
 		close_modal()
 	else:
