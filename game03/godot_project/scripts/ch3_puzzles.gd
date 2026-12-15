@@ -431,6 +431,7 @@ class MirrorDiffPuzzle extends VBoxContainer:
 		GameState.remove_item("prism_lens")
 		GameState.set_flag("ch3_mirror_solved", true)
 		GameState.add_item("memory_brush")
+		GameState.add_clue("3호차 별빛 거울: 거울 속 화실은 잃어버린 행복한 기억을 비추고 있었다")
 		GameState.say("티크", "5곳을 모두 찾았어! 거울 뒤 비밀 칸이 열리며 [기억의 붓]이 나타났어! 물감과 합쳐보자!")
 		if on_done.is_valid():
 			on_done.call()
@@ -553,8 +554,7 @@ class PortraitSwapPuzzle extends VBoxContainer:
 	func _complete() -> void:
 		GameState.remove_item("star_art_kit")
 		GameState.set_flag("ch3_portrait_done", true)
-		GameState.set_flag("ch3_door_unlocked", true)
-		GameState.say("루나", "\"...완성되었어요. 그림 속 웃는 아이는 바로 당신이에요. 이 열차의 승객들은 모두 당신이 잃어버린 기억의 조각이랍니다. 3호차 문을 열어드릴게요.\"")
+		GameState.say("루나", "\"...완성되었어요. 그림 속 웃는 아이는 바로 당신이에요. 마지막으로 이 기억을 어떻게 간직할지 들려주세요.\"")
 		if on_done.is_valid():
 			on_done.call()
 

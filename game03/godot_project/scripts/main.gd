@@ -163,9 +163,13 @@ func _debug_advance_chapter() -> void:
 			_show_dialogue("DEBUG (Ch.2)", "3단계 완료: 3×3 파이프 연결 & 케이크+성냥 조합 → 촛불 켜진 케이크 지급")
 		elif not GameState.has_flag("ch2_door_unlocked"):
 			GameState.remove_item("lit_cake")
+			GameState.set_flag("ch2_scale_solved", true)
+			GameState.add_secret_relic("relic_2")
 			GameState.set_flag("ch2_cake_served", true)
+			GameState.record_choice("empathy")
+			GameState.set_flag("ch2_deduction_done", true)
 			GameState.set_flag("ch2_door_unlocked", true)
-			_show_dialogue("DEBUG (Ch.2)", "4단계 완료: 5-촛불 라이트온(3→2→5) 클리어 → 4호차 출구 문 개방!")
+			_show_dialogue("DEBUG (Ch.2)", "4단계 완료: 5-촛불 & 저울(비밀 조각 #2) & 추리 → 4호차 출구 문 개방!")
 		else:
 			modal.open_ch2_clear_view()
 	elif ch == 3:
@@ -185,9 +189,13 @@ func _debug_advance_chapter() -> void:
 			_show_dialogue("DEBUG (Ch.3)", "3단계 완료: 거울 다른 그림 5곳 발견 & 화구 조합 → 별빛이 깃든 화구 지급")
 		elif not GameState.has_flag("ch3_door_unlocked"):
 			GameState.remove_item("star_art_kit")
+			GameState.set_flag("ch3_flowers_solved", true)
+			GameState.add_secret_relic("relic_3")
 			GameState.set_flag("ch3_portrait_done", true)
+			GameState.record_choice("empathy")
+			GameState.set_flag("ch3_deduction_done", true)
 			GameState.set_flag("ch3_door_unlocked", true)
-			_show_dialogue("DEBUG (Ch.3)", "4단계 완료: 3×3 초상화 완성 → 3호차 출구 문 개방!")
+			_show_dialogue("DEBUG (Ch.3)", "4단계 완료: 3×3 초상화 & 별꽃 화단(비밀 조각 #3) & 추리 → 3호차 출구 문 개방!")
 		else:
 			modal.open_ch3_clear_view()
 	elif ch == 4:
@@ -662,6 +670,8 @@ func _dispatch_hotspot(hotspot_id: String) -> void:
 		# ---------------- Chapter 2 (4호차) ----------------
 		"menu_board":
 			modal.open_menu_view()
+		"silver_cabinet":
+			modal.open_silver_scale_view()
 		"tea_bar":
 			modal.open_water_jug_view()
 		"tea_tables":
@@ -681,6 +691,8 @@ func _dispatch_hotspot(hotspot_id: String) -> void:
 				_show_dialogue("마들렌", "\"잠시만요 손님! 생일 케이크에 촛불이 켜지기 전까지는 다음 칸으로 보내드릴 수 없어요.\"")
 
 		# ---------------- Chapter 3 (3호차) ----------------
+		"greenhouse_bed":
+			modal.open_flower_logic_view()
 		"paint_table":
 			modal.open_color_mix_view()
 		"gramophone":
@@ -752,6 +764,9 @@ func _handle_validator_click() -> void:
 
 
 func _handle_madeleine_click() -> void:
+	if GameState.has_flag("ch2_cake_served") and not GameState.has_flag("ch2_deduction_done"):
+		modal.open_ch2_deduction_view()
+		return
 	if GameState.has_flag("ch2_cake_served"):
 		_show_dialogue("마들렌", "\"따뜻한 촛불을 보니 잊었던 웃음소리가 떠오르는 것 같아요. 오른쪽 4호차 문을 열어두었답니다!\"")
 		return
@@ -791,6 +806,9 @@ func _handle_star_mirror_click() -> void:
 
 
 func _handle_luna_click() -> void:
+	if GameState.has_flag("ch3_portrait_done") and not GameState.has_flag("ch3_deduction_done"):
+		modal.open_ch3_deduction_view()
+		return
 	if GameState.has_flag("ch3_portrait_done"):
 		_show_dialogue("루나", "\"따뜻한 미소가 돌아왔어요. 2호차 편지 보관칸에서 부엉이 차장님이 기다리고 있을 거예요.\"")
 		return

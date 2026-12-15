@@ -233,6 +233,7 @@ class TeaLogicPuzzle extends VBoxContainer:
 			GameState.remove_item("golden_tea_pot")
 			GameState.set_flag("ch2_tea_solved", true)
 			GameState.add_item("dumbwaiter_handle")
+			GameState.add_clue("4호차 주문서 추리: A(로즈+마카롱), B(얼그레이+스콘), C(카모마일+타르트)")
 			GameState.say("마들렌", "\"어머, 홍차와 디저트 페어링이 완벽해요! 감사해요, 이 [덤웨이터 핸들]로 오른쪽 승강기를 수리해 케이크를 올려주시겠어요?\"")
 			if on_done.is_valid():
 				on_done.call()
@@ -471,8 +472,7 @@ class CandleLightsPuzzle extends VBoxContainer:
 		if not lit.has(false):
 			GameState.remove_item("lit_cake")
 			GameState.set_flag("ch2_cake_served", true)
-			GameState.set_flag("ch2_door_unlocked", true)
-			GameState.say("나레이션", "다섯 개의 촛불이 모두 켜진 순간, 누군가와 나란히 앉아 생일 노래를 부르던 따뜻한 기억이 되살아났다! 딸깍— 4호차 출구 문이 열렸다!")
+			GameState.say("나레이션", "다섯 개의 촛불이 모두 켜진 순간, 마들렌이 조용히 속삭이며 질문을 건넸다.")
 			if on_done.is_valid():
 				on_done.call()
 
@@ -481,8 +481,7 @@ class CandleLightsPuzzle extends VBoxContainer:
 		_refresh()
 		GameState.remove_item("lit_cake")
 		GameState.set_flag("ch2_cake_served", true)
-		GameState.set_flag("ch2_door_unlocked", true)
-		GameState.say("DEBUG (정답)", "5-촛불 라이트온 최단 해법: 3번(가운데) → 2번 → 5번 클릭! 즉시 클리어!")
+		GameState.say("DEBUG (정답)", "5-촛불 라이트온 클리어! 4호차 진실 확인으로 넘어갑니다.")
 		if on_done.is_valid():
 			on_done.call()
 

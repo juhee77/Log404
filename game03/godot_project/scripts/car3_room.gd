@@ -32,6 +32,10 @@ const HOTSPOTS: Dictionary = {
 		"rect": Rect2(160, 350, 290, 250),
 		"label": "물감 팔레트 테이블"
 	},
+	"greenhouse_bed": {
+		"rect": Rect2(465, 430, 150, 170),
+		"label": "온실 화단 (별꽃 배열)"
+	},
 	"gramophone": {
 		"rect": Rect2(630, 310, 210, 290),
 		"label": "빈티지 황동 축음기"
@@ -188,6 +192,7 @@ func _draw() -> void:
 		_draw_moonlight_shafts()
 		_draw_hanging_baskets()
 		_draw_star_vines_and_planters()
+		_draw_greenhouse_bed()
 		_draw_paint_table()
 		_draw_gramophone()
 		_draw_easel_and_luna()
@@ -229,6 +234,7 @@ func _draw_textured_overlays() -> void:
 
 func _get_hotspot_status(id: String) -> String:
 	match id:
+		"greenhouse_bed": return "done" if GameState.has_flag("ch3_flowers_solved") else "ready"
 		"paint_table": return "done" if GameState.has_flag("ch3_paint_mixed") else "ready"
 		"gramophone": return "done" if GameState.has_flag("ch3_melody_solved") else "ready"
 		"star_mirror":
@@ -244,6 +250,19 @@ func _get_hotspot_status(id: String) -> String:
 # ==============================================================================
 # 1. 아르누보 빅토리아 유리 온실 (은하수 · 오로라 · 유성 · 로즈 아치 · 대리석 바닥)
 # ==============================================================================
+func _draw_greenhouse_bed() -> void:
+	var r := _get_hotspot_rect("greenhouse_bed")
+	draw_rect(r, Color("#1A2E22"))
+	draw_rect(r, Color("#D4AF37"), false, 2.5)
+	draw_rect(Rect2(r.position.x + 8, r.position.y + 42, r.size.x - 16, r.size.y - 50), Color("#3F2A1D"))
+	var cols: Array[Color] = [Color("#93C5FD"), Color("#FACC15"), Color("#38BDF8")]
+	for i in range(3):
+		var fx := r.position.x + 32.0 + float(i) * 42.0
+		var fy := r.position.y + 62.0
+		draw_line(Vector2(fx, fy + 38), Vector2(fx, fy), Color("#22C55E"), 3.0)
+		draw_circle(Vector2(fx, fy), 11.0, Color("#4ADE80") if GameState.has_flag("ch3_flowers_solved") else cols[i])
+
+
 func _draw_glass_greenhouse_shell() -> void:
 	_draw_v_gradient_rect(Rect2(0, 0, ROOM_WIDTH, 392), Color("#05091B"), Color("#182756"))
 

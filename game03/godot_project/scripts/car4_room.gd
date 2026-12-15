@@ -32,6 +32,10 @@ const HOTSPOTS: Dictionary = {
 		"rect": Rect2(140, 175, 195, 225),
 		"label": "벽면 주문서 게시판"
 	},
+	"silver_cabinet": {
+		"rect": Rect2(140, 420, 200, 175),
+		"label": "은기 수납장 (저울 퍼즐)"
+	},
 	"tea_bar": {
 		"rect": Rect2(380, 320, 270, 270),
 		"label": "황동 티 바 (홍차 선반)"
@@ -190,6 +194,7 @@ func _draw() -> void:
 		_draw_dining_architecture()
 		_draw_dining_windows()
 		_draw_menu_board()
+		_draw_silver_cabinet()
 		_draw_tea_bar()
 		_draw_tea_tables()
 		_draw_chef_madeleine()
@@ -230,6 +235,7 @@ func _draw_textured_overlays() -> void:
 
 func _get_hotspot_status(id: String) -> String:
 	match id:
+		"silver_cabinet": return "done" if GameState.has_flag("ch2_scale_solved") else "ready"
 		"tea_bar": return "done" if GameState.has_flag("ch2_tea_brewed") else "ready"
 		"tea_tables":
 			if GameState.has_flag("ch2_tea_solved"): return "done"
@@ -296,6 +302,19 @@ func _draw_dining_architecture() -> void:
 # ==============================================================================
 # 2. 식당칸 별바다 창문 2개
 # ==============================================================================
+func _draw_silver_cabinet() -> void:
+	var r := _get_hotspot_rect("silver_cabinet")
+	draw_rect(r, Color("#2D1B14"))
+	draw_rect(r, Color("#D4AF37"), false, 3.0)
+	draw_rect(r.grow(-10), Color("#3F251B"))
+	for i in range(5):
+		var cx := r.position.x + 28.0 + float(i) * 36.0
+		var cy := r.position.y + 88.0
+		var col := Color("#4ADE80") if (i == 3 and GameState.has_flag("ch2_scale_solved")) else Color("#CBD5E1")
+		draw_rect(Rect2(cx - 10, cy, 20, 18), col)
+		draw_arc(Vector2(cx + 10, cy + 9), 5.0, -PI * 0.5, PI * 0.5, 8, col, 2.0)
+
+
 func _draw_dining_windows() -> void:
 	for wx in [730.0, 1110.0]:
 		var win := Rect2(wx, 134, 330, 224)

@@ -574,8 +574,39 @@ func open_candle_puzzle_view() -> void:
 	title_label.text = "생일 케이크 — 5개 별빛 촛불 점화"
 
 	var game := Ch2Puzzles.CandleLightsPuzzle.new()
+	game.on_done = open_ch2_deduction_view
+	content_box.add_child(game)
+	visible = true
+
+
+func open_silver_scale_view() -> void:
+	current_mode = "silver_scale"
+	_clear_content()
+	title_label.text = "은기 수납장 — 5개 은찻잔 양팔 저울 추리"
+
+	if GameState.has_flag("ch2_scale_solved"):
+		var done := Label.new()
+		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		done.add_theme_font_size_override("font_size", 22)
+		done.text = "4번 은찻잔에서 비밀 기억 조각 [금이 간 생일 초대장]을 이미 찾았습니다."
+		content_box.add_child(done)
+		visible = true
+		return
+
+	var game := ExpansionPuzzles.SilverwareScalePuzzle.new()
 	game.on_done = close_modal
 	content_box.add_child(game)
+	visible = true
+
+
+func open_ch2_deduction_view() -> void:
+	current_mode = "ch2_deduction"
+	_clear_content()
+	title_label.text = "4호차 진실 확인 — 생일 케이크의 기억"
+
+	var view := ExpansionPuzzles.Ch2DeductionView.new()
+	view.on_done = close_modal
+	content_box.add_child(view)
 	visible = true
 
 
@@ -664,8 +695,29 @@ func open_portrait_swap_view() -> void:
 	title_label.text = "루나의 이젤 — 3×3 초상화 조각 맞추기"
 
 	var game := Ch3Puzzles.PortraitSwapPuzzle.new()
-	game.on_done = close_modal
+	game.on_done = open_ch3_deduction_view
 	content_box.add_child(game)
+	visible = true
+
+
+func open_flower_logic_view() -> void:
+	current_mode = "flower_logic"
+	_clear_content()
+	title_label.text = "온실 화단 — 3×3 별꽃 배열 퍼즐"
+
+	var game := ExpansionPuzzles.StarFlowerLogicPuzzle.new()
+	content_box.add_child(game)
+	visible = true
+
+
+func open_ch3_deduction_view() -> void:
+	current_mode = "ch3_deduction"
+	_clear_content()
+	title_label.text = "3호차 진실 확인 — 잊혀진 얼굴과 온실"
+
+	var view := ExpansionPuzzles.Ch3DeductionView.new()
+	view.on_done = close_modal
+	content_box.add_child(view)
 	visible = true
 
 
