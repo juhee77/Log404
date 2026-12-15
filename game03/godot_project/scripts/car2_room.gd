@@ -31,6 +31,10 @@ const HOTSPOTS: Dictionary = {
 		"rect": Rect2(140, 145, 340, 425),
 		"label": "우편물 분류 선반 (4개 객차 우편함)"
 	},
+	"archive_safe": {
+		"rect": Rect2(620, 150, 280, 175),
+		"label": "황동 소인 금고 (암호 퍼즐)"
+	},
 	"telegraph_desk": {
 		"rect": Rect2(605, 345, 330, 255),
 		"label": "은행가 램프 & 황동 전신기 책상"
@@ -174,6 +178,7 @@ func _draw() -> void:
 	else:
 		_draw_archive_architecture()
 		_draw_mail_rack()
+		_draw_archive_safe()
 		_draw_telegraph_desk()
 		_draw_memory_jars_cabinet()
 		_draw_owl_conductor()
@@ -213,6 +218,7 @@ func _draw_textured_overlays() -> void:
 
 func _get_hotspot_status(id: String) -> String:
 	match id:
+		"archive_safe": return "done" if GameState.has_flag("ch4_safe_solved") else "ready"
 		"mail_rack": return "done" if GameState.has_flag("ch4_mail_sorted") else "ready"
 		"telegraph_desk":
 			if GameState.has_flag("ch4_morse_solved"): return "done"
@@ -230,6 +236,20 @@ func _get_hotspot_status(id: String) -> String:
 # ==============================================================================
 # 1. 빈티지 우편·보관칸 건축 (월넛 서재 벽면, 아치형 황동 프레임, 원근 바닥 & 러그)
 # ==============================================================================
+func _draw_archive_safe() -> void:
+	var r := _get_hotspot_rect("archive_safe")
+	draw_rect(r, Color("#241913"))
+	draw_rect(r, Color("#D4AF37"), false, 3.0)
+	draw_rect(r.grow(-10), Color("#1A120E"))
+	var wheel_c := r.get_center()
+	var col := Color("#4ADE80") if GameState.has_flag("ch4_safe_solved") else Color("#FDE68A")
+	draw_circle(wheel_c, 34.0, Color("#452716"))
+	draw_arc(wheel_c, 34.0, 0.0, TAU, 24, col, 3.0)
+	for i in range(4):
+		var a := float(i) * PI * 0.5
+		draw_line(wheel_c, wheel_c + Vector2(cos(a), sin(a)) * 28.0, col, 3.0)
+
+
 func _draw_archive_architecture() -> void:
 	_draw_v_gradient_rect(Rect2(0, 0, ROOM_WIDTH, 114), Color("#17100B"), Color("#2B1C12"))
 	for x in range(110, int(ROOM_WIDTH), 260):

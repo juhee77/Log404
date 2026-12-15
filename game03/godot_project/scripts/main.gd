@@ -214,7 +214,12 @@ func _debug_advance_chapter() -> void:
 			GameState.add_item("true_ticket")
 			_show_dialogue("DEBUG (Ch.4)", "3단계 완료: 기억의 유리병 4쌍 매칭 & 편지+설계도 조합 → 진짜 승차권(노아) 지급")
 		elif not GameState.has_flag("ch4_door_unlocked"):
-			modal.open_truth_cutscene_view()
+			GameState.set_flag("ch4_safe_solved", true)
+			GameState.add_secret_relic("relic_4")
+			if not GameState.has_flag("ch4_truth_seen"):
+				modal.open_truth_cutscene_view()
+			else:
+				modal.open_conductor_interrogation_view()
 		else:
 			modal.open_ch4_clear_view()
 	else:
@@ -709,6 +714,8 @@ func _dispatch_hotspot(hotspot_id: String) -> void:
 				_show_dialogue("루나", "\"초상화의 얼굴이 아직 비어 있어요... 그림이 완성되면 3호차 문이 열릴 거예요.\"")
 
 		# ---------------- Chapter 4 (2호차) ----------------
+		"archive_safe":
+			modal.open_archive_safe_view()
 		"mail_rack":
 			modal.open_mail_sort_view()
 		"telegraph_desk":
@@ -841,6 +848,9 @@ func _handle_memory_jars_click() -> void:
 
 
 func _handle_owl_conductor_click() -> void:
+	if GameState.has_flag("ch4_truth_seen") and not GameState.has_flag("ch4_interrogation_done"):
+		modal.open_conductor_interrogation_view()
+		return
 	if GameState.has_flag("ch4_truth_seen"):
 		_show_dialogue("부엉이 차장", "\"이제 마지막 1호차 [별빛 오르골 기관실]이 기다리고 있습니다, 노아 님. 오른쪽 문으로 나아가십시오.\"")
 		return

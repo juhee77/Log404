@@ -806,8 +806,39 @@ func open_truth_cutscene_view() -> void:
 	title_label.text = "부치지 못한 편지와 야간열차의 진실"
 
 	var cut := Ch4Puzzles.TruthStoryCutscene.new()
-	cut.on_done = close_modal
+	cut.on_done = open_conductor_interrogation_view
 	content_box.add_child(cut)
+	visible = true
+
+
+func open_archive_safe_view() -> void:
+	current_mode = "archive_safe"
+	_clear_content()
+	title_label.text = "황동 소인 금고 — 연대기 4자리 암호"
+
+	if GameState.has_flag("ch4_safe_solved"):
+		var done := Label.new()
+		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		done.add_theme_font_size_override("font_size", 22)
+		done.text = "금고 [1204]는 이미 열려 있으며 [에리의 마지막 엽서]를 회수했습니다."
+		content_box.add_child(done)
+		visible = true
+		return
+
+	var game := Ch4Expansion.ArchiveSafePuzzle.new()
+	game.on_done = close_modal
+	content_box.add_child(game)
+	visible = true
+
+
+func open_conductor_interrogation_view() -> void:
+	current_mode = "ch4_interrogation"
+	_clear_content()
+	title_label.text = "부엉이 차장 — 2호차 최종 진실 심문"
+
+	var view := Ch4Expansion.ConductorInterrogationView.new()
+	view.on_done = close_modal
+	content_box.add_child(view)
 	visible = true
 
 

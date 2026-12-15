@@ -375,8 +375,7 @@ class TruthStoryCutscene extends VBoxContainer:
 	func _complete() -> void:
 		GameState.remove_item("true_ticket")
 		GameState.set_flag("ch4_truth_seen", true)
-		GameState.set_flag("ch4_door_unlocked", true)
-		GameState.say("부엉이 차장", "\"승차권 확인을 마쳤습니다, 노아 님. 마지막 1호차 [별빛 오르골 기관실]의 문을 열어두겠습니다.\"")
+		GameState.say("부엉이 차장", "\"진실을 마주하셨군요, 노아 님. 기관실로 들어가기 전 마지막 세 가지 물음에 답해주시겠습니까?\"")
 		if on_done.is_valid():
 			on_done.call()
 
