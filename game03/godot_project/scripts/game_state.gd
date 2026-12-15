@@ -5,8 +5,37 @@ signal selection_changed(selected_id: String)
 signal flag_changed(flag_name: String, value: bool)
 signal dialogue_requested(speaker: String, text: String)
 signal chapter_changed(chapter_num: int)
+signal casebook_changed
 
 const SAVE_PATH: String = "user://save_game03.json"
+
+const SECRET_RELIC_CATALOG: Dictionary = {
+	"relic_1": {
+		"name": "부러진 별빛 만년필",
+		"car": "5호차",
+		"lore": "창문 별자리 '4' 아래 창틀 틈에서 발견. 펜촉에 'To N.' 각인이 희미하게 남아 있다."
+	},
+	"relic_2": {
+		"name": "금이 간 생일 초대장",
+		"car": "4호차",
+		"lore": "가벼운 4번 은찻잔 아래 숨겨진 초대장. '노아와 에리의 12번째 생일 파티'라 적혀 있다."
+	},
+	"relic_3": {
+		"name": "마른 은방울꽃 책갈피",
+		"car": "3호차",
+		"lore": "온실 화단에서 피어난 꽃갈피. 뒷면에 '비가 그치면 다시 함께 그리자'라는 글씨가 보인다."
+	},
+	"relic_4": {
+		"name": "에리의 마지막 엽서",
+		"car": "2호차",
+		"lore": "보관 금고 [1204] 안에서 찾은 엽서. '오르골이 멈춰도 새벽 04:05의 아침은 온단다.'"
+	},
+	"relic_5": {
+		"name": "티크의 깨진 황금 깃털",
+		"car": "1호차",
+		"lore": "증기 압력 밸브 틈에 끼어 있던 황동 참새의 첫 깃털. 두 아이의 약속을 지켜낸 증표."
+	}
+}
 
 const ITEM_CATALOG: Dictionary = {
 	# Chapter 1 (5호차)
@@ -116,6 +145,10 @@ var inventory: Array[String] = []
 var selected_item_id: String = ""
 var flags: Dictionary = {}
 var endings_unlocked: Array[String] = []
+var secret_relics: Array[String] = []
+var clues_found: Array[String] = []
+var empathy_score: int = 0
+var oblivion_score: int = 0
 
 
 func _ready() -> void:
@@ -152,37 +185,48 @@ func _init_flags() -> void:
 	flags = {
 		# Chapter 1
 		"ch1_prologue_seen": false,
+		"ch1_constellation_done": false,
+		"ch1_watch_aligned": false,
 		"coat_searched": false,
 		"tick_joined": false,
 		"mirror_wiped": false,
 		"suitcase_opened": false,
 		"validator_wound": false,
+		"ch1_deduction_done": false,
 		"door_unlocked": false,
 		"chapter_cleared": false,
 		# Chapter 2
+		"ch2_scale_solved": false,
 		"ch2_tea_brewed": false,
 		"ch2_tea_solved": false,
 		"ch2_dumbwaiter_used": false,
 		"ch2_cake_served": false,
+		"ch2_deduction_done": false,
 		"ch2_door_unlocked": false,
 		"ch2_cleared": false,
 		# Chapter 3
 		"ch3_paint_mixed": false,
+		"ch3_flowers_solved": false,
 		"ch3_melody_solved": false,
 		"ch3_mirror_solved": false,
 		"ch3_portrait_done": false,
+		"ch3_deduction_done": false,
 		"ch3_door_unlocked": false,
 		"ch3_cleared": false,
 		# Chapter 4
 		"ch4_mail_sorted": false,
+		"ch4_safe_solved": false,
 		"ch4_morse_solved": false,
 		"ch4_jars_matched": false,
 		"ch4_truth_seen": false,
+		"ch4_interrogation_done": false,
 		"ch4_door_unlocked": false,
 		"ch4_cleared": false,
 		# Chapter 5 (최종장)
 		"ch5_relics_aligned": false,
+		"ch5_valves_solved": false,
 		"ch5_gears_synced": false,
+		"ch5_truth_deduced": false,
 		"ch5_time_advanced": false,
 		"ch5_ending_reached": false
 	}
@@ -193,11 +237,50 @@ func start_chapter(chapter_num: int) -> void:
 	inventory = []
 	selected_item_id = ""
 	_init_flags()
+	if chapter_num == 1:
+		secret_relics = []
+		clues_found = []
+		empathy_score = 0
+		oblivion_score = 0
 	if chapter_num >= 2:
 		flags["tick_joined"] = true
 	inventory_changed.emit(inventory.duplicate())
 	selection_changed.emit(selected_item_id)
+	casebook_changed.emit()
 	chapter_changed.emit(current_chapter)
+	save_progress()
+
+
+func add_clue(clue_text: String) -> void:
+	if clue_text == "" or clues_found.has(clue_text):
+		return
+	var next_c: Array[String] = clues_found.duplicate()
+	next_c.append(clue_text)
+	clues_found = next_c
+	casebook_changed.emit()
+	save_progress()
+
+
+func add_secret_relic(relic_id: String) -> void:
+	if not SECRET_RELIC_CATALOG.has(relic_id) or secret_relics.has(relic_id):
+		return
+	var next_r: Array[String] = secret_relics.duplicate()
+	next_r.append(relic_id)
+	secret_relics = next_r
+	var info: Dictionary = SECRET_RELIC_CATALOG[relic_id]
+	add_clue("[%s 비밀 조각] %s — %s" % [str(info["car"]), str(info["name"]), str(info["lore"])])
+	if has_node("/root/SoundManager"):
+		get_node("/root/SoundManager").call("play_item")
+	casebook_changed.emit()
+	save_progress()
+
+
+func record_choice(kind: String) -> void:
+	if kind == "empathy":
+		empathy_score += 1
+	elif kind == "oblivion":
+		oblivion_score += 1
+	casebook_changed.emit()
 	save_progress()
 
 
@@ -207,11 +290,15 @@ func has_save_file() -> bool:
 
 func save_progress() -> void:
 	var payload: Dictionary = {
-		"version": 1,
+		"version": 2,
 		"current_chapter": current_chapter,
 		"inventory": inventory,
 		"flags": flags,
-		"endings_unlocked": endings_unlocked
+		"endings_unlocked": endings_unlocked,
+		"secret_relics": secret_relics,
+		"clues_found": clues_found,
+		"empathy_score": empathy_score,
+		"oblivion_score": oblivion_score
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file != null:
@@ -242,9 +329,22 @@ func load_progress() -> bool:
 		var code := str(e)
 		if not endings_unlocked.has(code):
 			endings_unlocked.append(code)
+	var saved_relics: Array = parsed.get("secret_relics", [])
+	secret_relics = []
+	for r in saved_relics:
+		var rid := str(r)
+		if not secret_relics.has(rid):
+			secret_relics.append(rid)
+	var saved_clues: Array = parsed.get("clues_found", [])
+	clues_found = []
+	for c in saved_clues:
+		clues_found.append(str(c))
+	empathy_score = int(parsed.get("empathy_score", 0))
+	oblivion_score = int(parsed.get("oblivion_score", 0))
 	selected_item_id = ""
 	inventory_changed.emit(inventory.duplicate())
 	selection_changed.emit(selected_item_id)
+	casebook_changed.emit()
 	chapter_changed.emit(current_chapter)
 	return true
 

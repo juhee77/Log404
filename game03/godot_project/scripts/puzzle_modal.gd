@@ -866,3 +866,13 @@ func open_final_choice_view() -> void:
 	view.on_done = close_modal
 	content_box.add_child(view)
 	visible = true
+
+
+func open_casebook_view() -> void:
+	current_mode = "casebook"
+	_clear_content()
+	title_label.text = "노아의 추리 수첩 & 비밀 기억 도감"
+
+	var view := CasebookView.new()
+	content_box.add_child(view)
+	visible = true

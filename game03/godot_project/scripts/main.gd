@@ -263,6 +263,16 @@ func _build_hud() -> void:
 	hover_label.text = ""
 	top_bar.add_child(hover_label)
 
+	var casebook_btn := Button.new()
+	casebook_btn.text = "수첩"
+	casebook_btn.tooltip_text = "단서 수첩 · 비밀 조각 · 엔딩 도감"
+	casebook_btn.custom_minimum_size = Vector2(66, 40)
+	casebook_btn.pressed.connect(func():
+		SoundManager.play_click()
+		modal.open_casebook_view()
+	)
+	top_bar.add_child(casebook_btn)
+
 	tick_hint_btn = Button.new()
 	tick_hint_btn.text = "★ 힌트"
 	tick_hint_btn.custom_minimum_size = Vector2(98, 40)

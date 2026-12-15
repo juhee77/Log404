@@ -45,7 +45,7 @@ func refresh_continue_button() -> void:
 	if endings_lbl != null:
 		var cnt := GameState.endings_unlocked.size()
 		endings_lbl.visible = cnt > 0
-		endings_lbl.text = "✦ 수집한 엔딩: %d / 2 (%s) ✦" % [cnt, ", ".join(GameState.endings_unlocked)]
+		endings_lbl.text = "✦ 수집한 엔딩: %d / 5 (%s) ✦" % [cnt, ", ".join(GameState.endings_unlocked)]
 
 
 func _draw() -> void:
