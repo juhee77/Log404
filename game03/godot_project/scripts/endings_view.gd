@@ -211,16 +211,16 @@ class FiveEndingChoiceView extends VBoxContainer:
 		cstyle.border_color = Color("#D4AF37")
 		cstyle.set_border_width_all(3)
 		cstyle.set_corner_radius_all(10)
-		cstyle.set_content_margin_all(14)
+		cstyle.set_content_margin_all(10)
 		card.add_theme_stylebox_override("panel", cstyle)
 		add_child(card)
 
 		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 8)
+		col.add_theme_constant_override("separation", 6)
 		card.add_child(col)
 
 		title_lbl = Label.new()
-		title_lbl.add_theme_font_size_override("font_size", 22)
+		title_lbl.add_theme_font_size_override("font_size", 21)
 		title_lbl.add_theme_color_override("font_color", Color("#92400E"))
 		col.add_child(title_lbl)
 
@@ -231,7 +231,7 @@ class FiveEndingChoiceView extends VBoxContainer:
 		col.add_child(body_lbl)
 
 		action_box = VBoxContainer.new()
-		action_box.add_theme_constant_override("separation", 6)
+		action_box.add_theme_constant_override("separation", 8)
 		add_child(action_box)
 
 		_show_choice()
@@ -249,12 +249,12 @@ class FiveEndingChoiceView extends VBoxContainer:
 		status_lbl.text = "비밀 기억: %d/5  ·  공감: %d  ·  망각: %d  ·  수집 엔딩: %d/5" % [relic_cnt, emp, obl, GameState.endings_unlocked.size()]
 
 		title_lbl.text = "🐦 태엽 참새 '티크'의 마지막 물음"
-		body_lbl.text = "\"노아, 오르골이 다시 노래하기 시작했어. 지금까지 네가 모은 기억과 마음의 무게에 따라 404호의 종착역이 갈라질 거야. 어떤 내일을 선택할래?\""
+		body_lbl.text = "\"노아, 오르골이 다시 노래하기 시작했어. 모은 기억과 마음의 무게에 따라 404호의 종착역이 갈라질 거야. 어떤 내일을 선택할래?\""
 
 		if relic_cnt >= 5 and not truth_ok:
 			var t_btn := Button.new()
-			t_btn.text = "✨ [5개 비밀 조각 완성!] 숨겨진 최종 진실 추리하기"
-			t_btn.custom_minimum_size = Vector2(520, 42)
+			t_btn.text = "✨ [5개 비밀 조각 완성!] 최종 진실 추리하기 ▶"
+			t_btn.custom_minimum_size = Vector2(552, 40)
 			t_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			t_btn.modulate = Color("#FEF08A")
 			t_btn.pressed.connect(func():
@@ -263,29 +263,48 @@ class FiveEndingChoiceView extends VBoxContainer:
 			)
 			action_box.add_child(t_btn)
 
-		_add_end_btn("🌙 [엔딩 A] 시계를 04:04에 멈추고 별빛 열차에 남기", true, _show_ending_a)
-		_add_end_btn("🌅 [엔딩 B] 태엽을 감아 새벽 04:05의 아침으로 깨어나기", true, _show_ending_b)
-		_add_end_btn(
-			"🕯️ [엔딩 C] 망각의 종착역 (차가운 평온)" if obl >= 2 else "🔒 [엔딩 C] 망각 선택 2회 이상 필요 (%d/2)" % obl,
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 8)
+		action_box.add_child(grid)
+
+		_add_grid_btn(grid, "🌙 [A] 영원한 04:04 안식", true, _show_ending_a)
+		_add_grid_btn(grid, "🌅 [B] 새벽 04:05 아침으로", true, _show_ending_b)
+		_add_grid_btn(
+			grid,
+			"🕯️ [C] 망각의 종착역" if obl >= 2 else "🔒 [C] 망각 2회 필요 (%d/2)" % obl,
 			obl >= 2,
 			_show_ending_c
 		)
-		_add_end_btn(
-			"✨ [트루 엔딩 D] 새벽 04:05, 너와 나눈 별빛" if truth_ok else "🔒 [트루 엔딩 D] 비밀 기억 5개(%d/5) + 최종 진실 추리 필요" % relic_cnt,
+		_add_grid_btn(
+			grid,
+			"✨ [D] 트루: 너와 나눈 별빛" if truth_ok else "🔒 [D] 비밀 5개+진실 (%d/5)" % relic_cnt,
 			truth_ok,
 			_show_ending_d
 		)
+
 		_add_end_btn(
-			"🚂 [시크릿 엔딩 E] 404호의 새로운 별빛 차장" if (truth_ok and emp >= 3) else "🔒 [시크릿 엔딩 E] 진실 추리 + 공감 3회 이상 필요 (%d/3)" % emp,
+			"🚂 [시크릿 엔딩 E] 404호의 새로운 별빛 차장" if (truth_ok and emp >= 3) else "🔒 [시크릿 E] 진실 추리 + 공감 3회 필요 (%d/3)" % emp,
 			truth_ok and emp >= 3,
 			_show_ending_e
 		)
+
+	func _add_grid_btn(parent: GridContainer, label_txt: String, unlocked: bool, cb: Callable) -> void:
+		var btn := Button.new()
+		btn.text = label_txt
+		btn.disabled = not unlocked
+		btn.custom_minimum_size = Vector2(271, 46)
+		btn.add_theme_font_size_override("font_size", 18)
+		btn.pressed.connect(cb)
+		parent.add_child(btn)
 
 	func _add_end_btn(label_txt: String, unlocked: bool, cb: Callable) -> void:
 		var btn := Button.new()
 		btn.text = label_txt
 		btn.disabled = not unlocked
-		btn.custom_minimum_size = Vector2(540, 40)
+		btn.custom_minimum_size = Vector2(552, 46)
 		btn.add_theme_font_size_override("font_size", 18)
 		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		btn.pressed.connect(cb)
