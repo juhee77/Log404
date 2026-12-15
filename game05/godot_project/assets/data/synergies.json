@@ -1,0 +1,222 @@
+{
+  "evolutions": [
+    {
+      "id": "heart_tree",
+      "name": "404 세계수 묘목",
+      "tier": 2,
+      "ingredients": ["hollow_oak", "glow_lantern_mushroom", "dew_pond"],
+      "bonus_score": 5,
+      "formula_text": "고목쉼터 + 버섯등불 + 이슬연못 → 404 세계수 묘목"
+    },
+    {
+      "id": "aurora_sanctuary",
+      "name": "오로라 수정 정원",
+      "tier": 2,
+      "ingredients": ["starlight_cave", "moon_blossom"],
+      "bonus_score": 4,
+      "formula_text": "수정동굴 + 달빛화원 → 오로라 수정 정원"
+    },
+    {
+      "id": "galaxy_mirror_lake",
+      "name": "은하수 거울 호수",
+      "tier": 2,
+      "ingredients": ["dew_pond", "crystal"],
+      "bonus_score": 4,
+      "formula_text": "이슬연못 + 별가루 수정 → 은하수 거울 호수"
+    },
+    {
+      "id": "fairy_cottage",
+      "name": "작은 요정 오두막",
+      "tier": 2,
+      "ingredients": ["wood", "wildflower_meadow", "moss"],
+      "bonus_score": 4,
+      "formula_text": "들꽃초원 + 고목 + 이끼 → 작은 요정 오두막"
+    },
+    {
+      "id": "glow_lantern_mushroom",
+      "name": "발광 버섯 등불",
+      "tier": 1,
+      "ingredients": ["mushroom", "mushroom", "wood"],
+      "bonus_score": 3,
+      "formula_text": "버섯 + 버섯 + 고목 → 발광 버섯 등불"
+    },
+    {
+      "id": "starlight_cave",
+      "name": "별빛 수정 동굴",
+      "tier": 1,
+      "ingredients": ["crystal", "pebble", "pebble"],
+      "bonus_score": 3,
+      "formula_text": "수정 + 조약돌 + 조약돌 → 별빛 수정 동굴"
+    },
+    {
+      "id": "moon_blossom",
+      "name": "달빛꽃 화원",
+      "tier": 1,
+      "ingredients": ["crystal", "moss", "water"],
+      "bonus_score": 3,
+      "formula_text": "수정 + 이끼 + 물방울 → 달빛꽃 화원"
+    },
+    {
+      "id": "dew_pond",
+      "name": "이슬 연못",
+      "tier": 1,
+      "ingredients": ["moss", "water", "water"],
+      "bonus_score": 2,
+      "formula_text": "이끼 + 물방울 + 물방울 → 이슬 연못"
+    },
+    {
+      "id": "wildflower_meadow",
+      "name": "들꽃 초원",
+      "tier": 1,
+      "ingredients": ["moss", "moss", "moss"],
+      "bonus_score": 2,
+      "formula_text": "이끼 + 이끼 + 이끼 → 들꽃 초원"
+    },
+    {
+      "id": "mushroom_grove",
+      "name": "붉은 버섯 군락",
+      "tier": 1,
+      "ingredients": ["mushroom", "mushroom", "water"],
+      "bonus_score": 2,
+      "formula_text": "버섯 + 버섯 + 물방울 → 붉은 버섯 군락"
+    },
+    {
+      "id": "mossy_arch",
+      "name": "이끼 돌다리",
+      "tier": 1,
+      "ingredients": ["pebble", "moss", "water"],
+      "bonus_score": 2,
+      "formula_text": "조약돌 + 이끼 + 물방울 → 이끼 돌다리"
+    },
+    {
+      "id": "hollow_oak",
+      "name": "이끼 고목 쉼터",
+      "tier": 1,
+      "ingredients": ["wood", "wood", "moss"],
+      "bonus_score": 2,
+      "formula_text": "고목 + 고목 + 이끼 → 이끼 고목 쉼터"
+    }
+  ],
+  "spirits": [
+    {
+      "id": "dew_snail",
+      "name": "초록 이슬 달팽이",
+      "color": "#86EFAC",
+      "accent_color": "#FDE68A",
+      "flavor": "이슬 연못 가장자리를 느긋하게 산책하는 유리 껍데기 달팽이.",
+      "condition_text": "이슬 연못 + (이끼 / 들꽃초원 / 이끼다리)",
+      "required_all": ["dew_pond"],
+      "required_any": ["moss", "wildflower_meadow", "mossy_arch"]
+    },
+    {
+      "id": "firefly_trio",
+      "name": "반딧불 요정 3총사",
+      "color": "#FEF08A",
+      "accent_color": "#86EFAC",
+      "flavor": "버섯 등불과 들꽃 사이를 춤추며 노란 별가루를 뿌리는 세 요정.",
+      "condition_text": "발광 버섯 등불 + 들꽃 초원",
+      "required_all": ["glow_lantern_mushroom", "wildflower_meadow"],
+      "required_any": []
+    },
+    {
+      "id": "acorn_squirrel",
+      "name": "도토리 모자 다람쥐",
+      "color": "#D97706",
+      "accent_color": "#FEF3C7",
+      "flavor": "요정 오두막 처마 아래에서 도토리 차를 끓여 먹는 작은 다람쥐.",
+      "condition_text": "작은 요정 오두막",
+      "required_all": ["fairy_cottage"],
+      "required_any": []
+    },
+    {
+      "id": "galaxy_paper_boat",
+      "name": "은하수 종이배",
+      "color": "#E0F2FE",
+      "accent_color": "#C084FC",
+      "flavor": "거울 호수 위 별빛 물결을 따라 스스로 항해하는 작은 종이배.",
+      "condition_text": "은하수 거울 호수",
+      "required_all": ["galaxy_mirror_lake"],
+      "required_any": []
+    },
+    {
+      "id": "starlight_owl",
+      "name": "작은 별빛 올빼미",
+      "color": "#CBD5E1",
+      "accent_color": "#FDE68A",
+      "flavor": "404호 야간열차 차장님을 닮은 작은 별빛 올빼미.",
+      "condition_text": "별빛 수정 동굴 + (고목 / 고목쉼터 / 열차모형)",
+      "required_all": ["starlight_cave"],
+      "required_any": ["wood", "hollow_oak", "relic_train"]
+    },
+    {
+      "id": "clockwork_ladybug",
+      "name": "황동 태엽 무당벌레",
+      "color": "#F59E0B",
+      "accent_color": "#DC2626",
+      "flavor": "등껍질 속에 미세한 황동 태엽이 똑딱거리는 공방의 작은 친구.",
+      "condition_text": "작은 요정 오두막 + (수정 / 수정동굴 / 회중시계)",
+      "required_all": ["fairy_cottage"],
+      "required_any": ["crystal", "starlight_cave", "relic_clock"]
+    },
+    {
+      "id": "moss_frog",
+      "name": "청이끼 개구리",
+      "color": "#4ADE80",
+      "accent_color": "#38BDF8",
+      "flavor": "이끼 돌다리 위에서 맑은 물방울 소리로 노래하는 작은 개구리.",
+      "condition_text": "이슬 연못 + 이끼 돌다리",
+      "required_all": ["dew_pond", "mossy_arch"],
+      "required_any": []
+    },
+    {
+      "id": "spore_wisp",
+      "name": "버섯 포자 요정",
+      "color": "#FDA4AF",
+      "accent_color": "#FDE047",
+      "flavor": "붉은 버섯 등불 주위를 맴돌며 따뜻한 숨결을 불어넣는 요정.",
+      "condition_text": "붉은 버섯 군락 + 발광 버섯 등불",
+      "required_all": ["mushroom_grove", "glow_lantern_mushroom"],
+      "required_any": []
+    },
+    {
+      "id": "moon_moth",
+      "name": "달빛 비단나방",
+      "color": "#E9D5FF",
+      "accent_color": "#FDE68A",
+      "flavor": "날개 끝에 초승달 무늬가 수놓아진 밤의 수호자 나방.",
+      "condition_text": "달빛꽃 화원 + 별빛 수정 동굴",
+      "required_all": ["moon_blossom", "starlight_cave"],
+      "required_any": []
+    },
+    {
+      "id": "crystal_fox",
+      "name": "수정 꼬리 여우",
+      "color": "#5EEAD4",
+      "accent_color": "#F0ABFC",
+      "flavor": "오로라 정원의 별빛을 먹고 자라 꼬리가 투명하게 빛나는 여우.",
+      "condition_text": "오로라 수정 정원",
+      "required_all": ["aurora_sanctuary"],
+      "required_any": []
+    },
+    {
+      "id": "forest_deer",
+      "name": "이끼 뿔 사슴",
+      "color": "#A7F3D0",
+      "accent_color": "#FDE047",
+      "flavor": "나뭇가지 뿔마다 작은 들꽃이 피어있는 고요한 숲의 정령.",
+      "condition_text": "이끼 고목 쉼터 + 들꽃 초원",
+      "required_all": ["hollow_oak", "wildflower_meadow"],
+      "required_any": []
+    },
+    {
+      "id": "chronicle_sparrow",
+      "name": "404 태엽 참새",
+      "color": "#FDE68A",
+      "accent_color": "#60A5FA",
+      "flavor": "새벽 04시 04분의 기억을 지키는 황동 태엽의 작은 참새.",
+      "condition_text": "404 세계수 묘목",
+      "required_all": ["heart_tree"],
+      "required_any": []
+    }
+  ]
+}

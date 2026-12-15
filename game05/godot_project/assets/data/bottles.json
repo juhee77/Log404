@@ -1,0 +1,479 @@
+{
+  "bottles": [
+    {
+      "id": "bottle_01",
+      "index": 1,
+      "chapter": 1,
+      "name": "작은 약병",
+      "client": "약초상 토끼 마리",
+      "request_text": "작은 유리 약병 속에 첫 이슬 연못과 들꽃 초원을 피워주세요.",
+      "shape": "potion",
+      "default_mood": "dawn_moon",
+      "cells": [[0,0],[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],
+      "fixed_tiles": {},
+      "deck": ["water","water","moss","moss","moss","moss","pebble","wood"],
+      "solution_moves": [
+        {"tile":"water","q":1,"r":0},
+        {"tile":"water","q":0,"r":1},
+        {"tile":"moss","q":0,"r":0},
+        {"tile":"moss","q":1,"r":-1},
+        {"tile":"moss","q":0,"r":-1},
+        {"tile":"moss","q":-1,"r":0},
+        {"tile":"pebble","q":-1,"r":1},
+        {"tile":"wood","q":-1,"r":0}
+      ],
+      "stars": {
+        "star1": {"min_score": 5, "min_evolutions": 1, "min_spirits": 0, "desc": "지형 진화 1회 · 점수 5+"},
+        "star2": {"min_score": 8, "min_evolutions": 2, "min_spirits": 0, "desc": "지형 진화 2회 · 점수 8+"},
+        "star3": {"min_score": 10, "min_evolutions": 2, "min_spirits": 1, "desc": "정령 1종 출현 · 점수 10+"}
+      }
+    },
+    {
+      "id": "bottle_02",
+      "index": 2,
+      "chapter": 1,
+      "name": "딸기 잼병",
+      "client": "제빵사 마들렌",
+      "request_text": "오래된 잼병 안에 붉은 버섯 군락과 따뜻한 버섯 등불을 밝혀주세요.",
+      "shape": "jam_jar",
+      "default_mood": "sunset",
+      "cells": [[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]],
+      "fixed_tiles": {},
+      "deck": ["mushroom","mushroom","water","mushroom","mushroom","wood","moss","pebble","moss"],
+      "solution_moves": [
+        {"tile":"mushroom","q":0,"r":0},
+        {"tile":"mushroom","q":1,"r":0},
+        {"tile":"water","q":0,"r":1},
+        {"tile":"mushroom","q":-1,"r":0},
+        {"tile":"mushroom","q":-1,"r":1},
+        {"tile":"wood","q":0,"r":0},
+        {"tile":"moss","q":1,"r":-1},
+        {"tile":"pebble","q":-1,"r":-1},
+        {"tile":"moss","q":1,"r":1}
+      ],
+      "stars": {
+        "star1": {"min_score": 6, "min_evolutions": 1, "min_spirits": 0, "desc": "지형 진화 1회 · 점수 6+"},
+        "star2": {"min_score": 9, "min_evolutions": 2, "min_spirits": 0, "desc": "지형 진화 2회 · 점수 9+"},
+        "star3": {"min_score": 11, "min_evolutions": 2, "min_spirits": 1, "desc": "정령 1종 출현 · 점수 11+"}
+      }
+    },
+    {
+      "id": "bottle_03",
+      "index": 3,
+      "chapter": 1,
+      "name": "도자기 찻잔",
+      "client": "홍차 수집가 엘라",
+      "request_text": "금테 찻잔 안에 들꽃 초원과 반딧불이 모이는 버섯 등불을 꾸며주세요.",
+      "shape": "teacup",
+      "default_mood": "firefly",
+      "cells": [[0,-1],[-2,0],[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1]],
+      "fixed_tiles": {},
+      "deck": ["moss","moss","moss","mushroom","mushroom","wood","water","pebble","moss"],
+      "solution_moves": [
+        {"tile":"moss","q":-2,"r":0},
+        {"tile":"moss","q":-1,"r":1},
+        {"tile":"moss","q":-1,"r":0},
+        {"tile":"mushroom","q":1,"r":0},
+        {"tile":"mushroom","q":1,"r":1},
+        {"tile":"wood","q":0,"r":1},
+        {"tile":"water","q":2,"r":0},
+        {"tile":"pebble","q":0,"r":-1},
+        {"tile":"moss","q":0,"r":0}
+      ],
+      "stars": {
+        "star1": {"min_score": 6, "min_evolutions": 1, "min_spirits": 0, "desc": "지형 진화 1회 · 점수 6+"},
+        "star2": {"min_score": 9, "min_evolutions": 2, "min_spirits": 0, "desc": "지형 진화 2회 · 점수 9+"},
+        "star3": {"min_score": 11, "min_evolutions": 2, "min_spirits": 1, "desc": "반딧불 요정 출현 · 점수 11+"}
+      }
+    },
+    {
+      "id": "bottle_04",
+      "index": 4,
+      "chapter": 1,
+      "name": "둥근 플라스크",
+      "client": "비 오는 날의 식물학자",
+      "request_text": "맑은 플라스크에 이슬 연못과 이끼 돌다리를 나란히 놓아주세요.",
+      "shape": "flask",
+      "default_mood": "dawn_moon",
+      "cells": [[0,-2],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1],[0,2]],
+      "fixed_tiles": {},
+      "deck": ["water","water","moss","pebble","water","moss","moss","wood","pebble","water"],
+      "solution_moves": [
+        {"tile":"water","q":0,"r":0},
+        {"tile":"water","q":1,"r":0},
+        {"tile":"moss","q":0,"r":1},
+        {"tile":"pebble","q":-1,"r":0},
+        {"tile":"water","q":0,"r":-1},
+        {"tile":"moss","q":0,"r":0},
+        {"tile":"moss","q":0,"r":-1},
+        {"tile":"wood","q":1,"r":-1},
+        {"tile":"pebble","q":0,"r":2},
+        {"tile":"water","q":-1,"r":1}
+      ],
+      "stars": {
+        "star1": {"min_score": 6, "min_evolutions": 1, "min_spirits": 0, "desc": "지형 진화 1회 · 점수 6+"},
+        "star2": {"min_score": 9, "min_evolutions": 2, "min_spirits": 1, "desc": "진화 2회 · 정령 1종"},
+        "star3": {"min_score": 11, "min_evolutions": 2, "min_spirits": 2, "desc": "정령 2종(개구리+달팽이) · 점수 11+"}
+      }
+    },
+    {
+      "id": "bottle_05",
+      "index": 5,
+      "chapter": 1,
+      "name": "유리 돔 종",
+      "client": "숲지기 할아버지",
+      "request_text": "유리 돔 안에 고목 쉼터와 작은 요정 오두막이 어우러진 숲을 만들어주세요.",
+      "shape": "bell_jar",
+      "default_mood": "sunset",
+      "cells": [[0,-2],[1,-2],[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]],
+      "fixed_tiles": {},
+      "deck": ["wood","wood","moss","moss","moss","moss","wood","moss","moss","moss","moss"],
+      "solution_moves": [
+        {"tile":"wood","q":-1,"r":-1},
+        {"tile":"wood","q":0,"r":-1},
+        {"tile":"moss","q":-1,"r":0},
+        {"tile":"moss","q":1,"r":0},
+        {"tile":"moss","q":1,"r":1},
+        {"tile":"moss","q":0,"r":1},
+        {"tile":"wood","q":0,"r":0},
+        {"tile":"moss","q":1,"r":0},
+        {"tile":"moss","q":0,"r":0},
+        {"tile":"moss","q":1,"r":1},
+        {"tile":"moss","q":0,"r":1}
+      ],
+      "stars": {
+        "star1": {"min_score": 8, "min_evolutions": 2, "min_spirits": 0, "desc": "지형 진화 2회 · 점수 8+"},
+        "star2": {"min_score": 12, "min_evolutions": 3, "min_spirits": 1, "desc": "연쇄 진화 3회 · 정령 1종"},
+        "star3": {"min_score": 15, "min_evolutions": 4, "min_spirits": 2, "desc": "요정 오두막 + 정령 2종 · 점수 15+"}
+      }
+    },
+    {
+      "id": "bottle_06",
+      "index": 6,
+      "chapter": 2,
+      "name": "초승달 랜턴 병",
+      "client": "잠 못 드는 화가 루나",
+      "request_text": "어두운 밤 창가에 둘 수 있게 버섯 등불과 수정 동굴이 빛나는 랜턴을 만들어주세요.",
+      "shape": "crescent_lantern",
+      "default_mood": "firefly",
+      "cells": [[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[0,2],[1,2]],
+      "fixed_tiles": {},
+      "deck": ["mushroom","mushroom","wood","moss","moss","moss","pebble","pebble","crystal","wood","moss","water"],
+      "solution_moves": [
+        {"tile":"mushroom","q":-1,"r":-1},
+        {"tile":"mushroom","q":-1,"r":0},
+        {"tile":"wood","q":0,"r":-1},
+        {"tile":"moss","q":0,"r":1},
+        {"tile":"moss","q":1,"r":1},
+        {"tile":"moss","q":1,"r":0},
+        {"tile":"pebble","q":-1,"r":1},
+        {"tile":"pebble","q":0,"r":2},
+        {"tile":"crystal","q":0,"r":1},
+        {"tile":"wood","q":0,"r":0},
+        {"tile":"moss","q":2,"r":0},
+        {"tile":"water","q":1,"r":2}
+      ],
+      "stars": {
+        "star1": {"min_score": 8, "min_evolutions": 1, "min_spirits": 0, "desc": "지형 진화 1회 · 점수 8+"},
+        "star2": {"min_score": 13, "min_evolutions": 2, "min_spirits": 1, "desc": "지형 진화 2회 · 정령 1종"},
+        "star3": {"min_score": 16, "min_evolutions": 3, "min_spirits": 2, "desc": "정령 2종(반딧불+올빼미) · 점수 16+"}
+      }
+    },
+    {
+      "id": "bottle_07",
+      "index": 7,
+      "chapter": 2,
+      "name": "만년필 잉크병",
+      "client": "밤편지 우체부",
+      "request_text": "깊은 잉크병 속에 은하수 거울 호수와 오로라 정원이 빛나는 밤풍경을 담아주세요.",
+      "shape": "inkwell",
+      "default_mood": "dawn_moon",
+      "cells": [[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1],[-1,2],[0,2]],
+      "fixed_tiles": {},
+      "deck": ["water","water","moss","crystal","crystal","water","moss","pebble","pebble","crystal","moss"],
+      "solution_moves": [
+        {"tile":"water","q":0,"r":0},
+        {"tile":"water","q":1,"r":0},
+        {"tile":"moss","q":0,"r":1},
+        {"tile":"crystal","q":0,"r":0},
+        {"tile":"crystal","q":-1,"r":0},
+        {"tile":"water","q":-1,"r":2},
+        {"tile":"moss","q":-1,"r":1},
+        {"tile":"pebble","q":0,"r":2},
+        {"tile":"pebble","q":1,"r":1},
+        {"tile":"crystal","q":0,"r":1},
+        {"tile":"moss","q":1,"r":-1}
+      ],
+      "stars": {
+        "star1": {"min_score": 8, "min_evolutions": 1, "min_spirits": 0, "desc": "지형 진화 1회 · 점수 8+"},
+        "star2": {"min_score": 14, "min_evolutions": 3, "min_spirits": 1, "desc": "2단계 진화 · 정령 1종"},
+        "star3": {"min_score": 18, "min_evolutions": 4, "min_spirits": 2, "desc": "은하수 호수 + 오로라 정원 · 정령 2종"}
+      }
+    },
+    {
+      "id": "bottle_08",
+      "index": 8,
+      "chapter": 2,
+      "name": "오래된 유리 주전자",
+      "client": "식당칸 요리사",
+      "request_text": "투명한 주전자 안에 요정 오두막과 이슬 연못이 함께 있는 작은 마을을 꾸며주세요.",
+      "shape": "teapot",
+      "default_mood": "sunset",
+      "cells": [[-1,-1],[0,-1],[1,-1],[-2,0],[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[0,2]],
+      "fixed_tiles": {},
+      "deck": ["moss","moss","moss","wood","moss","crystal","water","water","moss","pebble","water","moss"],
+      "solution_moves": [
+        {"tile":"moss","q":-2,"r":0},
+        {"tile":"moss","q":-1,"r":1},
+        {"tile":"moss","q":-1,"r":0},
+        {"tile":"wood","q":0,"r":-1},
+        {"tile":"moss","q":-1,"r":-1},
+        {"tile":"crystal","q":0,"r":-1},
+        {"tile":"water","q":1,"r":0},
+        {"tile":"water","q":2,"r":0},
+        {"tile":"moss","q":1,"r":1},
+        {"tile":"pebble","q":0,"r":2},
+        {"tile":"water","q":-1,"r":1},
+        {"tile":"moss","q":0,"r":1}
+      ],
+      "stars": {
+        "star1": {"min_score": 8, "min_evolutions": 1, "min_spirits": 0, "desc": "지형 진화 1회 · 점수 8+"},
+        "star2": {"min_score": 13, "min_evolutions": 3, "min_spirits": 2, "desc": "진화 3회 · 정령 2종"},
+        "star3": {"min_score": 16, "min_evolutions": 4, "min_spirits": 3, "desc": "오두막 + 연못 · 정령 3종"}
+      }
+    },
+    {
+      "id": "bottle_09",
+      "index": 9,
+      "chapter": 2,
+      "name": "별모래 모래시계",
+      "client": "천문대 조수 티크",
+      "request_text": "위쪽 유리방엔 오로라 정원, 아래쪽 방엔 포자 요정이 사는 버섯 숲을 채워주세요.",
+      "shape": "hourglass",
+      "default_mood": "dawn_moon",
+      "cells": [[-1,-2],[0,-2],[1,-2],[-1,-1],[0,-1],[0,0],[1,0],[0,1],[1,1],[-1,2],[0,2],[1,2]],
+      "fixed_tiles": {},
+      "deck": ["crystal","moss","water","pebble","pebble","crystal","mushroom","mushroom","wood","mushroom","mushroom","water"],
+      "solution_moves": [
+        {"tile":"crystal","q":-1,"r":-2},
+        {"tile":"moss","q":0,"r":-2},
+        {"tile":"water","q":-1,"r":-1},
+        {"tile":"pebble","q":1,"r":-2},
+        {"tile":"pebble","q":0,"r":-1},
+        {"tile":"crystal","q":0,"r":-2},
+        {"tile":"mushroom","q":0,"r":1},
+        {"tile":"mushroom","q":1,"r":1},
+        {"tile":"wood","q":1,"r":0},
+        {"tile":"mushroom","q":-1,"r":2},
+        {"tile":"mushroom","q":0,"r":2},
+        {"tile":"water","q":0,"r":1}
+      ],
+      "stars": {
+        "star1": {"min_score": 8, "min_evolutions": 2, "min_spirits": 0, "desc": "지형 진화 2회 · 점수 8+"},
+        "star2": {"min_score": 14, "min_evolutions": 3, "min_spirits": 1, "desc": "지형 진화 3회 · 정령 1종"},
+        "star3": {"min_score": 17, "min_evolutions": 4, "min_spirits": 2, "desc": "오로라 정원 + 버섯 숲 · 정령 2종"}
+      }
+    },
+    {
+      "id": "bottle_10",
+      "index": 10,
+      "chapter": 2,
+      "name": "별빛 향수병",
+      "client": "기억 조향사 노아",
+      "request_text": "수정 동굴과 달빛꽃 화원, 그리고 은하수 종이배가 함께 숨 쉬는 향수병을 만들어주세요.",
+      "shape": "star_vial",
+      "default_mood": "firefly",
+      "cells": [[0,-2],[1,-2],[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[0,2]],
+      "fixed_tiles": {},
+      "deck": ["crystal","moss","water","pebble","pebble","crystal","wood","water","water","moss","crystal","moss","pebble"],
+      "solution_moves": [
+        {"tile":"crystal","q":-1,"r":-1},
+        {"tile":"moss","q":0,"r":-2},
+        {"tile":"water","q":0,"r":-1},
+        {"tile":"pebble","q":1,"r":1},
+        {"tile":"pebble","q":0,"r":2},
+        {"tile":"crystal","q":0,"r":1},
+        {"tile":"wood","q":-1,"r":1},
+        {"tile":"water","q":2,"r":0},
+        {"tile":"water","q":1,"r":-1},
+        {"tile":"moss","q":1,"r":0},
+        {"tile":"crystal","q":2,"r":0},
+        {"tile":"moss","q":-1,"r":0},
+        {"tile":"pebble","q":1,"r":-2}
+      ],
+      "stars": {
+        "star1": {"min_score": 10, "min_evolutions": 2, "min_spirits": 0, "desc": "지형 진화 2회 · 점수 10+"},
+        "star2": {"min_score": 16, "min_evolutions": 3, "min_spirits": 2, "desc": "진화 3회 · 정령 2종"},
+        "star3": {"min_score": 20, "min_evolutions": 4, "min_spirits": 3, "desc": "달빛나방 + 올빼미 + 종이배 · 점수 20+"}
+      }
+    },
+    {
+      "id": "bottle_11",
+      "index": 11,
+      "chapter": 3,
+      "name": "2층 대형 어항",
+      "client": "공방 수족관 관리인",
+      "request_text": "중앙의 [고대 이끼 바위]를 촉매 삼아 이끼 다리와 연못, 수정 동굴을 완성하세요.",
+      "shape": "two_tier_tank",
+      "default_mood": "dawn_moon",
+      "cells": [[0,-1],[1,-1],[-2,0],[-1,0],[0,0],[1,0],[2,0],[-2,1],[-1,1],[0,1],[1,1],[2,1],[-1,2],[0,2],[1,2]],
+      "fixed_tiles": {"0,0": "relic_stone"},
+      "deck": ["water","water","pebble","crystal","wood","pebble","water","moss","water","water","moss","crystal","moss","wood"],
+      "solution_moves": [
+        {"tile":"water","q":-1,"r":0},
+        {"tile":"water","q":-1,"r":1},
+        {"tile":"pebble","q":1,"r":-1},
+        {"tile":"crystal","q":1,"r":0},
+        {"tile":"wood","q":0,"r":-1},
+        {"tile":"pebble","q":-2,"r":1},
+        {"tile":"water","q":-2,"r":0},
+        {"tile":"moss","q":-1,"r":0},
+        {"tile":"water","q":1,"r":1},
+        {"tile":"water","q":0,"r":2},
+        {"tile":"moss","q":0,"r":1},
+        {"tile":"crystal","q":-1,"r":2},
+        {"tile":"moss","q":2,"r":0},
+        {"tile":"wood","q":2,"r":1}
+      ],
+      "stars": {
+        "star1": {"min_score": 12, "min_evolutions": 2, "min_spirits": 1, "desc": "진화 2회 · 정령 1종"},
+        "star2": {"min_score": 20, "min_evolutions": 3, "min_spirits": 2, "desc": "진화 3회 · 정령 2종"},
+        "star3": {"min_score": 24, "min_evolutions": 4, "min_spirits": 3, "desc": "고대바위 촉매 활용 · 정령 3종 · 점수 24+"}
+      }
+    },
+    {
+      "id": "bottle_12",
+      "index": 12,
+      "chapter": 3,
+      "name": "고장 난 회중시계 케이스",
+      "client": "시계공의 손녀",
+      "request_text": "04:04에 멈춘 [회중시계]를 중심으로 요정 오두막과 오로라 정원을 깨워주세요.",
+      "shape": "pocket_watch",
+      "default_mood": "sunset",
+      "cells": [[0,-2],[1,-2],[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[0,2]],
+      "fixed_tiles": {"0,0": "relic_clock"},
+      "deck": ["moss","moss","moss","wood","moss","pebble","crystal","moss","water","wood","moss","water"],
+      "solution_moves": [
+        {"tile":"moss","q":-1,"r":0},
+        {"tile":"moss","q":-1,"r":1},
+        {"tile":"moss","q":0,"r":1},
+        {"tile":"wood","q":0,"r":1},
+        {"tile":"moss","q":1,"r":0},
+        {"tile":"pebble","q":1,"r":-1},
+        {"tile":"crystal","q":0,"r":-1},
+        {"tile":"moss","q":1,"r":0},
+        {"tile":"water","q":1,"r":-1},
+        {"tile":"wood","q":0,"r":-2},
+        {"tile":"moss","q":1,"r":1},
+        {"tile":"water","q":0,"r":2}
+      ],
+      "stars": {
+        "star1": {"min_score": 12, "min_evolutions": 2, "min_spirits": 1, "desc": "진화 2회 · 정령 1종"},
+        "star2": {"min_score": 17, "min_evolutions": 3, "min_spirits": 2, "desc": "진화 3회 · 정령 2종"},
+        "star3": {"min_score": 20, "min_evolutions": 4, "min_spirits": 3, "desc": "태엽 무당벌레 + 수정 여우 · 점수 20+"}
+      }
+    },
+    {
+      "id": "bottle_13",
+      "index": 13,
+      "chapter": 3,
+      "name": "항해사의 유리배 병",
+      "client": "은하수 항해사",
+      "request_text": "[고대 바위]와 [회중시계] 유물 사이로 은하수 호수와 오로라 정원이 흐르게 해주세요.",
+      "shape": "ship_bottle",
+      "default_mood": "dawn_moon",
+      "cells": [[-1,-1],[0,-1],[1,-1],[2,-1],[-2,0],[-1,0],[0,0],[1,0],[2,0],[-2,1],[-1,1],[0,1],[1,1],[2,1],[-2,2]],
+      "fixed_tiles": {"-1,0": "relic_stone", "1,0": "relic_clock"},
+      "deck": ["water","water","crystal","pebble","crystal","wood","moss","water","pebble","crystal","moss","moss"],
+      "solution_moves": [
+        {"tile":"water","q":-2,"r":0},
+        {"tile":"water","q":-2,"r":1},
+        {"tile":"crystal","q":-1,"r":1},
+        {"tile":"pebble","q":1,"r":-1},
+        {"tile":"crystal","q":0,"r":-1},
+        {"tile":"wood","q":-1,"r":-1},
+        {"tile":"moss","q":0,"r":1},
+        {"tile":"water","q":0,"r":0},
+        {"tile":"pebble","q":1,"r":-1},
+        {"tile":"crystal","q":2,"r":-1},
+        {"tile":"moss","q":2,"r":0},
+        {"tile":"moss","q":-2,"r":2}
+      ],
+      "stars": {
+        "star1": {"min_score": 14, "min_evolutions": 2, "min_spirits": 1, "desc": "진화 2회 · 정령 1종"},
+        "star2": {"min_score": 22, "min_evolutions": 4, "min_spirits": 2, "desc": "진화 4회 · 정령 2종"},
+        "star3": {"min_score": 26, "min_evolutions": 5, "min_spirits": 3, "desc": "종이배 + 올빼미 + 수정 여우 · 점수 26+"}
+      }
+    },
+    {
+      "id": "bottle_14",
+      "index": 14,
+      "chapter": 3,
+      "name": "새벽 온실 유리 돔",
+      "client": "404 공방장",
+      "request_text": "고목 쉼터·버섯 등불·이슬 연못을 한자리에 모아 전설의 [404 세계수 묘목]을 피워주세요!",
+      "shape": "greenhouse_dome",
+      "default_mood": "firefly",
+      "cells": [[0,-2],[1,-2],[-1,-1],[0,-1],[1,-1],[2,-1],[-2,0],[-1,0],[0,0],[1,0],[2,0],[-2,1],[-1,1],[0,1],[1,1],[0,2]],
+      "fixed_tiles": {"-1,0": "relic_stone", "2,0": "relic_train"},
+      "deck": ["wood","wood","mushroom","mushroom","water","water","moss","moss","moss","wood","pebble","crystal"],
+      "solution_moves": [
+        {"tile":"wood","q":-2,"r":1},
+        {"tile":"wood","q":-1,"r":1},
+        {"tile":"mushroom","q":1,"r":1},
+        {"tile":"mushroom","q":1,"r":0},
+        {"tile":"water","q":0,"r":1},
+        {"tile":"water","q":0,"r":0},
+        {"tile":"moss","q":0,"r":-1},
+        {"tile":"moss","q":1,"r":-1},
+        {"tile":"moss","q":1,"r":-2},
+        {"tile":"wood","q":1,"r":-1},
+        {"tile":"pebble","q":1,"r":-2},
+        {"tile":"crystal","q":2,"r":-1}
+      ],
+      "stars": {
+        "star1": {"min_score": 14, "min_evolutions": 3, "min_spirits": 1, "desc": "세계수/진화 3회 · 정령 1종"},
+        "star2": {"min_score": 20, "min_evolutions": 5, "min_spirits": 2, "desc": "진화 5회 · 정령 2종"},
+        "star3": {"min_score": 25, "min_evolutions": 6, "min_spirits": 3, "desc": "404 세계수 + 태엽 참새 · 정령 3종"}
+      }
+    },
+    {
+      "id": "bottle_15",
+      "index": 15,
+      "chapter": 3,
+      "name": "별빛 열차 모형 병",
+      "client": "부엉이 차장 & 티크",
+      "request_text": "야간열차 404호와 회중시계를 품은 마지막 걸작! 세계수와 오로라, 요정 오두막을 모두 완성하세요.",
+      "shape": "starlight_train_bottle",
+      "default_mood": "firefly",
+      "cells": [[-1,-2],[0,-2],[1,-2],[-1,-1],[0,-1],[1,-1],[2,-1],[-2,0],[-1,0],[0,0],[1,0],[2,0],[-2,1],[-1,1],[0,1],[1,1],[0,2]],
+      "fixed_tiles": {"-2,0": "relic_train", "2,0": "relic_clock"},
+      "deck": ["wood","wood","moss","mushroom","mushroom","wood","water","water","moss","pebble","crystal","moss","water","moss","moss","moss","wood","moss"],
+      "solution_moves": [
+        {"tile":"wood","q":-1,"r":1},
+        {"tile":"wood","q":-2,"r":1},
+        {"tile":"moss","q":-1,"r":0},
+        {"tile":"mushroom","q":0,"r":2},
+        {"tile":"mushroom","q":1,"r":1},
+        {"tile":"wood","q":0,"r":1},
+        {"tile":"water","q":0,"r":-1},
+        {"tile":"water","q":1,"r":-1},
+        {"tile":"moss","q":0,"r":0},
+        {"tile":"pebble","q":1,"r":1},
+        {"tile":"crystal","q":1,"r":0},
+        {"tile":"moss","q":2,"r":-1},
+        {"tile":"water","q":1,"r":-1},
+        {"tile":"moss","q":-1,"r":-2},
+        {"tile":"moss","q":0,"r":-2},
+        {"tile":"moss","q":0,"r":-1},
+        {"tile":"wood","q":-1,"r":-1},
+        {"tile":"moss","q":-1,"r":0}
+      ],
+      "stars": {
+        "star1": {"min_score": 15, "min_evolutions": 3, "min_spirits": 1, "desc": "진화 3회 · 정령 1종"},
+        "star2": {"min_score": 23, "min_evolutions": 5, "min_spirits": 2, "desc": "진화 5회 · 정령 2종"},
+        "star3": {"min_score": 28, "min_evolutions": 7, "min_spirits": 3, "desc": "세계수 + 오로라 + 오두막 · 정령 3종+"}
+      }
+    }
+  ]
+}
