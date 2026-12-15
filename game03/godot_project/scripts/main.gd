@@ -229,8 +229,10 @@ func _debug_advance_chapter() -> void:
 			_show_dialogue("DEBUG (Ch.5)", "1단계 완료: 기억 연대기(시계→촛불→초상화→편지) → 황금 오르골 태엽 키 지급")
 		elif not GameState.has_flag("ch5_gears_synced"):
 			GameState.remove_item("musicbox_winding_key")
+			GameState.set_flag("ch5_valves_solved", true)
+			GameState.add_secret_relic("relic_5")
 			GameState.set_flag("ch5_gears_synced", true)
-			_show_dialogue("DEBUG (Ch.5)", "2단계 완료: 4연동 기어(1→2→3→3) 동기화 → 황금 브레이크 레버 잠금 해제!")
+			_show_dialogue("DEBUG (Ch.5)", "2단계 완료: 증기 밸브(비밀 조각 #5) & 4연동 기어 동기화 → 브레이크 잠금 해제!")
 		else:
 			modal.open_final_choice_view()
 
@@ -734,6 +736,8 @@ func _dispatch_hotspot(hotspot_id: String) -> void:
 		# ---------------- Chapter 5 (1호차 — 최종장) ----------------
 		"reunion_guests":
 			_show_dialogue("승객들", "마들렌: \"생일 촛불을 잊지 말아요!\" · 루나: \"당신의 미소는 정말 따뜻했어요.\" · 부엉이 차장: \"어떤 선택을 하시든, 당신의 여행을 축복합니다, 노아 님.\"")
+		"steam_valves":
+			modal.open_steam_valves_view()
 		"memory_altar":
 			modal.open_chronicle_view()
 		"musicbox_core":

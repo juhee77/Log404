@@ -910,13 +910,37 @@ func open_gear_sync_view() -> void:
 	visible = true
 
 
+func open_steam_valves_view() -> void:
+	current_mode = "steam_valves"
+	_clear_content()
+	title_label.text = "황동 증기 밸브 — 기관실 압력 조율"
+
+	var game := EndingsView.ConstellationValvePuzzle.new()
+	game.on_done = close_modal
+	content_box.add_child(game)
+	visible = true
+
+
+func open_final_truth_view() -> void:
+	current_mode = "final_truth"
+	_clear_content()
+	title_label.text = "다섯 개의 비밀 조각 — 최종 진실 추리"
+
+	var view := EndingsView.FinalTruthDeductionView.new()
+	view.on_done = open_final_choice_view
+	content_box.add_child(view)
+	visible = true
+
+
 func open_final_choice_view() -> void:
 	current_mode = "final_choice"
 	_clear_content()
-	title_label.text = "새벽 04:04 — 마지막 선택"
+	title_label.text = "새벽 04:04 — 마지막 선택 (멀티 엔딩 5종)"
 
-	var view := Ch5Puzzles.FinalChoiceEndingView.new()
+	var view := EndingsView.FiveEndingChoiceView.new()
 	view.on_done = close_modal
+	view.on_open_casebook = open_casebook_view
+	view.on_open_truth = open_final_truth_view
 	content_box.add_child(view)
 	visible = true
 

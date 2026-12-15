@@ -38,6 +38,10 @@ const HOTSPOTS: Dictionary = {
 		"rect": Rect2(540, 360, 270, 235),
 		"label": "기억의 제단 (4개 객차 유물 보관함)"
 	},
+	"steam_valves": {
+		"rect": Rect2(540, 145, 270, 195),
+		"label": "황동 증기 밸브 (압력 조율)"
+	},
 	"musicbox_core": {
 		"rect": Rect2(920, 175, 420, 425),
 		"label": "거대한 별빛 오르골 제어판"
@@ -180,6 +184,7 @@ func _draw() -> void:
 		_draw_background_giant_gears()
 		_draw_front_windshield()
 		_draw_reunion_guests()
+		_draw_steam_valves()
 		_draw_memory_altar()
 		_draw_musicbox_core()
 		_draw_brake_lever()
@@ -216,6 +221,7 @@ func _draw_textured_overlays() -> void:
 
 func _get_hotspot_status(id: String) -> String:
 	match id:
+		"steam_valves": return "done" if GameState.has_flag("ch5_valves_solved") else "ready"
 		"memory_altar": return "done" if GameState.has_flag("ch5_relics_aligned") else "ready"
 		"musicbox_core":
 			if GameState.has_flag("ch5_gears_synced"): return "done"
@@ -227,6 +233,19 @@ func _get_hotspot_status(id: String) -> String:
 # ==============================================================================
 # 1. 기관실 건축 (황동 아치 리브, 깊은 밤·여명 톤, 황금 바닥)
 # ==============================================================================
+func _draw_steam_valves() -> void:
+	var r := _get_hotspot_rect("steam_valves")
+	draw_rect(r, Color("#241914"))
+	draw_rect(r, Color("#D4AF37"), false, 3.0)
+	for i in range(4):
+		var vc := Vector2(r.position.x + 44.0 + float(i) * 60.0, r.position.y + 92.0)
+		var col := Color("#4ADE80") if GameState.has_flag("ch5_valves_solved") else Color("#FDE68A")
+		draw_circle(vc, 22.0, Color("#3B2418"))
+		draw_arc(vc, 22.0, 0.0, TAU, 20, col, 3.0)
+		draw_line(vc - Vector2(18, 0), vc + Vector2(18, 0), col, 2.5)
+		draw_line(vc - Vector2(0, 18), vc + Vector2(0, 18), col, 2.5)
+
+
 func _draw_engine_room_shell() -> void:
 	var dawn := GameState.has_flag("ch5_time_advanced")
 	var wall_top := Color("#2B1F3A") if dawn else Color("#141226")
