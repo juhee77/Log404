@@ -10,7 +10,7 @@ class CupPreviewCanvas extends Control:
 	var anim_time: float = 0.0
 
 	func _ready() -> void:
-		custom_minimum_size = Vector2(78, 74)
+		custom_minimum_size = Vector2(68, 56)
 
 	func _process(delta: float) -> void:
 		if visible:
@@ -53,22 +53,22 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.offset_top = 56
-	center.offset_bottom = -142
+	center.offset_bottom = -144
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(820, 495)
+	panel.custom_minimum_size = Vector2(880, 514)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.11, 0.07, 0.13, 0.96)
 	style.border_color = Color("#D4AF37")
 	style.set_border_width_all(3)
 	style.set_corner_radius_all(14)
-	style.set_content_margin_all(16)
+	style.set_content_margin_all(12)
 	panel.add_theme_stylebox_override("panel", style)
 	center.add_child(panel)
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 8)
+	root.add_theme_constant_override("separation", 6)
 	panel.add_child(root)
 
 	# 상단 헤더 + 실시간 찻잔 미리보기
@@ -120,7 +120,7 @@ func _ready() -> void:
 
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 10)
+	body.add_theme_constant_override("separation", 6)
 	scroll.add_child(body)
 
 	# STEP 1: 베이스 찻잎 (4종)
@@ -133,8 +133,8 @@ func _ready() -> void:
 		var bid := str(b["id"])
 		var btn := Button.new()
 		btn.text = "%s\n(%s)" % [str(b["name"]), str(b["tag"])]
-		btn.custom_minimum_size = Vector2(184, 56)
-		btn.add_theme_font_size_override("font_size", 17)
+		btn.custom_minimum_size = Vector2(188, 42)
+		btn.add_theme_font_size_override("font_size", 16)
 		btn.pressed.connect(func():
 			TeaAudio.play_click()
 			selected_base = bid
@@ -149,14 +149,14 @@ func _ready() -> void:
 	herb_grid.columns = 4
 	herb_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	herb_grid.add_theme_constant_override("h_separation", 8)
-	herb_grid.add_theme_constant_override("v_separation", 8)
+	herb_grid.add_theme_constant_override("v_separation", 6)
 	body.add_child(herb_grid)
 	for h in TeaData.HERBS:
 		var hid := str(h["id"])
 		var btn := Button.new()
 		btn.text = "✦ %s\n(%s)" % [str(h["name"]), str(h["tag"])]
-		btn.custom_minimum_size = Vector2(184, 54)
-		btn.add_theme_font_size_override("font_size", 17)
+		btn.custom_minimum_size = Vector2(188, 42)
+		btn.add_theme_font_size_override("font_size", 16)
 		btn.pressed.connect(func(): _toggle_herb(hid))
 		herb_grid.add_child(btn)
 		herb_btns[hid] = btn
@@ -168,7 +168,7 @@ func _ready() -> void:
 	body.add_child(row3)
 
 	var top_col := VBoxContainer.new()
-	top_col.add_theme_constant_override("separation", 6)
+	top_col.add_theme_constant_override("separation", 4)
 	row3.add_child(top_col)
 	top_col.add_child(_sec_title("3-A. 별빛 토핑"))
 	var top_row := HBoxContainer.new()
@@ -177,9 +177,9 @@ func _ready() -> void:
 	for tp in TeaData.TOPPINGS:
 		var tid := str(tp["id"])
 		var btn := Button.new()
-		btn.text = "%s\n(%s)" % [str(tp["name"]), str(tp["tag"])]
-		btn.custom_minimum_size = Vector2(118, 52)
-		btn.add_theme_font_size_override("font_size", 16)
+		btn.text = "%s (%s)" % [str(tp["name"]), str(tp["tag"])]
+		btn.custom_minimum_size = Vector2(124, 42)
+		btn.add_theme_font_size_override("font_size", 15)
 		btn.pressed.connect(func():
 			TeaAudio.play_click()
 			selected_topping = tid
@@ -189,7 +189,7 @@ func _ready() -> void:
 		top_btns[tid] = btn
 
 	var tmp_col := VBoxContainer.new()
-	tmp_col.add_theme_constant_override("separation", 6)
+	tmp_col.add_theme_constant_override("separation", 4)
 	row3.add_child(tmp_col)
 	tmp_col.add_child(_sec_title("3-B. 물 온도"))
 	var tmp_row := HBoxContainer.new()
@@ -199,8 +199,8 @@ func _ready() -> void:
 		var mid := str(tm["id"])
 		var btn := Button.new()
 		btn.text = str(tm["name"])
-		btn.custom_minimum_size = Vector2(118, 52)
-		btn.add_theme_font_size_override("font_size", 16)
+		btn.custom_minimum_size = Vector2(118, 42)
+		btn.add_theme_font_size_override("font_size", 15)
 		btn.pressed.connect(func():
 			TeaAudio.play_click()
 			selected_temp = mid

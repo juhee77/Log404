@@ -26,7 +26,6 @@ var ending_stats_lbl: Label
 
 func _ready() -> void:
 	_build_ui()
-	TeaThemeBuilder.apply_storybook_theme($UILayer)
 	_set_title_visible(true)
 
 
@@ -54,6 +53,7 @@ func _build_ui() -> void:
 	top_bar.offset_top = 12
 	top_bar.offset_bottom = 58
 	top_bar.add_theme_constant_override("separation", 8)
+	TeaThemeBuilder.apply_storybook_theme(top_bar)
 	ui.add_child(top_bar)
 
 	var tbadge := PanelContainer.new()
@@ -137,6 +137,7 @@ func _build_ui() -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			_finish_typewriter()
 	)
+	TeaThemeBuilder.apply_storybook_theme(bottom_panel)
 	ui.add_child(bottom_panel)
 	hud_nodes = [top_bar, bottom_panel]
 
@@ -228,6 +229,7 @@ func _build_ui() -> void:
 func _build_ending_modal(ui: CanvasLayer) -> void:
 	ending_modal = Control.new()
 	ending_modal.set_anchors_preset(Control.PRESET_FULL_RECT)
+	TeaThemeBuilder.apply_storybook_theme(ending_modal)
 	ending_modal.visible = false
 	ui.add_child(ending_modal)
 
@@ -397,6 +399,7 @@ func _on_brew_submitted(base_id: String, herbs: Array[String], topping_id: Strin
 
 
 func _show_ending() -> void:
+	_finish_typewriter()
 	phase = "ending"
 	var code := TeaState.determine_ending()
 	TeaState.unlock_ending(code)

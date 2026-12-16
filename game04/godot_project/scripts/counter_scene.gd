@@ -105,9 +105,9 @@ func _draw() -> void:
 	# 7. 완성된 찻잔 서빙 (또는 따뜻한 주전자)
 	if served_cup_visible:
 		var cup_c := Vector2(w * 0.5 + 145.0, bar_y + 4.0)
-		draw_ellipse(cup_c + Vector2(0, 8), Vector2(46, 10), Color("#E2E8F0"))
+		_draw_oval(cup_c + Vector2(0, 8), Vector2(46, 10), Color("#E2E8F0"))
 		draw_rect(Rect2(cup_c.x - 28, cup_c.y - 32, 56, 36), Color("#FFFBEB"))
-		draw_ellipse(cup_c + Vector2(0, -32), Vector2(28, 8), served_cup_color)
+		_draw_oval(cup_c + Vector2(0, -32), Vector2(28, 8), served_cup_color)
 		draw_arc(Vector2(cup_c.x + 28, cup_c.y - 14), 12.0, -PI * 0.5, PI * 0.5, 10, Color("#FFFBEB"), 3.5)
 		for s in range(3):
 			var sy := cup_c.y - 48.0 - fmod(anim_time * 18.0 + float(s) * 14.0, 36.0)
@@ -120,7 +120,7 @@ func _draw() -> void:
 		draw_line(ket_c + Vector2(-22, -6), ket_c + Vector2(-38, -22), Color("#B45309"), 5.0)
 
 
-func draw_ellipse(center: Vector2, radii: Vector2, col: Color) -> void:
+func _draw_oval(center: Vector2, radii: Vector2, col: Color) -> void:
 	var pts := PackedVector2Array()
 	for i in range(20):
 		var a := float(i) * TAU / 20.0
