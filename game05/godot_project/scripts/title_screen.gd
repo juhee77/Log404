@@ -59,10 +59,15 @@ func _draw() -> void:
 	var vp := size
 	if vp.x <= 0 or vp.y <= 0:
 		return
-	draw_polygon(
-		PackedVector2Array([Vector2.ZERO, Vector2(vp.x, 0), vp, Vector2(0, vp.y)]),
-		PackedColorArray([Color("#09151B"), Color("#09151B"), Color("#1D2E25"), Color("#1D2E25")])
-	)
+	var bg_tex := BottleRenderer.get_bg_texture("workshop_firefly")
+	if bg_tex != null:
+		BottleRenderer.draw_aspect_covered(self, bg_tex, Rect2(Vector2.ZERO, vp), Color(0.75, 0.80, 0.82, 1.0))
+		draw_rect(Rect2(Vector2.ZERO, vp), Color(0.03, 0.06, 0.05, 0.35))
+	else:
+		draw_polygon(
+			PackedVector2Array([Vector2.ZERO, Vector2(vp.x, 0), vp, Vector2(0, vp.y)]),
+			PackedColorArray([Color("#09151B"), Color("#09151B"), Color("#1D2E25"), Color("#1D2E25")])
+		)
 
 	# 은은한 숲속 달빛 후광
 	var c := vp * 0.5

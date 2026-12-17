@@ -2,9 +2,28 @@ class_name TileArtwork
 extends RefCounted
 
 # ==============================================================================
-# 2.5D 동화풍 벡터 아트워크: 기본 6종 + 진화 12종 + 유물 3종 + 정령 12종
-# - 사진/AI 이미지 없이 순수 프로시저럴 2.5D 드로잉
+# 2.5D 동화풍 아트워크: 수채화·잉크 일러스트 텍스처 + 프로시저럴 2.5D 폴백
 # ==============================================================================
+static var _tile_tex_cache: Dictionary = {}
+static var _spirit_tex_cache: Dictionary = {}
+
+
+static func get_tile_texture(tile_id: String) -> Texture2D:
+	if _tile_tex_cache.has(tile_id):
+		return _tile_tex_cache[tile_id]
+	var path := "res://assets/images/tiles/%s.png" % tile_id
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_tile_tex_cache[tile_id] = tex
+	return tex
+
+
+static func get_spirit_texture(spirit_id: String) -> Texture2D:
+	if _spirit_tex_cache.has(spirit_id):
+		return _spirit_tex_cache[spirit_id]
+	var path := "res://assets/images/spirits/%s.png" % spirit_id
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_spirit_tex_cache[spirit_id] = tex
+	return tex
 
 static func make_hex_points(center: Vector2, radius: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
@@ -66,6 +85,21 @@ static func draw_hex_tile(
 	canvas.draw_colored_polygon(rim_pts, rim_col)
 
 	var top_pts := make_hex_points(center, r)
+	var tex := get_tile_texture(tile_id)
+	if tex != null:
+		var draw_r := r * (128.0 / 122.0)
+		var rect := Rect2(center - Vector2(draw_r, draw_r), Vector2(draw_r * 2.0, draw_r * 2.0))
+		canvas.draw_texture_rect(tex, rect, false, Color(1, 1, 1, alpha))
+		# 상단 유리광 미세 하이라이트 & 등급별 테두리
+		var border_col := Color("#EAB308", 0.95 * alpha) if (tier >= 2 or is_fixed) else (
+			Color("#86EFAC", 0.85 * alpha) if tier == 1 else Color("#FDE68A", 0.38 * alpha)
+		)
+		_draw_closed_polyline(canvas, top_pts, border_col, 2.4 if tier >= 1 or is_fixed else 1.5)
+		if tier >= 1 or is_fixed:
+			var glint := 0.45 + 0.45 * sin(t_safe(anim_time) * 3.0 + center.x * 0.03)
+			canvas.draw_circle(center + Vector2(-r * 0.42, -r * 0.42), maxf(2.0, r * 0.08), Color(1.0, 0.97, 0.78, glint * alpha))
+		return
+
 	var top_col := base_col.darkened(0.18)
 	top_col.a = alpha
 	canvas.draw_colored_polygon(top_pts, top_col)
@@ -83,6 +117,10 @@ static func draw_hex_tile(
 
 	# 개별 타일 아이콘 벡터 드로잉
 	_draw_tile_emblem(canvas, center, r, tile_id, base_col, accent_col, anim_time, alpha)
+
+
+static func t_safe(v: float) -> float:
+	return v
 
 
 static func _draw_tile_emblem(
@@ -277,7 +315,20 @@ static func draw_spirit(
 	var s := 13.0 * scale_mult
 	var bob := Vector2(0, sin(t * 3.4) * 2.5 * scale_mult)
 	var p := pos + bob
-	canvas.draw_circle(pos + Vector2(0, s * 0.9), s * 0.75, Color(0, 0, 0, 0.25))
+	canvas.draw_circle(pos + Vector2(0, s * 0.9), s * 0.75, Color(0, 0, 0, 0.28))
+
+	var sp_tex := get_spirit_texture(spirit_id)
+	if sp_tex != null:
+		var med_r := 18.0 * scale_mult
+		canvas.draw_circle(p, med_r * 1.28, Color("#FEF08A", 0.20 + 0.12 * sin(t * 3.0)))
+		canvas.draw_texture_rect(
+			sp_tex,
+			Rect2(p - Vector2(med_r, med_r), Vector2(med_r * 2.0, med_r * 2.0)),
+			false
+		)
+		var sp_ang := t * 2.2
+		canvas.draw_circle(p + Vector2(cos(sp_ang), sin(sp_ang)) * med_r * 1.05, maxf(1.8, 2.2 * scale_mult), Color("#FFFBEB", 0.85))
+		return
 
 	match spirit_id:
 		"dew_snail":

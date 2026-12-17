@@ -36,9 +36,17 @@ func close_gallery() -> void:
 
 
 func _build_ui() -> void:
+	var bg_path := "res://assets/images/backgrounds/shelf_bg.png"
+	if ResourceLoader.exists(bg_path):
+		var bg_tex := TextureRect.new()
+		bg_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg_tex.texture = load(bg_path)
+		bg_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		add_child(bg_tex)
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color("#1B1410", 0.96)
+	bg.color = Color("#160E09", 0.38)
 	add_child(bg)
 
 	var margin := MarginContainer.new()
