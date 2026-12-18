@@ -11,6 +11,7 @@ var served_cup_visible: bool = false
 var served_cup_color: Color = Color("#8B3A2B")
 var anim_time: float = 0.0
 var raindrops: Array[Dictionary] = []
+var dust_motes: Array[Dictionary] = []
 
 var tex_bg: Texture2D
 var tex_fg: Texture2D
@@ -47,6 +48,13 @@ func _ready() -> void:
 			"y": rng.randf(),
 			"len": rng.randi_range(3, 6),
 			"spd": rng.randf_range(0.55, 1.05)
+		})
+	for i in range(18):
+		dust_motes.append({
+			"x": rng.randf_range(125.0, 275.0),
+			"y": rng.randf(),
+			"spd": rng.randf_range(0.05, 0.14),
+			"phase": rng.randf() * TAU
 		})
 
 
@@ -99,9 +107,14 @@ func _draw() -> void:
 			if ly + float(s) < 89.0:
 				draw_rect(Rect2(ox + (lx - float(s) * 0.5) * px, oy + (ly + float(s)) * px, px, px), Color("#93C5FD", 0.50))
 
-	# 천장 황동 램프 미세한 픽셀 깜빡임 글로우
+	# 천장 황동 램프 미세한 픽셀 깜빡임 글로우 & 부유하는 금빛 먼지 도트
 	var flicker := 0.05 + 0.03 * sin(anim_time * 3.1)
 	draw_rect(Rect2(ox + 195.0 * px, oy + 12.0 * px, 10.0 * px, 3.0 * px), Color("#FEF08A", flicker + 0.15))
+	for m in dust_motes:
+		var mx := floorf(float(m["x"]) + sin(anim_time * 0.9 + float(m["phase"])) * 4.0)
+		var my := floorf(16.0 + fmod(float(m["y"]) + anim_time * float(m["spd"]), 1.0) * 86.0)
+		var alpha := 0.22 + 0.18 * sin(anim_time * 2.1 + float(m["phase"]))
+		draw_rect(Rect2(ox + mx * px, oy + my * px, px, px), Color("#FDE68A", clampf(alpha, 0.08, 0.45)))
 
 	# 3. 손님 픽셀 포트레이트 (카운터 뒤편 중앙, 1px 스냅 호흡)
 	var bob_px := roundf(sin(anim_time * 2.2)) * 1.0

@@ -1,14 +1,13 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" path="res://assets/fonts/GowunBatang-Bold.ttf" id="1_gowun"]
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="1_galmuri_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11.ttf" id="2_galmuri"]
+[ext_resource type="FontFile" path="res://assets/fonts/GowunBatang-Bold.ttf" id="3_gowun"]
 
-[sub_resource type="SystemFont" id="SystemFont_emoji"]
-font_names = PackedStringArray("Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", "Sans-Serif")
-
-[sub_resource type="FontVariation" id="FontVariation_gowun"]
-base_font = ExtResource("1_gowun")
-fallbacks = Array[Font]([SubResource("SystemFont_emoji")])
+[sub_resource type="FontVariation" id="FontVariation_pixel"]
+base_font = ExtResource("1_galmuri_bold")
+fallbacks = Array[Font]([ExtResource("2_galmuri"), ExtResource("3_gowun")])
 
 [resource]
-default_font = SubResource("FontVariation_gowun")
-default_font_size = 20
+default_font = SubResource("FontVariation_pixel")
+default_font_size = 18

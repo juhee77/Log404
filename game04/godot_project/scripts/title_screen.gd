@@ -90,7 +90,7 @@ func _build_ui() -> void:
 
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(650, 396)
-	card.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color(0.09, 0.05, 0.12, 0.91), Color("#D4AF37"), 26, 6))
+	card.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_panel(false, 24))
 	center.add_child(card)
 
 	var vbox := VBoxContainer.new()
@@ -109,21 +109,21 @@ func _build_ui() -> void:
 
 	var sign_lbl := Label.new()
 	sign_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sign_lbl.add_theme_font_size_override("font_size", 20)
+	sign_lbl.add_theme_font_size_override("font_size", 18)
 	sign_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 	sign_lbl.text = "✦  04 : 04  ·  MIDNIGHT TEAHOUSE 404  ✦"
 	vbox.add_child(sign_lbl)
 
 	var title_lbl := Label.new()
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_font_size_override("font_size", 40)
+	title_lbl.add_theme_font_size_override("font_size", 36)
 	title_lbl.add_theme_color_override("font_color", Color("#FFFBEB"))
 	title_lbl.text = "심야 찻집 404"
 	vbox.add_child(title_lbl)
 
 	var sub_lbl := Label.new()
 	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_lbl.add_theme_font_size_override("font_size", 20)
+	sub_lbl.add_theme_font_size_override("font_size", 17)
 	sub_lbl.add_theme_color_override("font_color", Color("#CBD5E1"))
 	sub_lbl.text = "기억을 우리는 점술가 — 도트 감성 서사 추리 & 차 블렌딩"
 	vbox.add_child(sub_lbl)
@@ -152,7 +152,7 @@ func _build_ui() -> void:
 
 	endings_lbl = Label.new()
 	endings_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	endings_lbl.add_theme_font_size_override("font_size", 18)
+	endings_lbl.add_theme_font_size_override("font_size", 16)
 	endings_lbl.add_theme_color_override("font_color", Color("#4ADE80"))
 	vbox.add_child(endings_lbl)
 

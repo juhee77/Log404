@@ -10,6 +10,8 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PIXEL_DIR = os.path.join(BASE_DIR, "godot_project", "assets", "pixel")
 GUEST_DIR = os.path.join(PIXEL_DIR, "guests")
 ICON_DIR = os.path.join(PIXEL_DIR, "icons")
+UI_DIR = os.path.join(PIXEL_DIR, "ui")
+ENDING_DIR = os.path.join(PIXEL_DIR, "endings")
 APP_ICON_PATH = os.path.join(BASE_DIR, "godot_project", "assets", "icon.png")
 
 BAYER4 = [
@@ -932,9 +934,171 @@ def generate_app_icon():
     up.save(APP_ICON_PATH, "PNG")
 
 
+def _notch_corners(c):
+    w, h = c.w, c.h
+    for x, y in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+        c.px[x, y] = (0, 0, 0, 0)
+
+
+def generate_ui_frames():
+    # 1. 24x24 -> 48x48 9-slice panels (margin 12)
+    def make_panel(name, out_c, border_c, groove_c, fill_c, rivet_c):
+        c = PixCanvas(24, 24)
+        c.rect(0, 0, 24, 24, out_c)
+        c.rect(1, 1, 22, 22, border_c)
+        c.rect(2, 2, 20, 20, groove_c)
+        c.rect(3, 3, 18, 18, fill_c)
+        # Ornate corner pixel rivets & inner bevel
+        c.rect(2, 2, 2, 2, rivet_c)
+        c.rect(20, 2, 2, 2, rivet_c)
+        c.rect(2, 20, 2, 2, rivet_c)
+        c.rect(20, 20, 2, 2, rivet_c)
+        _notch_corners(c)
+        c.save_scaled(os.path.join(UI_DIR, f"{name}.png"), 2)
+
+    make_panel("panel_dark", hx("#0E0814"), hx("#D4AF37"), hx("#78350F"), hx("#180E1F", 240), hx("#FEF08A"))
+    make_panel("panel_parchment", hx("#3B1F1B"), hx("#D4AF37"), hx("#B4843C"), hx("#FBF2D8", 255), hx("#FEF08A"))
+
+    # 2. 16x16 -> 32x32 9-slice buttons (margin 8)
+    def make_btn(name, border_c, body_c, hi_c, bevel_c, pressed=False):
+        c = PixCanvas(16, 16)
+        c.rect(0, 0, 16, 16, hx("#0E0814"))
+        c.rect(1, 1, 14, 14, border_c)
+        c.rect(2, 2, 12, 12, body_c)
+        if pressed:
+            c.line(2, 2, 13, 2, bevel_c)
+            c.line(2, 13, 13, 13, hi_c)
+        else:
+            c.line(2, 2, 13, 2, hi_c)
+            c.rect(2, 12, 12, 2, bevel_c)
+        _notch_corners(c)
+        c.save_scaled(os.path.join(UI_DIR, f"{name}.png"), 2)
+
+    make_btn("btn_normal", hx("#D4AF37"), hx("#261626"), hx("#472942"), hx("#130914"), False)
+    make_btn("btn_hover", hx("#FEF08A"), hx("#3D233D"), hx("#63395E"), hx("#1E1020"), False)
+    make_btn("btn_pressed", hx("#F59E0B"), hx("#160C18"), hx("#341B36"), hx("#0B050D"), True)
+
+
+def generate_endings():
+    # 160x88 pixel-art illustrations for Endings A, B, C
+    # --- Ending A: Rainy Mist Guardian (04:04) ---
+    ea = PixCanvas(160, 88, hx("#160F1C"))
+    for x in range(0, 160, 12):
+        ea.rect(x, 0, 6, 88, hx("#1E1424"))
+    # Window with thick moonlit mist
+    ea.rect(42, 8, 76, 46, hx("#3B211A"))
+    ea.rect_outline(42, 8, 76, 46, hx("#D4AF37"))
+    for yy in range(10, 52):
+        t = (yy - 10) / 42.0
+        sc = lerp_col(hx("#0A132B"), hx("#283E63"), t)
+        for xx in range(44, 116):
+            ea.p(xx, yy, sc)
+    ea.ellipse(98, 22, 6, 6, hx("#FEF08A"))
+    ea.ellipse(101, 20, 5, 5, hx("#101B36"))
+    # Swirling mist bands
+    for my, mw, off in ((34, 42, 48), (40, 56, 45), (46, 64, 44)):
+        ea.rect(off, my, mw, 3, hx("#93C5FD", 90))
+    ea.rect(79, 10, 2, 42, hx("#4E2C22"))
+    ea.rect(44, 30, 72, 2, hx("#4E2C22"))
+    # Hanging lantern + glowing dither
+    ea.rect(78, 0, 4, 5, hx("#D4AF37"))
+    ea.rect(77, 5, 6, 3, hx("#FEF08A"))
+    ea.dither_glow(80, 14, 36, hx("#FBBF24"), 0.30)
+    # Wall clock frozen at 04:04 (right)
+    ea.ellipse(134, 24, 9, 9, hx("#D4AF37"))
+    ea.ellipse(134, 24, 7, 7, hx("#FEF9E7"))
+    ea.line(134, 24, 138, 27, hx("#1E293B"))
+    ea.line(134, 24, 137, 19, hx("#991B1B"))
+    # Wooden counter + steaming brass kettle & cup
+    ea.rect(0, 58, 160, 30, hx("#321A15"))
+    ea.rect(0, 58, 160, 4, hx("#6B3E2E"))
+    ea.rect(0, 62, 160, 2, hx("#D4AF37"))
+    # Teacup + kettle silhouettes in warm glow
+    ea.ellipse(62, 56, 8, 2, hx("#E2D6B5"))
+    ea.rect(57, 49, 10, 7, hx("#FFFBEB"))
+    ea.rect(58, 49, 8, 2, hx("#C2410C"))
+    ea.ellipse(98, 52, 7, 6, hx("#B45309"))
+    ea.rect(94, 44, 8, 3, hx("#F59E0B"))
+    ea.line(91, 53, 86, 46, hx("#B45309"))
+    for sy in (41, 36, 32):
+        ea.rect(61 + (sy % 2), sy, 2, 2, hx("#FFFBEB", 140))
+    ea.save_rgb(os.path.join(ENDING_DIR, "ending_a.png"))
+
+    # --- Ending B: Door to 04:05 Dawn (Sunrise & Sparrows) ---
+    eb = PixCanvas(160, 88, hx("#1A1020"))
+    # Open doorway in center (x=46..114, y=6..64) showing golden sunrise!
+    eb.rect(0, 0, 160, 88, hx("#2B1922"))
+    eb.rect(42, 4, 76, 62, hx("#4E2C22"))
+    eb.rect_outline(42, 4, 76, 62, hx("#D4AF37"))
+    # Swung open wooden door left
+    eb.rect(24, 6, 18, 60, hx("#3B2118"))
+    eb.rect_outline(24, 6, 18, 60, hx("#B8893A"))
+    # Radiant Bayer-dithered sunrise inside doorway
+    for yy in range(8, 64):
+        t = (yy - 8) / 56.0
+        col = lerp_col(hx("#312E81"), hx("#FB923C"), t) if t < 0.55 else lerp_col(hx("#FB923C"), hx("#FEF08A"), (t - 0.55) / 0.45)
+        for xx in range(46, 114):
+            eb.p(xx, yy, col)
+    # Rising sun on horizon
+    eb.ellipse(80, 48, 16, 14, hx("#FEF08A"))
+    eb.ellipse(80, 48, 11, 10, hx("#FFFBEB"))
+    # Distant misty hill silhouette & tiny dawn sparrows
+    eb.rect(46, 52, 68, 12, hx("#7C2D12", 160))
+    for bx, by in ((66, 24), (74, 19), (92, 22)):
+        eb.p(bx, by, hx("#1E1B4B"))
+        eb.p(bx - 1, by - 1, hx("#1E1B4B"))
+        eb.p(bx + 1, by - 1, hx("#1E1B4B"))
+    # Sunbeams spilling onto foreground counter/floor
+    for yy in range(64, 88):
+        spread = (yy - 64) * 0.9
+        for xx in range(int(44 - spread), int(116 + spread)):
+            if 0 <= xx < 160 and (BAYER4[yy & 3][xx & 3] < 10):
+                eb.p(xx, yy, hx("#FDE68A", 110))
+    # Foreground counter edge + sunlit teacup
+    eb.rect(0, 64, 160, 4, hx("#784836"))
+    eb.rect(0, 68, 160, 20, hx("#43251D"))
+    eb.ellipse(126, 65, 9, 2, hx("#FFFBEB"))
+    eb.rect(120, 57, 12, 8, hx("#FFFBEB"))
+    eb.rect(121, 57, 10, 2, hx("#F59E0B"))
+    eb.dither_glow(80, 46, 55, hx("#FEF08A"), 0.25)
+    eb.save_rgb(os.path.join(ENDING_DIR, "ending_b.png"))
+
+    # --- Ending C: Whimsical Midnight Alchemy Teahouse ---
+    ec = PixCanvas(160, 88, hx("#190E24"))
+    for x in range(0, 160, 14):
+        ec.rect(x, 0, 7, 88, hx("#241533"))
+    # Festive pennant bunting banners across top
+    bcols = [hx("#F43F5E"), hx("#FACC15"), hx("#34D399"), hx("#38BDF8"), hx("#A78BFA")]
+    for idx_b, bx in enumerate(range(8, 152, 12)):
+        by = 6 + int(math.sin(bx / 24.0) * 3)
+        bc = bcols[idx_b % len(bcols)]
+        ec.rect(bx, by, 7, 3, bc)
+        ec.rect(bx + 1, by + 3, 5, 2, bc)
+        ec.p(bx + 3, by + 5, bc)
+    # Counter with 3 glowing whimsical potion-teapots!
+    ec.rect(0, 56, 160, 32, hx("#321A15"))
+    ec.rect(0, 56, 160, 4, hx("#6B3E2E"))
+    ec.rect(0, 60, 160, 2, hx("#D4AF37"))
+    pots = [(38, hx("#34D399"), hx("#A7F3D0")), (80, hx("#A78BFA"), hx("#DDD6FE")), (122, hx("#FBBF24"), hx("#FEF08A"))]
+    for px0, pcol, phi in pots:
+        ec.ellipse(px0, 48, 10, 9, OUTLINE)
+        ec.ellipse(px0, 48, 9, 8, pcol)
+        ec.rect(px0 - 4, 44, 3, 4, phi)
+        ec.rect(px0 - 3, 37, 6, 4, hx("#D4AF37"))
+        ec.line(px0 - 9, 49, px0 - 14, 42, pcol)
+        ec.rect(px0 + 9, 44, 4, 6, hx("#D4AF37"))
+        ec.dither_glow(px0, 46, 22, pcol, 0.30)
+        # Floating star bubbles above each pot
+        for sx, sy in ((px0 - 4, 28), (px0 + 3, 22), (px0 - 1, 16)):
+            ec.rect(sx, sy, 2, 2, phi)
+    ec.save_rgb(os.path.join(ENDING_DIR, "ending_c.png"))
+
+
 def main():
     os.makedirs(GUEST_DIR, exist_ok=True)
     os.makedirs(ICON_DIR, exist_ok=True)
+    os.makedirs(UI_DIR, exist_ok=True)
+    os.makedirs(ENDING_DIR, exist_ok=True)
     generate_bg_teahouse()
     generate_fg_counter()
     generate_bg_title()
@@ -943,6 +1107,8 @@ def main():
         for expr in ("neutral", "happy", "weird"):
             draw_guest_portrait(gid, expr)
     generate_icons()
+    generate_ui_frames()
+    generate_endings()
     generate_app_icon()
     print("PIXEL_ART_GENERATED_OK")
 

@@ -35,8 +35,8 @@ func _ready() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(780, 495)
-	panel.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color(0.10, 0.06, 0.13, 0.96), Color("#D4AF37"), 16, 6))
+	panel.custom_minimum_size = Vector2(800, 495)
+	panel.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_panel(false, 16))
 	center.add_child(panel)
 
 	var root := VBoxContainer.new()
@@ -118,9 +118,9 @@ func _select_tab(idx: int) -> void:
 		_build_endings_page()
 
 
-func _card(bg: Color = Color("#FDF6E3")) -> PanelContainer:
+func _card(is_dark: bool = false) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(bg, Color("#D4AF37"), 10, 4))
+	p.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_panel(not is_dark, 10))
 	return p
 
 
@@ -142,17 +142,17 @@ func _add_icon_row(card: PanelContainer, icon_path: String, text: String, text_c
 	var lbl := Label.new()
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl.add_theme_font_size_override("font_size", 18)
+	lbl.add_theme_font_size_override("font_size", 16)
 	lbl.add_theme_color_override("font_color", text_col)
 	lbl.text = text
 	hb.add_child(lbl)
 
 
 func _build_herb_encyclopedia() -> void:
-	var sec1 := _card(Color("#1A1324"))
+	var sec1 := _card(true)
 	var l1 := Label.new()
 	l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l1.add_theme_font_size_override("font_size", 18)
+	l1.add_theme_font_size_override("font_size", 17)
 	l1.add_theme_color_override("font_color", Color("#FDE68A"))
 	l1.text = "● 베이스 찻잎 4종 & 물 온도 주의사항"
 	sec1.add_child(l1)
@@ -163,9 +163,9 @@ func _build_herb_encyclopedia() -> void:
 		_add_icon_row(c, "res://assets/pixel/icons/base_%s.png" % str(b["id"]), "%s [%s] — %s" % [str(b["name"]), str(b["tag"]), str(b["desc"])], Color("#291811"))
 		body_box.add_child(c)
 
-	var sec2 := _card(Color("#1A1324"))
+	var sec2 := _card(true)
 	var l2 := Label.new()
-	l2.add_theme_font_size_override("font_size", 18)
+	l2.add_theme_font_size_override("font_size", 17)
 	l2.add_theme_color_override("font_color", Color("#86EFAC"))
 	l2.text = "● 동화 허브 8종 (효능과 향기)"
 	sec2.add_child(l2)
@@ -178,9 +178,9 @@ func _build_herb_encyclopedia() -> void:
 
 
 func _build_clues_page() -> void:
-	var top := _card(Color("#1A1324"))
+	var top := _card(true)
 	var tl := Label.new()
-	tl.add_theme_font_size_override("font_size", 19)
+	tl.add_theme_font_size_override("font_size", 17)
 	tl.add_theme_color_override("font_color", Color("#FDE68A"))
 	tl.text = "현재 영업: %d일차 / 7일차   ·   완벽한 한 잔: %d잔" % [TeaState.current_night, TeaState.perfect_count]
 	top.add_child(tl)
@@ -193,7 +193,7 @@ func _build_clues_page() -> void:
 	for clue in TeaState.clues_collected:
 		var lbl := Label.new()
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.add_theme_font_size_override("font_size", 18)
+		lbl.add_theme_font_size_override("font_size", 16)
 		lbl.add_theme_color_override("font_color", Color("#291811"))
 		lbl.text = "• %s" % clue
 		col.add_child(lbl)
@@ -201,9 +201,9 @@ func _build_clues_page() -> void:
 
 
 func _build_endings_page() -> void:
-	var sum_c := _card(Color("#1A1324"))
+	var sum_c := _card(true)
 	var sl := Label.new()
-	sl.add_theme_font_size_override("font_size", 19)
+	sl.add_theme_font_size_override("font_size", 17)
 	sl.add_theme_color_override("font_color", Color("#FDE68A"))
 	sl.text = "해금한 엔딩: %d / 3   |   수집한 기이한 차: %d종" % [TeaState.endings_unlocked.size(), TeaState.weird_drinks.size()]
 	sum_c.add_child(sl)
@@ -212,11 +212,28 @@ func _build_endings_page() -> void:
 	for e in ENDINGS_INFO:
 		var code := str(e["code"])
 		var ok := TeaState.endings_unlocked.has(code)
-		var c := _card(Color("#FDF6E3") if ok else Color("#191322"))
+		var c := _card(not ok)
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 12)
+		c.add_child(hb)
+
+		var art_path := "res://assets/pixel/endings/ending_%s.png" % code.to_lower()
+		var tex := _load_icon(art_path)
+		if tex != null:
+			var tr := TextureRect.new()
+			tr.texture = tex
+			tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			tr.custom_minimum_size = Vector2(96, 54)
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.modulate = Color.WHITE if ok else Color(0.25, 0.25, 0.35, 0.7)
+			hb.add_child(tr)
+
 		var lbl := Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.add_theme_font_size_override("font_size", 18)
+		lbl.add_theme_font_size_override("font_size", 16)
 		lbl.add_theme_color_override("font_color", Color("#166534") if ok else Color("#CBD5E1"))
 		lbl.text = ("✓ %s — 해금 완료!" % str(e["title"])) if ok else ("[잠김] %s\n   %s" % [str(e["title"]), str(e["cond"])])
-		c.add_child(lbl)
+		hb.add_child(lbl)
 		body_box.add_child(c)

@@ -74,8 +74,8 @@ func _ready() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(920, 514)
-	panel.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color(0.10, 0.06, 0.13, 0.96), Color("#D4AF37"), 12, 6))
+	panel.custom_minimum_size = Vector2(930, 514)
+	panel.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_panel(false, 12))
 	center.add_child(panel)
 
 	var root := VBoxContainer.new()
@@ -93,7 +93,7 @@ func _ready() -> void:
 	summary_lbl = Label.new()
 	summary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	summary_lbl.add_theme_font_size_override("font_size", 19)
+	summary_lbl.add_theme_font_size_override("font_size", 17)
 	summary_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 	head.add_child(summary_lbl)
 
@@ -146,8 +146,8 @@ func _ready() -> void:
 		var btn := Button.new()
 		btn.text = "%s\n(%s)" % [str(b["name"]), str(b["tag"])]
 		btn.icon = _load_icon("res://assets/pixel/icons/base_%s.png" % bid)
-		btn.custom_minimum_size = Vector2(210, 44)
-		btn.add_theme_font_size_override("font_size", 15)
+		btn.custom_minimum_size = Vector2(212, 44)
+		btn.add_theme_font_size_override("font_size", 14)
 		btn.pressed.connect(func():
 			TeaAudio.play_click()
 			selected_base = bid
@@ -169,8 +169,8 @@ func _ready() -> void:
 		var btn := Button.new()
 		btn.text = "%s\n(%s)" % [str(h["name"]), str(h["tag"])]
 		btn.icon = _load_icon("res://assets/pixel/icons/herb_%s.png" % hid)
-		btn.custom_minimum_size = Vector2(210, 44)
-		btn.add_theme_font_size_override("font_size", 15)
+		btn.custom_minimum_size = Vector2(212, 44)
+		btn.add_theme_font_size_override("font_size", 14)
 		btn.pressed.connect(func(): _toggle_herb(hid))
 		herb_grid.add_child(btn)
 		herb_btns[hid] = btn
@@ -193,8 +193,8 @@ func _ready() -> void:
 		var btn := Button.new()
 		btn.text = "%s (%s)" % [str(tp["name"]), str(tp["tag"])]
 		btn.icon = _load_icon("res://assets/pixel/icons/top_%s.png" % tid)
-		btn.custom_minimum_size = Vector2(154, 42)
-		btn.add_theme_font_size_override("font_size", 14)
+		btn.custom_minimum_size = Vector2(156, 42)
+		btn.add_theme_font_size_override("font_size", 13)
 		btn.pressed.connect(func():
 			TeaAudio.play_click()
 			selected_topping = tid
@@ -215,8 +215,8 @@ func _ready() -> void:
 		var btn := Button.new()
 		btn.text = str(tm["name"])
 		btn.icon = _load_icon("res://assets/pixel/icons/temp_%s.png" % mid)
-		btn.custom_minimum_size = Vector2(130, 42)
-		btn.add_theme_font_size_override("font_size", 14)
+		btn.custom_minimum_size = Vector2(132, 42)
+		btn.add_theme_font_size_override("font_size", 13)
 		btn.pressed.connect(func():
 			TeaAudio.play_click()
 			selected_temp = mid
@@ -281,7 +281,7 @@ func debug_solve() -> void:
 func _sec_title(txt: String) -> Label:
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override("font_size", 17)
+	l.add_theme_font_size_override("font_size", 15)
 	l.add_theme_color_override("font_color", Color("#CBD5E1"))
 	return l
 

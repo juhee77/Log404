@@ -19,6 +19,7 @@ var type_tween: Tween = null
 var phase: String = "talk" # talk | brew | tasted | ending
 var dialog_idx: int = 0
 
+var ending_art: TextureRect
 var ending_title_lbl: Label
 var ending_body_lbl: Label
 var ending_stats_lbl: Label
@@ -57,11 +58,11 @@ func _build_ui() -> void:
 	ui.add_child(top_bar)
 
 	var tbadge := PanelContainer.new()
-	tbadge.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color(0.10, 0.06, 0.13, 0.92), Color("#D4AF37"), 10, 4))
+	tbadge.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_panel(false, 10))
 	top_bar.add_child(tbadge)
 
 	title_lbl = Label.new()
-	title_lbl.add_theme_font_size_override("font_size", 20)
+	title_lbl.add_theme_font_size_override("font_size", 17)
 	title_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 	tbadge.add_child(title_lbl)
 
@@ -120,7 +121,7 @@ func _build_ui() -> void:
 	bottom_panel.offset_right = -44
 	bottom_panel.offset_top = -146
 	bottom_panel.offset_bottom = -18
-	bottom_panel.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color(0.09, 0.05, 0.12, 0.94), Color("#D4AF37"), 12, 5))
+	bottom_panel.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_panel(false, 12))
 	bottom_panel.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			_finish_typewriter()
@@ -139,7 +140,7 @@ func _build_ui() -> void:
 	b_hbox.add_child(text_col)
 
 	speaker_lbl = Label.new()
-	speaker_lbl.add_theme_font_size_override("font_size", 20)
+	speaker_lbl.add_theme_font_size_override("font_size", 18)
 	speaker_lbl.add_theme_color_override("font_color", Color("#FDE68A"))
 	text_col.add_child(speaker_lbl)
 
@@ -151,7 +152,7 @@ func _build_ui() -> void:
 	dialogue_lbl = Label.new()
 	dialogue_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dialogue_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_lbl.add_theme_font_size_override("font_size", 20)
+	dialogue_lbl.add_theme_font_size_override("font_size", 18)
 	dialogue_lbl.add_theme_color_override("font_color", Color("#F8FAFC"))
 	d_scroll.add_child(dialogue_lbl)
 
@@ -217,6 +218,7 @@ func _build_ui() -> void:
 func _build_ending_modal(ui: CanvasLayer) -> void:
 	ending_modal = Control.new()
 	ending_modal.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ending_modal.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	TeaThemeBuilder.apply_storybook_theme(ending_modal)
 	ending_modal.visible = false
 	ui.add_child(ending_modal)
@@ -231,31 +233,43 @@ func _build_ending_modal(ui: CanvasLayer) -> void:
 	ending_modal.add_child(center)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(720, 440)
-	card.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color("#FDF6E3"), Color("#D4AF37"), 24, 6))
+	card.custom_minimum_size = Vector2(760, 560)
+	card.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_panel(true, 18))
 	center.add_child(card)
 
 	var vbox := VBoxContainer.new()
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 14)
+	vbox.add_theme_constant_override("separation", 10)
 	card.add_child(vbox)
+
+	var art_frame := PanelContainer.new()
+	art_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	art_frame.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color("#120A18"), Color("#78350F"), 4, 4))
+	vbox.add_child(art_frame)
+
+	ending_art = TextureRect.new()
+	ending_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ending_art.custom_minimum_size = Vector2(384, 210)
+	ending_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ending_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art_frame.add_child(ending_art)
 
 	ending_title_lbl = Label.new()
 	ending_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ending_title_lbl.add_theme_font_size_override("font_size", 28)
+	ending_title_lbl.add_theme_font_size_override("font_size", 24)
 	ending_title_lbl.add_theme_color_override("font_color", Color("#92400E"))
 	vbox.add_child(ending_title_lbl)
 
 	ending_body_lbl = Label.new()
 	ending_body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ending_body_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ending_body_lbl.add_theme_font_size_override("font_size", 20)
+	ending_body_lbl.add_theme_font_size_override("font_size", 17)
 	ending_body_lbl.add_theme_color_override("font_color", Color("#291811"))
 	vbox.add_child(ending_body_lbl)
 
 	ending_stats_lbl = Label.new()
 	ending_stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ending_stats_lbl.add_theme_font_size_override("font_size", 18)
+	ending_stats_lbl.add_theme_font_size_override("font_size", 15)
 	ending_stats_lbl.add_theme_color_override("font_color", Color("#475569"))
 	vbox.add_child(ending_stats_lbl)
 
@@ -394,6 +408,10 @@ func _show_ending() -> void:
 	var code := TeaState.determine_ending()
 	TeaState.unlock_ending(code)
 	TeaAudio.play_bell()
+
+	var art_path := "res://assets/pixel/endings/ending_%s.png" % code.to_lower()
+	if ending_art != null and ResourceLoader.exists(art_path):
+		ending_art.texture = load(art_path) as Texture2D
 
 	if code == "B":
 		ending_title_lbl.text = "★ TRUE ENDING B — 새벽 04:05의 문"
