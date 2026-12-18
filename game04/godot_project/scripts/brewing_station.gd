@@ -8,9 +8,16 @@ signal closed
 class CupPreviewCanvas extends Control:
 	var tea_color: Color = Color("#8B3A2B")
 	var anim_time: float = 0.0
+	var tex_cup_base: Texture2D
+	var tex_cup_mask: Texture2D
 
 	func _ready() -> void:
-		custom_minimum_size = Vector2(68, 56)
+		custom_minimum_size = Vector2(72, 60)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if ResourceLoader.exists("res://assets/pixel/prop_cup_base.png"):
+			tex_cup_base = load("res://assets/pixel/prop_cup_base.png") as Texture2D
+		if ResourceLoader.exists("res://assets/pixel/prop_cup_liquid_mask.png"):
+			tex_cup_mask = load("res://assets/pixel/prop_cup_liquid_mask.png") as Texture2D
 
 	func _process(delta: float) -> void:
 		if visible:
@@ -18,14 +25,17 @@ class CupPreviewCanvas extends Control:
 			queue_redraw()
 
 	func _draw() -> void:
-		var c := size * 0.5 + Vector2(0, 6)
-		draw_rect(Rect2(c.x - 24, c.y - 16, 48, 30), Color("#FFFBEB"))
-		draw_rect(Rect2(c.x - 24, c.y - 16, 48, 30), Color("#D4AF37"), false, 2.0)
-		draw_rect(Rect2(c.x - 20, c.y - 14, 40, 12), tea_color)
-		draw_arc(Vector2(c.x + 24, c.y - 2), 9.0, -PI * 0.5, PI * 0.5, 8, Color("#FFFBEB"), 3.0)
+		var ox := floorf((size.x - 64.0) * 0.5)
+		var oy := floorf((size.y - 56.0) * 0.5) + 4.0
+		if tex_cup_base != null:
+			draw_texture_rect(tex_cup_base, Rect2(ox, oy, 64.0, 56.0), false)
+		if tex_cup_mask != null:
+			draw_texture_rect(tex_cup_mask, Rect2(ox, oy, 64.0, 56.0), false, tea_color)
 		for i in range(3):
-			var sy := c.y - 22.0 - fmod(anim_time * 16.0 + float(i) * 10.0, 22.0)
-			draw_circle(Vector2(c.x - 8 + float(i) * 8, sy), 3.0, Color(1.0, 0.98, 0.85, 0.45))
+			var phase := fmod(anim_time * 0.8 + float(i) * 0.33, 1.0)
+			var sx := ox + 20.0 + float(i) * 10.0
+			var sy := oy + 14.0 - floorf(phase * 14.0)
+			draw_rect(Rect2(sx, sy, 4.0, 2.0), Color(1.0, 0.98, 0.85, (1.0 - phase) * 0.65))
 
 
 var selected_base: String = "black"
@@ -41,30 +51,31 @@ var top_btns: Dictionary = {}
 var temp_btns: Dictionary = {}
 
 
+func _load_icon(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.03, 0.02, 0.06, 0.55)
+	dim.color = Color(0.03, 0.02, 0.06, 0.58)
 	add_child(dim)
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.offset_top = 56
-	center.offset_bottom = -144
+	center.offset_top = 54
+	center.offset_bottom = -142
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(880, 514)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.11, 0.07, 0.13, 0.96)
-	style.border_color = Color("#D4AF37")
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(14)
-	style.set_content_margin_all(12)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.custom_minimum_size = Vector2(920, 514)
+	panel.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color(0.10, 0.06, 0.13, 0.96), Color("#D4AF37"), 12, 6))
 	center.add_child(panel)
 
 	var root := VBoxContainer.new()
@@ -88,7 +99,8 @@ func _ready() -> void:
 
 	var dict_btn := Button.new()
 	dict_btn.text = "도감 보기"
-	dict_btn.custom_minimum_size = Vector2(106, 40)
+	dict_btn.icon = _load_icon("res://assets/pixel/icons/ui_book.png")
+	dict_btn.custom_minimum_size = Vector2(130, 40)
 	dict_btn.pressed.connect(func():
 		TeaAudio.play_click()
 		open_herbarium_requested.emit()
@@ -97,7 +109,7 @@ func _ready() -> void:
 
 	var dbg_btn := Button.new()
 	dbg_btn.text = "★ 정답"
-	dbg_btn.custom_minimum_size = Vector2(96, 40)
+	dbg_btn.custom_minimum_size = Vector2(92, 40)
 	dbg_btn.pressed.connect(debug_solve)
 	head.add_child(dbg_btn)
 
@@ -133,8 +145,9 @@ func _ready() -> void:
 		var bid := str(b["id"])
 		var btn := Button.new()
 		btn.text = "%s\n(%s)" % [str(b["name"]), str(b["tag"])]
-		btn.custom_minimum_size = Vector2(188, 42)
-		btn.add_theme_font_size_override("font_size", 16)
+		btn.icon = _load_icon("res://assets/pixel/icons/base_%s.png" % bid)
+		btn.custom_minimum_size = Vector2(210, 44)
+		btn.add_theme_font_size_override("font_size", 15)
 		btn.pressed.connect(func():
 			TeaAudio.play_click()
 			selected_base = bid
@@ -154,9 +167,10 @@ func _ready() -> void:
 	for h in TeaData.HERBS:
 		var hid := str(h["id"])
 		var btn := Button.new()
-		btn.text = "✦ %s\n(%s)" % [str(h["name"]), str(h["tag"])]
-		btn.custom_minimum_size = Vector2(188, 42)
-		btn.add_theme_font_size_override("font_size", 16)
+		btn.text = "%s\n(%s)" % [str(h["name"]), str(h["tag"])]
+		btn.icon = _load_icon("res://assets/pixel/icons/herb_%s.png" % hid)
+		btn.custom_minimum_size = Vector2(210, 44)
+		btn.add_theme_font_size_override("font_size", 15)
 		btn.pressed.connect(func(): _toggle_herb(hid))
 		herb_grid.add_child(btn)
 		herb_btns[hid] = btn
@@ -164,7 +178,7 @@ func _ready() -> void:
 	# STEP 3: 별빛 토핑 & 물 온도
 	var row3 := HBoxContainer.new()
 	row3.alignment = BoxContainer.ALIGNMENT_CENTER
-	row3.add_theme_constant_override("separation", 18)
+	row3.add_theme_constant_override("separation", 14)
 	body.add_child(row3)
 
 	var top_col := VBoxContainer.new()
@@ -178,8 +192,9 @@ func _ready() -> void:
 		var tid := str(tp["id"])
 		var btn := Button.new()
 		btn.text = "%s (%s)" % [str(tp["name"]), str(tp["tag"])]
-		btn.custom_minimum_size = Vector2(124, 42)
-		btn.add_theme_font_size_override("font_size", 15)
+		btn.icon = _load_icon("res://assets/pixel/icons/top_%s.png" % tid)
+		btn.custom_minimum_size = Vector2(154, 42)
+		btn.add_theme_font_size_override("font_size", 14)
 		btn.pressed.connect(func():
 			TeaAudio.play_click()
 			selected_topping = tid
@@ -199,8 +214,9 @@ func _ready() -> void:
 		var mid := str(tm["id"])
 		var btn := Button.new()
 		btn.text = str(tm["name"])
-		btn.custom_minimum_size = Vector2(118, 42)
-		btn.add_theme_font_size_override("font_size", 15)
+		btn.icon = _load_icon("res://assets/pixel/icons/temp_%s.png" % mid)
+		btn.custom_minimum_size = Vector2(130, 42)
+		btn.add_theme_font_size_override("font_size", 14)
 		btn.pressed.connect(func():
 			TeaAudio.play_click()
 			selected_temp = mid
@@ -217,7 +233,7 @@ func _ready() -> void:
 
 	var clear_btn := Button.new()
 	clear_btn.text = "허브 비우기"
-	clear_btn.custom_minimum_size = Vector2(150, 44)
+	clear_btn.custom_minimum_size = Vector2(150, 42)
 	clear_btn.pressed.connect(func():
 		TeaAudio.play_click()
 		selected_herbs.clear()
@@ -226,8 +242,9 @@ func _ready() -> void:
 	act.add_child(clear_btn)
 
 	var serve_btn := Button.new()
-	serve_btn.text = "☕ 차 우려내어 대접하기 ▶"
-	serve_btn.custom_minimum_size = Vector2(300, 44)
+	serve_btn.text = "차 우려내어 대접하기 ▶"
+	serve_btn.icon = _load_icon("res://assets/pixel/icons/ui_cup.png")
+	serve_btn.custom_minimum_size = Vector2(310, 42)
 	serve_btn.pressed.connect(func():
 		TeaAudio.play_pour()
 		visible = false
@@ -264,7 +281,7 @@ func debug_solve() -> void:
 func _sec_title(txt: String) -> Label:
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_font_size_override("font_size", 17)
 	l.add_theme_color_override("font_color", Color("#CBD5E1"))
 	return l
 

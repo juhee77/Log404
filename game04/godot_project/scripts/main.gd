@@ -57,13 +57,7 @@ func _build_ui() -> void:
 	ui.add_child(top_bar)
 
 	var tbadge := PanelContainer.new()
-	var ts := StyleBoxFlat.new()
-	ts.bg_color = Color(0.11, 0.07, 0.14, 0.90)
-	ts.border_color = Color("#D4AF37")
-	ts.set_border_width_all(2)
-	ts.set_corner_radius_all(10)
-	ts.set_content_margin_all(10)
-	tbadge.add_theme_stylebox_override("panel", ts)
+	tbadge.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color(0.10, 0.06, 0.13, 0.92), Color("#D4AF37"), 10, 4))
 	top_bar.add_child(tbadge)
 
 	title_lbl = Label.new()
@@ -99,17 +93,17 @@ func _build_ui() -> void:
 	top_bar.add_child(dbg_btn)
 
 	bgm_btn = Button.new()
-	bgm_btn.text = "♪"
-	bgm_btn.custom_minimum_size = Vector2(44, 40)
+	bgm_btn.text = "음악"
+	bgm_btn.custom_minimum_size = Vector2(68, 40)
 	bgm_btn.pressed.connect(func():
 		var on := TeaAudio.toggle_bgm()
-		bgm_btn.text = "♪" if on else "✕♪"
+		bgm_btn.text = "음악" if on else "음소거"
 	)
 	top_bar.add_child(bgm_btn)
 
 	var home_btn := Button.new()
-	home_btn.text = "⌂"
-	home_btn.custom_minimum_size = Vector2(44, 40)
+	home_btn.text = "홈"
+	home_btn.custom_minimum_size = Vector2(54, 40)
 	home_btn.pressed.connect(func():
 		TeaAudio.play_click()
 		brewing.visible = false
@@ -126,13 +120,7 @@ func _build_ui() -> void:
 	bottom_panel.offset_right = -44
 	bottom_panel.offset_top = -146
 	bottom_panel.offset_bottom = -18
-	var bs := StyleBoxFlat.new()
-	bs.bg_color = Color(0.10, 0.06, 0.12, 0.94)
-	bs.border_color = Color("#D4AF37")
-	bs.set_border_width_all(2)
-	bs.set_corner_radius_all(12)
-	bs.set_content_margin_all(12)
-	bottom_panel.add_theme_stylebox_override("panel", bs)
+	bottom_panel.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color(0.09, 0.05, 0.12, 0.94), Color("#D4AF37"), 12, 5))
 	bottom_panel.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			_finish_typewriter()
@@ -244,13 +232,7 @@ func _build_ending_modal(ui: CanvasLayer) -> void:
 
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(720, 440)
-	var cs := StyleBoxFlat.new()
-	cs.bg_color = Color("#FDF6E3")
-	cs.border_color = Color("#D4AF37")
-	cs.set_border_width_all(3)
-	cs.set_corner_radius_all(14)
-	cs.set_content_margin_all(24)
-	card.add_theme_stylebox_override("panel", cs)
+	card.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color("#FDF6E3"), Color("#D4AF37"), 24, 6))
 	center.add_child(card)
 
 	var vbox := VBoxContainer.new()
@@ -283,7 +265,7 @@ func _build_ending_modal(ui: CanvasLayer) -> void:
 	vbox.add_child(row)
 
 	var book_btn := Button.new()
-	book_btn.text = "✨ 엔딩 도감 보기"
+	book_btn.text = "★ 엔딩 도감 보기"
 	book_btn.custom_minimum_size = Vector2(200, 46)
 	book_btn.pressed.connect(func():
 		ending_modal.visible = false
@@ -339,19 +321,27 @@ func _begin_night(night_num: int) -> void:
 
 
 func _update_action_buttons() -> void:
-	clue_btn.text = "📝 단서 메모 (%d)" % TeaState.clues_collected.size()
+	clue_btn.text = "단서 메모 (%d)" % TeaState.clues_collected.size()
+	if ResourceLoader.exists("res://assets/pixel/icons/ui_note.png"):
+		clue_btn.icon = load("res://assets/pixel/icons/ui_note.png") as Texture2D
 	var n := TeaData.get_night(TeaState.current_night)
 	var lines: Array = n["dialogue"]
 	if phase == "talk":
 		if dialog_idx < lines.size() - 1:
+			primary_btn.icon = null
 			primary_btn.text = "다음 이야기 (%d/%d) ▶" % [dialog_idx + 1, lines.size()]
 		else:
-			primary_btn.text = "☕ 차 조제하기 ▶"
+			if ResourceLoader.exists("res://assets/pixel/icons/ui_cup.png"):
+				primary_btn.icon = load("res://assets/pixel/icons/ui_cup.png") as Texture2D
+			primary_btn.text = "차 조제하기 ▶"
 	elif phase == "brew":
+		primary_btn.icon = null
 		primary_btn.text = "조제대 열림..."
 	elif phase == "tasted":
-		primary_btn.text = "✨ 결말 확인하기 ▶" if TeaState.current_night >= 7 else "다음 밤으로 (%d일차) ▶" % (TeaState.current_night + 1)
+		primary_btn.icon = null
+		primary_btn.text = "★ 결말 확인하기 ▶" if TeaState.current_night >= 7 else "다음 밤으로 (%d일차) ▶" % (TeaState.current_night + 1)
 	else:
+		primary_btn.icon = null
 		primary_btn.text = "✦ 새 영업 시작"
 
 
@@ -406,13 +396,13 @@ func _show_ending() -> void:
 	TeaAudio.play_bell()
 
 	if code == "B":
-		ending_title_lbl.text = "✨ TRUE ENDING B — 새벽 04:05의 문"
+		ending_title_lbl.text = "★ TRUE ENDING B — 새벽 04:05의 문"
 		ending_body_lbl.text = "일곱 밤 동안 손님들의 마음을 녹인 차향과 기억이 하나로 모여, 찻집을 감싸던 짙은 안개가 걷혔다.\n시계탑이 마침내 [04:05] 종을 울리고, 세라는 잃어버렸던 어린 시절의 이름을 품은 채 따스한 아침 햇살 속으로 찻집 문을 열어젖혔다."
 	elif code == "C":
-		ending_title_lbl.text = "🧪 HIDDEN ENDING C — 유쾌한 심야 연금술사"
+		ending_title_lbl.text = "✦ HIDDEN ENDING C — 유쾌한 심야 연금술사"
 		ending_body_lbl.text = "기상천외한 차들을 맛본 손님들이 하나둘씩 웃음을 터뜨리며 단골이 되었다!\n비록 안개는 아직 남아 있지만, 심야 찻집 404호는 새벽마다 기묘한 웃음과 실험적인 차향이 끊이지 않는 사랑스러운 아지트가 되었다."
 	else:
-		ending_title_lbl.text = "🌙 ENDING A — 안개의 수호자 (04:04)"
+		ending_title_lbl.text = "✦ ENDING A — 안개의 수호자 (04:04)"
 		ending_body_lbl.text = "오늘 밤도 찻집 밖에는 잔잔한 비가 내리고, 종소리와 함께 지친 누군가가 문을 연다.\n세라는 자신의 과거를 조용히 안개 속에 남겨둔 채, 오늘도 길 잃은 이들을 위해 따뜻한 찻주전자를 올린다."
 
 	ending_stats_lbl.text = "완벽한 한 잔: %d/7  ·  기이한 차: %d종  ·  수집 엔딩: %d/3 (%s)" % [

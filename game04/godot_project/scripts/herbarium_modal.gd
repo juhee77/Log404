@@ -6,19 +6,26 @@ var tab_btns: Array[Button] = []
 var body_box: VBoxContainer
 
 const ENDINGS_INFO: Array[Dictionary] = [
-	{"code": "A", "title": "🌙 Ending A — 안개의 수호자", "cond": "기본 엔딩 (안개 낀 04:04 찻집의 영원한 주인으로 남기)"},
-	{"code": "B", "title": "✨ True Ending B — 새벽 04:05의 문", "cond": "조건: 7밤 중 5밤 이상 완벽한 차(Perfect) 대접 후 최종 밤 완료"},
-	{"code": "C", "title": "🧪 Hidden Ending C — 유쾌한 연금술사", "cond": "조건: '기이한 차'를 2회 이상 만들어 색다른 심야 아지트 완성"}
+	{"code": "A", "title": "✦ Ending A — 안개의 수호자", "cond": "기본 엔딩 (안개 낀 04:04 찻집의 영원한 주인으로 남기)"},
+	{"code": "B", "title": "★ True Ending B — 새벽 04:05의 문", "cond": "조건: 7밤 중 5밤 이상 완벽한 차(Perfect) 대접 후 최종 밤 완료"},
+	{"code": "C", "title": "✦ Hidden Ending C — 유쾌한 연금술사", "cond": "조건: '기이한 차'를 2회 이상 만들어 색다른 심야 아지트 완성"}
 ]
+
+
+func _load_icon(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.03, 0.02, 0.06, 0.62)
+	dim.color = Color(0.03, 0.02, 0.06, 0.65)
 	add_child(dim)
 
 	var center := CenterContainer.new()
@@ -29,13 +36,7 @@ func _ready() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(780, 495)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.11, 0.07, 0.13, 0.96)
-	style.border_color = Color("#D4AF37")
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(14)
-	style.set_content_margin_all(16)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(Color(0.10, 0.06, 0.13, 0.96), Color("#D4AF37"), 16, 6))
 	center.add_child(panel)
 
 	var root := VBoxContainer.new()
@@ -67,11 +68,16 @@ func _ready() -> void:
 	tab_row.add_theme_constant_override("separation", 10)
 	root.add_child(tab_row)
 
-	var titles := ["📖 허브 · 찻잎 도감", "📝 손님 단서 메모", "✨ 엔딩 & 기이한 차"]
+	var tab_specs := [
+		{"title": "허브 · 찻잎 도감", "icon": "res://assets/pixel/icons/ui_book.png"},
+		{"title": "손님 단서 메모", "icon": "res://assets/pixel/icons/ui_note.png"},
+		{"title": "엔딩 & 기이한 차", "icon": "res://assets/pixel/icons/ui_star.png"},
+	]
 	for i in range(3):
 		var btn := Button.new()
-		btn.text = titles[i]
-		btn.custom_minimum_size = Vector2(215, 40)
+		btn.text = str(tab_specs[i]["title"])
+		btn.icon = _load_icon(str(tab_specs[i]["icon"]))
+		btn.custom_minimum_size = Vector2(226, 40)
 		btn.pressed.connect(_select_tab.bind(i))
 		tab_row.add_child(btn)
 		tab_btns.append(btn)
@@ -114,14 +120,32 @@ func _select_tab(idx: int) -> void:
 
 func _card(bg: Color = Color("#FDF6E3")) -> PanelContainer:
 	var p := PanelContainer.new()
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = Color("#D4AF37")
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(8)
-	s.set_content_margin_all(12)
-	p.add_theme_stylebox_override("panel", s)
+	p.add_theme_stylebox_override("panel", TeaThemeBuilder.make_pixel_box(bg, Color("#D4AF37"), 10, 4))
 	return p
+
+
+func _add_icon_row(card: PanelContainer, icon_path: String, text: String, text_col: Color) -> void:
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 10)
+	card.add_child(hb)
+
+	var tex := _load_icon(icon_path)
+	if tex != null:
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.custom_minimum_size = Vector2(32, 32)
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		hb.add_child(tr)
+
+	var lbl := Label.new()
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.add_theme_font_size_override("font_size", 18)
+	lbl.add_theme_color_override("font_color", text_col)
+	lbl.text = text
+	hb.add_child(lbl)
 
 
 func _build_herb_encyclopedia() -> void:
@@ -136,12 +160,7 @@ func _build_herb_encyclopedia() -> void:
 
 	for b in TeaData.BASES:
 		var c := _card()
-		var lbl := Label.new()
-		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.add_theme_font_size_override("font_size", 18)
-		lbl.add_theme_color_override("font_color", Color("#291811"))
-		lbl.text = "🍵 %s [%s] — %s" % [str(b["name"]), str(b["tag"]), str(b["desc"])]
-		c.add_child(lbl)
+		_add_icon_row(c, "res://assets/pixel/icons/base_%s.png" % str(b["id"]), "%s [%s] — %s" % [str(b["name"]), str(b["tag"]), str(b["desc"])], Color("#291811"))
 		body_box.add_child(c)
 
 	var sec2 := _card(Color("#1A1324"))
@@ -154,12 +173,7 @@ func _build_herb_encyclopedia() -> void:
 
 	for h in TeaData.HERBS:
 		var c := _card()
-		var lbl := Label.new()
-		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.add_theme_font_size_override("font_size", 18)
-		lbl.add_theme_color_override("font_color", Color("#291811"))
-		lbl.text = "🌿 %s [%s] — %s" % [str(h["name"]), str(h["tag"]), str(h["desc"])]
-		c.add_child(lbl)
+		_add_icon_row(c, "res://assets/pixel/icons/herb_%s.png" % str(h["id"]), "%s [%s] — %s" % [str(h["name"]), str(h["tag"]), str(h["desc"])], Color("#291811"))
 		body_box.add_child(c)
 
 
@@ -203,6 +217,6 @@ func _build_endings_page() -> void:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl.add_theme_font_size_override("font_size", 18)
 		lbl.add_theme_color_override("font_color", Color("#166534") if ok else Color("#CBD5E1"))
-		lbl.text = ("✓ %s — 해금 완료!" % str(e["title"])) if ok else ("🔒 %s\n   %s" % [str(e["title"]), str(e["cond"])])
+		lbl.text = ("✓ %s — 해금 완료!" % str(e["title"])) if ok else ("[잠김] %s\n   %s" % [str(e["title"]), str(e["cond"])])
 		c.add_child(lbl)
 		body_box.add_child(c)

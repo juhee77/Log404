@@ -12,31 +12,27 @@ static func get_base_font() -> Font:
 	return ThemeDB.fallback_font
 
 
+static func make_pixel_box(bg: Color, border: Color, margin: int = 10, bottom_bevel: int = 5) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.border_width_left = 3
+	sb.border_width_top = 3
+	sb.border_width_right = 3
+	sb.border_width_bottom = bottom_bevel
+	sb.set_corner_radius_all(0)
+	sb.set_content_margin_all(margin)
+	return sb
+
+
 static func apply_storybook_theme(root: Control) -> void:
 	var theme := Theme.new()
 	theme.default_font = get_base_font()
 	theme.default_font_size = 20
 
-	var btn_normal := StyleBoxFlat.new()
-	btn_normal.bg_color = Color("#2C1D24")
-	btn_normal.border_color = Color("#D4AF37")
-	btn_normal.set_border_width_all(2)
-	btn_normal.set_corner_radius_all(8)
-	btn_normal.set_content_margin_all(10)
-
-	var btn_hover := StyleBoxFlat.new()
-	btn_hover.bg_color = Color("#452A34")
-	btn_hover.border_color = Color("#FEF08A")
-	btn_hover.set_border_width_all(2)
-	btn_hover.set_corner_radius_all(8)
-	btn_hover.set_content_margin_all(10)
-
-	var btn_pressed := StyleBoxFlat.new()
-	btn_pressed.bg_color = Color("#1B1016")
-	btn_pressed.border_color = Color("#F59E0B")
-	btn_pressed.set_border_width_all(2)
-	btn_pressed.set_corner_radius_all(8)
-	btn_pressed.set_content_margin_all(10)
+	var btn_normal := make_pixel_box(Color("#211420"), Color("#D4AF37"), 9, 5)
+	var btn_hover := make_pixel_box(Color("#362034"), Color("#FEF08A"), 9, 5)
+	var btn_pressed := make_pixel_box(Color("#140B14"), Color("#F59E0B"), 9, 3)
 
 	theme.set_stylebox("normal", "Button", btn_normal)
 	theme.set_stylebox("hover", "Button", btn_hover)
@@ -49,7 +45,7 @@ static func apply_storybook_theme(root: Control) -> void:
 	theme.set_font_size("font_size", "Label", 20)
 
 	var sep := StyleBoxLine.new()
-	sep.color = Color("#D4AF37", 0.45)
+	sep.color = Color("#D4AF37", 0.55)
 	sep.thickness = 2
 	theme.set_stylebox("separator", "HSeparator", sep)
 
